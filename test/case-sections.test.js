@@ -33,7 +33,10 @@ test('list：グループ順はデータの順、覚える順は 27 段階で中
     ['F1', 'A', 'E', 'H', 'U', 'Z', 'Q', 'D', 'F2–5', 'J', 'M', 'N', 'T', 'V', 'W', 'Y', 'B', 'R', 'P', 'S', 'C', 'G', 'I', 'K2', 'L', 'K1', 'X']
   );
   assert.equal(new Set(stages.map((s) => s.label)).size, 27, '段階の名前が重複している');
-  assert.deepEqual(stages[8].cases.map((c) => c.name), ['F2+', 'F3+', 'F2-', 'F3-', 'F4+', 'F5+', 'F4-', 'F5-']);
+  // 段階の中の並びは roudai.net の記事「Megaminx PLL」に合わせたもの（F2–5・V・R。reference/PLL_SPEC.md）
+  assert.deepEqual(stages[8].cases.map((c) => c.name), ['F3+', 'F2-', 'F2+', 'F3-', 'F4+', 'F5+', 'F4-', 'F5-']);
+  assert.deepEqual(stages[13].cases.map((c) => c.name), ['V1+', 'V1-', 'V3+', 'V3-', 'V2+', 'V2-', 'V4+', 'V4-']);
+  assert.deepEqual(stages[17].cases.map((c) => c.name), ['R1+', 'R3+', 'R2+', 'R4+', 'R1-', 'R3-', 'R2-', 'R4-']);
   assert.deepEqual(stages.map((s) => s.stage), Array.from({ length: 27 }, (_, i) => i + 1));
   assert.equal(stages[0].key, 's1');
   // 覚える順番の無いデータは段階を選んでもグループ順
