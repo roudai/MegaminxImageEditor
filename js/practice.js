@@ -1121,7 +1121,8 @@
     // 累計の回数・続けて練習した日数・「すべて」で出会ったケース（取り消しても減らさない）
     if (T) T.record('case', logEntry.at, prefs.filter === 'all' ? { set, name: c.name } : null);
     celebrate(rankBefore); // 取り消したら、記録だけで決まるバッジは判定し直す（recheckBadges）
-    const entry = { set, c, sec, status, threshold: threshold(set), hinted, scramble };
+    // judged：タイム（とヒント）で決まった判定。choice：今選んでいる判定（結果の欄の切り替え。'learned' | 'learning' | 'dnf'）
+    const entry = { set, c, sec, status, judged: status, choice: sec === null ? 'dnf' : status, recordedSec: sec, threshold: threshold(set), hinted, scramble };
     // 最近のタイムを記録する前に戻した times
     const timesBefore = () => {
       const allTimes = Object.assign({}, S.get('practice') && S.get('practice').times);
@@ -1144,22 +1145,31 @@
       // 全画面のときはタイマーの下の行にも出す（結果の欄は隠れるため）
       $('focusVerdict').replaceChildren(note('practice.undone'));
     };
-    // 「練習中にする」：習得済みと判定されたけれど、練習中にしておきたいとき（揃っていなかった・まだ自信が無いなど）。
-    // ケースとこの回の判定だけを練習中にし、タイムはそのまま残す。そのあとも「取り消す」はできる。
-    // 練習中にしたあとは「習得済みに戻す」で判定どおりの習得済みに戻せる（押し間違えたときのため）
-    const setManual = (manual) => {
-      const status = manual ? 'learning' : 'learned';
-      P.setStatus(set, c.name, status);
-      const log = ((S.get('practice') || {}).log || []).map((e) => (isThis(e) ? Object.assign({}, e, { status: status }) : e));
-      savePrefs({ log: log });
-      entry.status = status;
-      entry.manual = manual;
+    // 結果の欄の判定の切り替え（習得済み・練習中・解けなかった）：この回の判定を選び直す。
+    //   練習中：揃えたけれどまだ自信が無いなど（タイムはそのまま）
+    //   解けなかった：止めたら揃っていなかったなど（計測中に「解けなかった」を押したのと同じ形に、タイムを消して練習中に）
+    //   習得済み：タイムの判定どおりに戻す（目安以内でヒントを見ていない回だけ選べる）
+    // ケースの習得状況・この回の記録・最近のタイムを書き換え、記録だけで決まるバッジを判定し直す。そのあとも「記録を取り消す」はできる
+    const setChoice = (choice) => {
+      if (choice === entry.choice) return;
+      const next = P.choiceResult(choice, entry.recordedSec);
+      P.setStatus(set, c.name, next.status);
+      const change = { log: P.reviseLog((S.get('practice') || {}).log, logEntry.at, logEntry.name, next) };
+      if (!hinted) {
+        // 最近のタイム：解けなかったなら記録する前に戻し、タイムがあれば記録したときと同じに入れ直す
+        const allTimes = timesBefore();
+        if (next.sec !== null) allTimes[set][c.name] = P.addTime(beforeTimes, next.sec, MAX_TIMES);
+        change.times = allTimes;
+      }
+      savePrefs(change);
+      Object.assign(entry, { sec: next.sec, status: next.status, choice: choice });
       recheckBadges();
       renderHistory();
       renderSettings();
-      showResult(entry, undo, setManual);
+      if (state === 'idle' && shownEntry === entry) showCaseTime(entry); // タイマーに出したままのタイムも DNF ⇔ タイムに
+      showResult(entry, undo, setChoice);
     };
-    showResult(entry, undo, setManual);
+    showResult(entry, undo, setChoice);
     renderHistory();
     renderSettings(); // 対象の件数を更新
     next(true);
@@ -1173,24 +1183,37 @@
     shownEntry = entry;
   }
 
-  // 「練習中にする」⇔「習得済みに戻す」のボタン（出さないときは null）。guard：ボタンの上で押し始めたときだけ効かせる（全画面の判定の行）
-  function manualToggle(entry, setManual, guard) {
-    if (!setManual) return null;
-    const back = !!entry.manual;
-    if (!back && entry.status !== 'learned') return null;
-    const b = el('button', 'btn btn-link practice-undo');
-    b.type = 'button';
-    I.set(b, back ? 'practice.toLearned' : 'practice.toLearning');
-    I.set(b, back ? 'practice.toLearnedTitle' : 'practice.toLearningTitle', null, 'title');
-    b.addEventListener('click', (e) => {
-      if (!guard || pressedOn(e, b)) setManual(!back);
+  // その回の判定の切り替え（習得済み・練習中・解けなかった。選べるものは Progress.resultChoices）。選べないときは null。
+  // 右に小さく理由（「8秒以内」「8秒を超えた」「ヒントを見た」、選び直したら「自分で変更」）を添える。
+  // guard：ボタンの上で押し始めたときだけ効かせる（全画面の判定の行。止めたタップがそのまま届かないように）
+  function verdictSwitch(entry, setChoice, guard) {
+    const choices = setChoice ? P.resultChoices(entry.judged, entry.hinted, entry.recordedSec) : [];
+    if (!choices.length) return null;
+    const box = el('span', 'practice-verdict-switch');
+    const group = el('span', 'practice-segment practice-verdict-choices');
+    group.setAttribute('role', 'group');
+    I.set(group, 'practice.choiceLabel', null, 'aria-label');
+    choices.forEach((choice) => {
+      const b = el('button', choice === entry.choice ? `active ${choice}` : choice);
+      b.type = 'button';
+      b.setAttribute('aria-pressed', String(choice === entry.choice));
+      I.set(b, 'practice.choice.' + choice, choice === 'learned' ? { t: entry.threshold } : null);
+      b.addEventListener('click', (e) => {
+        if (!guard || pressedOn(e, b)) setChoice(choice);
+      });
+      group.append(b);
     });
-    return b;
+    const reason = el('span', 'practice-verdict-reason');
+    if (entry.choice !== entry.judged) I.set(reason, 'practice.reason.manual');
+    else if (entry.hinted) I.set(reason, 'practice.reason.hint');
+    else I.set(reason, entry.judged === 'learned' ? 'practice.reason.within' : 'practice.reason.over', { t: entry.threshold });
+    box.append(group, reason);
+    return box;
   }
 
-  // setManual(true)：「練習中にする」（習得済みと判定された回だけ出す）、setManual(false)：「習得済みに戻す」（練習中にしたあとだけ出す）
-  function showResult(entry, undo, setManual) {
-    const { set, c, sec, status, threshold, hinted, manual, scramble } = entry;
+  // setChoice(choice)：結果の欄の判定の切り替え（verdictSwitch）を押したとき
+  function showResult(entry, undo, setChoice) {
+    const { set, c, sec, status, scramble } = entry;
     const result = $('practiceResult');
     result.hidden = false;
     result.replaceChildren();
@@ -1206,20 +1229,15 @@
     const body = el('div', 'practice-result-body');
     const head = el('div', 'd-flex flex-wrap align-items-baseline gap-2');
     head.append(el('span', 'practice-result-time', sec === null ? 'DNF' : `${format(sec)}`));
-    const verdict = el('span', 'practice-verdict ' + status);
-    if (sec === null) I.set(verdict, 'practice.verdict.dnf');
-    else if (hinted) I.set(verdict, 'practice.verdict.hint');
-    else if (manual) I.set(verdict, 'practice.verdict.manual');
-    else I.set(verdict, 'practice.verdict.' + status, { t: threshold });
+    // 判定：切り替え（習得済み・練習中・解けなかった）。計測中に「解けなかった」で記録した回は文字だけ
+    const verdict = verdictSwitch(entry, setChoice, false) || el('span', 'practice-verdict ' + status);
+    if (!verdict.classList.contains('practice-verdict-switch')) I.set(verdict, 'practice.verdict.dnf');
     const undoButton = el('button', 'btn btn-link practice-undo');
     undoButton.type = 'button';
     I.set(undoButton, 'practice.undo');
     undoButton.addEventListener('click', undo);
     head.append(verdict);
-    // 「練習中にする」「取り消す」は 1 つの塊にして、入らなければ一緒に次の行へ
     const actions = el('span', 'practice-result-actions');
-    const manualButton = manualToggle(entry, setManual, false);
-    if (manualButton) actions.append(manualButton);
     actions.append(undoButton);
     head.append(actions);
 
@@ -1244,13 +1262,11 @@
     body.append(stats);
     result.append(canvas, body);
 
-    // 全画面のときにタイマーの下に出す判定の 1 行（判定・練習中にする・取り消す。結果の欄と同じ動き）
+    // 全画面のときにタイマーの下に出す判定の 1 行（判定の切り替え・取り消す。結果の欄と同じ動き）
     const line = $('focusVerdict');
-    const lineVerdict = verdict.cloneNode(true);
-    const lineActions = el('span', 'practice-result-actions');
     // タイマーのすぐ下にあるので、止めたタップがそのまま届かないよう、ボタンの上で押し始めたときだけ効かせる（pressedOn）
-    const lineManual = manualToggle(entry, setManual, true);
-    if (lineManual) lineActions.append(lineManual);
+    const lineVerdict = verdictSwitch(entry, setChoice, true) || verdict.cloneNode(true);
+    const lineActions = el('span', 'practice-result-actions');
     const u = el('button', 'btn btn-link practice-undo');
     u.type = 'button';
     I.set(u, 'practice.undo');
