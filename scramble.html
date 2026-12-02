@@ -64,6 +64,11 @@
       margin-bottom: 0;
       padding-left: 1.2rem;
     }
+    /* 冒頭の一文（いちばん伝えたいこと）は少し大きく */
+    .policy p.scr-lead {
+      font-size: 1.1rem;
+      line-height: 1.6;
+    }
     /* 表：数字は右寄せ・等幅の数字。注目する行は太字 */
     .scr-table {
       font-size: .85rem;
@@ -241,7 +246,8 @@
       <!-- 日本語 -->
       <article lang="ja" data-lang-block="ja">
         <h1 class="h4 mt-4">Roudai 式スクランブル</h1>
-        <p>このサイトの<a href="practice?set=full">練習（ソルブ）</a>では、WCA 公式と同じスクランブルのほかに、<strong>Roudai 式スクランブル</strong>（設定では「新方式」）を選べます。Roudai 式スクランブルは、WCA と同じ R・D・U の回し方に 1/5 回転を混ぜて、手数を減らしたものです。シミュレーションでは、<strong>56 手で、WCA の形式を倍の 154 手にしたのと同じくらいよく崩れます</strong>。</p>
+        <p class="scr-lead"><strong>Roudai 式スクランブルは、WCA 公式のスクランブル（77 手）より 21 手少ない 56 手で、その倍の 154 手回したのと同じくらい崩れます。</strong></p>
+        <p>WCA と同じ R・D・U の回し方に、決まった位置で 1/5 回転を混ぜたものです（崩れ方はシミュレーションの結果）。このサイトの<a href="practice?set=full">練習（ソルブ）</a>で、WCA 公式と同じスクランブルのほかに選べます（設定では「新方式」）。</p>
         <p>Roudai 式スクランブルは WCA の形式ではありません。大会の練習には WCA のスクランブルを使ってください。</p>
 
         <section class="scr-summary">
@@ -426,7 +432,8 @@
       <!-- English -->
       <article lang="en" data-lang-block="en" hidden>
         <h1 class="h4 mt-4">Roudai-Style Scramble</h1>
-        <p>In <a href="practice?set=full">Practice (Full solve)</a> you can choose the <strong>Roudai-style scramble</strong> ("New style" in the settings) as well as the official WCA one. The Roudai-style scramble uses the same R, D and U moves as WCA, with 1/5 turns mixed in, in fewer moves. In simulation, <strong>its 56 moves scramble the puzzle about as well as 154 WCA moves</strong> (twice the official length).</p>
+        <p class="scr-lead"><strong>The Roudai-style scramble is 21 moves shorter than the official WCA scramble (56 vs 77), yet scrambles the puzzle as well as the official one made twice as long (154 moves).</strong></p>
+        <p>It uses the same R, D and U moves as WCA, with 1/5 turns mixed in at fixed positions (how well it scrambles is from simulation). You can choose it in <a href="practice?set=full">Practice (Full solve)</a> as well as the official WCA scramble ("New style" in the settings).</p>
         <p>The Roudai-style scramble is not the WCA format. Use the WCA scramble to practice for competitions.</p>
 
         <section class="scr-summary">
