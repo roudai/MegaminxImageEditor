@@ -71,8 +71,10 @@
   // 通しの練習の設定と記録
   const fullPrefs = () => {
     const f = (S.get('practice') || {}).full;
-    return Object.assign({ inspection: true, log: [] }, f && typeof f === 'object' ? f : {});
+    return Object.assign({ inspection: true, scramble: 'wca', log: [] }, f && typeof f === 'object' ? f : {});
   };
+  // スクランブルの形式：WCA（既定）/ 新方式（wca-scramble.js。scramble.html で説明）
+  const scrambleStyle = () => (fullPrefs().scramble === 'new' ? 'new' : 'wca');
   const saveFull = (change) => savePrefs({ full: Object.assign(fullPrefs(), change) });
   const isLl = () => prefs.set === 'll';
   // LL の記録
@@ -227,7 +229,33 @@
     document.body.classList.toggle('practice-ll', isLl());
     renderTip();
     if (isFull()) {
-      // 通し：インスペクションのオン・オフだけ
+      // 通し：スクランブルの形式（WCA / 新方式）とインスペクションのオン・オフ。
+      // 形式を変えたら次のスクランブルをその形式で出し直す（今のスクランブルは捨てる）
+      const styleField = field(
+        'practice.scrambleStyle',
+        segment(
+          [
+            { value: 'wca', text: 'WCA', title: 'practice.scrambleWcaTitle' },
+            { value: 'new', key: 'practice.scrambleNew', title: 'practice.scrambleNewTitle' },
+          ],
+          scrambleStyle(),
+          (v) => {
+            saveFull({ scramble: v });
+            renderSettings();
+            next();
+          }
+        )
+      );
+      // 新方式の説明（scramble.html）へのリンク：目立たないよう ⓘ のアイコンだけ（説明は title・読み上げ）
+      const about = el('a', 'practice-field-info');
+      about.href = 'scramble';
+      about.innerHTML =
+        '<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" stroke-width="1.3"/>' +
+        '<circle cx="8" cy="5" r=".9" fill="currentColor"/><path d="M8 7.3v4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>';
+      I.set(about, 'practice.scrambleAbout', null, 'title');
+      I.set(about, 'practice.scrambleAbout', null, 'aria-label');
+      styleField.append(about);
+      box.append(styleField);
       box.append(
         field(
           'practice.inspection',
@@ -318,6 +346,7 @@
     button.setAttribute('aria-controls', 'practiceSettings');
     const parts = [];
     if (isFull()) {
+      if (scrambleStyle() === 'new') parts.push(I.t('practice.scrambleNew'));
       parts.push(I.t('practice.inspection') + ' ' + I.t(fullPrefs().inspection ? 'practice.on' : 'practice.off'));
     } else {
       // OLL の範囲（スマホでは見出しの横に出さないので、要約の先頭に出す）。すべてのときは出さない（対象の「すべて」と紛らわしく、1 行に収めるため）
@@ -587,7 +616,7 @@
       });
       hintUsed = false;
       showHint(false);
-      current = { set: 'full', scramble: window.WcaScramble.megaminx() };
+      current = { set: 'full', scramble: window.WcaScramble.megaminx(undefined, scrambleStyle()) };
       window.WcaScramble.render($('scramble'), current.scramble); // 1行ずつ（1行おきのストライプ）
       $('scramble').classList.add('full');
       return;
@@ -1286,7 +1315,7 @@
   const showAvg = (a) => (a === undefined ? '–' : a === null ? 'DNF' : format(a));
 
   function recordFull(sec, pen) {
-    // スクランブルは短い形（wca-scramble.js の encode。13 文字）で記録する。形式が違うときだけ全文
+    // スクランブルは短い形（wca-scramble.js の encode。WCA は 13 文字、新方式は 11 文字）で記録する。形式が違うときだけ全文
     const code = window.WcaScramble.encode(current.scramble);
     const rec = code
       ? { at: Date.now(), sec: sec, penalty: pen || '', s: code }
