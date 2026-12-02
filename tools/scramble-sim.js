@@ -1,25 +1,25 @@
 // メガミンクスのスクランブルの崩れ具合のシミュレーション（Pochmann 方式。新方式のスクランブルの検討。説明は scramble.html）
 //
-//   node tools/scramble-sim.js table [回数]        主な案の比較（組の数・最大の塊・辺の向きの偏りなど。既定 20000 回）
+//   node tools/scramble-sim.js table [回数]        主な案の比較（色のつながり・ペア・最大の塊・エッジの向きの偏りなど。既定 20000 回）
 //   node tools/scramble-sim.js search 8 8 [回数]   1 行「R・D を 8 手＋U」で、必ず 1/5 回転にする位置の全 256 通り（8 行。既定 5000 回）
 //                                                 （--json で全通りの値を JSON に。説明のページのグラフ用）
 //                                                 （1 つ目は 1 行の R・D の手数、2 つ目は行数）
 //   node tools/scramble-sim.js reach [回数]        1 行の長さ（6〜16 手＋U）ごとに、WCA 公式 7 行・8 行・10 行と同じ崩れ方に届く手数（既定 5000 回）
-//                                                 （--json で行数ごとの組の数を JSON に。説明のページのグラフ用）
-//   node tools/scramble-sim.js curve [回数]        行数ごとの組の数（WCA 公式は 1〜14 行、Roudai 式は 1〜17 行。既定 10000 回）
-//   node tools/scramble-sim.js edges [回数]        1 行ごとの辺の「位置」と「向き」の偏り（2/5 だけ・1/5 だけ・Roudai 式。既定 20000 回）
+//                                                 （--json で行数ごとの色のつながりの数を JSON に。説明のページのグラフ用）
+//   node tools/scramble-sim.js curve [回数]        行数ごとの色のつながりの数（WCA 公式は 1〜14 行、Roudai 式は 1〜17 行。既定 10000 回）
+//   node tools/scramble-sim.js edges [回数]        1 行ごとのエッジの「位置」と「向き」の偏り（2/5 だけ・1/5 だけ・Roudai 式。既定 20000 回）
 //
 // モデル：正十二面体の 132 ステッカー（js/megaminx-state.js と同じ幾何）。
 //   R++ = L 層（左上の L 面の層）以外を、L の軸のまわりに右から見て時計回りに 2/5。R+ は 1/5
 //         （WCA の定義「R は L 面より右の層をすべてまとめて回す」。左上を持ったまま回す）
 //   D++ = U 層以外を、D から見て時計回りに 2/5。D+ は 1/5
 //   U   = U 層だけを時計回りに 1/5。WCA では行の最後の U / U' の向きは、すぐ前の D に合わせる（D++ なら U、D-- なら U'）
-//   L 層と U 層は重なる（U と L の間の辺と、その両端の角の 3 個）ので、U を回さないとこの 3 個は動かない
+//   L 層と U 層は重なる（U と L の間のエッジと、その両端のコーナーの 3 個）ので、U を回さないとこの 3 個は動かない
 //   比べる基準の「ランダム状態」は、12 面の 1 面回しをランダムに 800 手（400 手でも同じ値なので十分混ざっている）
 // 指標：
-//   組の数   正しい向きのまま隣り合う「角と辺」（60 組）と「辺とセンター」（60 組）の数
-//   最大の塊 くっついた組でつながったピースの一番大きなかたまり（ピース数）。4 以上・5 以上の割合も
-//   位置の偏り 各ピースの「位置と向き」（辺・角とも 60 通り。センターから見た位置）の分布と均等との差（全変動距離。ピースの平均）。
+//   色のつながり 正しい向きのまま隣り合う「コーナーとエッジ」（60 か所。このうちの数がペア）と「エッジとセンター」（60 か所）の数
+//   最大の塊 色のつながりでつながったピースの一番大きなかたまり（ピース数）。4 以上・5 以上の割合も
+//   位置の偏り 各ピースの「位置と向き」（エッジ・コーナーとも 60 通り。センターから見た位置）の分布と均等との差（全変動距離。ピースの平均）。
 //            標本の誤差だけでも回数 20000 で約 0.022 になる
 'use strict';
 
@@ -49,7 +49,7 @@ LOWER.forEach((n, i) => {
 const adjacent = (a, b) => Math.abs(dot(N[a], N[b]) - C) < 1e-9;
 const keyOf = (f) => f.slice().sort().join(',');
 
-// ステッカー（面ごとに センター 1・辺 5・角 5）。type: c / e / k
+// ステッカー（面ごとに センター 1・エッジ 5・コーナー 5）。type: c / e / k
 const ST = [];
 FACES.forEach((f) => {
   ST.push({ face: f, key: 'c', type: 'c', pos: N[f] });
@@ -125,15 +125,15 @@ function randomState(n) {
   return st;
 }
 
-// ---- 指標：くっついた組・最大の塊 ----
+// ---- 指標：色のつながり・最大の塊 ----
 const centerOf = {};
 ST.forEach((s, i) => {
   if (s.type === 'c') centerOf[s.face] = i;
 });
 const side = (e, k, f) => Math.sign(dot(N[f], cross(sub(ST[e].pos, ST[centerOf[f]].pos), sub(ST[k].pos, ST[centerOf[f]].pos))));
 const near = (a, b) => Math.hypot(...sub(ST[a].pos, ST[b].pos)) < 0.45;
-const CE = []; // 角と辺の組（面 f と、もう一方の面の、2 組のステッカー）
-const adjSide = {}; // '辺の位置,角の位置' → 向き（同じ面で隣り合うときだけ）
+const CE = []; // コーナーとエッジの色のつながり（ペア。面 f と、もう一方の面の、2 組のステッカー）
+const adjSide = {}; // 'エッジの位置,コーナーの位置' → 向き（同じ面で隣り合うときだけ）
 ST.forEach((e, ei) => {
   if (e.type !== 'e') return;
   ST.forEach((k, ki) => {
@@ -149,7 +149,7 @@ ST.forEach((e, ei) => {
     });
   });
 });
-const EC = []; // 辺のステッカーとその面のセンター
+const EC = []; // エッジのステッカーとその面のセンター
 ST.forEach((e, i) => {
   if (e.type === 'e') EC.push({ e: i, c: centerOf[e.face] });
 });
@@ -223,7 +223,7 @@ function slotsOf(state) {
   return { e: refs.e.map((r) => SLOT.e.indexOf(label(w[r]))), k: refs.k.map((r) => SLOT.k.indexOf(label(w[r]))) };
 }
 const tv = (counts, n) => counts.reduce((d, c) => d + Math.abs(c / n - 1 / counts.length), 0) / 2;
-// 辺の偏りを「位置」（30 通り）と「向き」（同じ位置の 2 通りの向きの差）に分ける
+// エッジの偏りを「位置」（30 通り）と「向き」（同じ位置の 2 通りの向きの差）に分ける
 const EDGE_POS = SLOT.e.map((name) => name.split('|').sort().join('|'));
 const EDGE_POSITIONS = [...new Set(EDGE_POS)];
 function edgeSplit(c, n) {
@@ -305,7 +305,7 @@ if (require.main === module) {
       console.log(`${k} 個  最良 ${best.q.join(',') || '-'} ${f2(best.pairs)}  中央 ${f2(list[list.length >> 1].pairs)}  最悪 ${worst.q.join(',') || '-'} ${f2(worst.pairs)}`);
     }
   } else if (cmd === 'reach') {
-    // 1 行の長さごとの一番よい置き方（search で調べたもの）で行数を増やし、目安の組の数に届く手数（行の間は直線で補う）
+    // 1 行の長さごとの一番よい置き方（search で調べたもの）で行数を増やし、目安の色のつながりの数に届く手数（行の間は直線で補う）
     const n = Number(args[1] || 5000);
     const forms = [
       [10, [], 'WCA 公式'],
@@ -318,7 +318,7 @@ if (require.main === module) {
     ];
     const targets = [7.5, 7.0, 6.5];
     const out = [];
-    if (!json) console.log('1 行の形\t' + targets.map((t) => `組 ${t} に届く手数`).join('\t'));
+    if (!json) console.log('1 行の形\t' + targets.map((t) => `色のつながり ${t} に届く手数`).join('\t'));
     forms.forEach(([per, q, label]) => {
       const pts = [];
       for (let lines = 2; lines * (per + 1) <= 160; lines++) pts.push([lines * (per + 1), measure(() => scramble(q, lines, per), n, false).pairs]);
@@ -342,7 +342,7 @@ if (require.main === module) {
       console.log(`${lines} 行  ${w}  Roudai 式（${lines * 9} 手）${f2(x.pairs)}`);
     }
   } else if (cmd === 'edges') {
-    // 1 行ごとに、辺の位置と向きの偏りを測る（同じスクランブルを伸ばしながら）
+    // 1 行ごとに、エッジの位置と向きの偏りを測る（同じスクランブルを伸ばしながら）
     const n = Number(args[1] || 20000);
     const forms = [
       ['2/5 だけ（WCA 公式）', [], 10, 14],
@@ -383,7 +383,7 @@ if (require.main === module) {
       ['Roudai 式 8 行（72 手）', () => scramble(ROUDAI, 8, 8)],
       ['Roudai 式 9 行（81 手）', () => scramble(ROUDAI, 9, 8)],
     ];
-    console.log('案\t組の数\t角と辺\t辺とセンター\t最大の塊\t4以上\t5以上\t辺の偏り\t辺の位置\t辺の向き\t角の偏り');
+    console.log('案\t色のつながり\tペア\tエッジとセンター\t最大の塊\t塊4以上\t塊5以上\tエッジの偏り\tエッジの位置\tエッジの向き\tコーナーの偏り');
     cases.forEach(([name, gen]) => {
       const r = measure(gen, n, true);
       console.log([name, f2(r.pairs), f2(r.ce), f2(r.ec), f2(r.max), pct(r.ge4), pct(r.ge5), f3(r.edgeBias), f3(r.edgePos), f3(r.edgeOri), f3(r.cornerBias)].join('\t'));

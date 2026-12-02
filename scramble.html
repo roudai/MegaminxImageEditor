@@ -92,6 +92,11 @@
       border-top: 2px solid var(--mx-line-300);
       color: var(--mx-text-600);
     }
+    /* 列の少ない表（Roudai 式のエッジの位置と向き）：横いっぱいに広げない */
+    .scr-table.scr-narrow {
+      width: auto;
+      min-width: min(100%, 20rem);
+    }
     /* 主な案の比較：上の 2 行（WCA 公式 7 行と Roudai 式 8 行）と、行数を変えた参考の行の区切り */
     .scr-table tr.scr-sep td {
       border-top: 2px solid var(--mx-line-300);
@@ -335,14 +340,14 @@
         <ul>
           <li><strong>色のつながり</strong>：隣り合うピース（コーナーとエッジ、エッジとセンター）が、そろった状態と同じ組み合わせ・向きのまま残り、色がつながっている所の数（それぞれ全 60 か所）。少ないほどよく崩れています。ランダムな状態でも 6.0 か所あります。</li>
           <li><strong>ペア</strong>：色のつながりのうち、コーナーとエッジのもの（PLL の判断でいうペア）。ランダムな状態は 1.0 か所です。</li>
-          <li><strong>塊</strong>：色のつながりでつながったピースのかたまり（センターも 1 ピースと数える）。「最大の塊」は一番大きなかたまりのピース数、「塊 4 以上」は 4 ピース以上のかたまりがあるスクランブルの割合です。</li>
-          <li><strong>エッジの位置のずれ</strong>：各エッジが 30 か所の位置にどれだけ均等に散らばっているか。全体のうち多すぎる位置に寄っている割合で、0% が均等です（8.5% なら 8.5% 分が特定の位置に偏っている）。</li>
+          <li><strong>塊</strong>：色のつながりでつながったピースのかたまり（センターも 1 ピースと数える）。「最大の塊」は一番大きなかたまりのピース数、「塊 4 以上」は 4 ピース以上のかたまりがあるスクランブルの割合です（「塊 5 以上」も同じ）。</li>
+          <li><strong>エッジの位置のずれ</strong>：各エッジが 30 か所の位置にどれだけ均等に散らばっているか。全体のうち多すぎる位置に寄っている割合で、0% が均等で、たとえば 8.5% なら、全体の 8.5% がほかより多く入る位置に寄っています。</li>
           <li><strong>エッジの向き</strong>：同じ位置に入るときの 2 通りの向きのうち、多いほうの割合（センターから見た位置。位置とエッジで平均）。50% が半々で、58% なら 58 : 42 です。</li>
         </ul>
         <p>ランダムな状態でも、標本の数による誤差で、位置のずれは 0% に、向きは 50% にはなりません（2 万回で 1.5% と 51.6% くらい）。</p>
 
         <h2>WCA 公式のスクランブルの弱点</h2>
-        <p>WCA 公式のメガミンクスのスクランブルは、R と D の 2/5 回転を交互に 10 手と U を 1 行として 7 行、77 手です。人が回しやすい代わりに崩れが足りないという議論があり、シミュレーションで確かめました（方法は下の「シミュレーションの方法」）。</p>
+        <p>WCA 公式のメガミンクスのスクランブルは、R と D の 2/5 回転を交互に 10 手と U を 1 行として 7 行、77 手です。人が回しやすい代わりに崩れが足りないという議論があり、シミュレーションで確かめました。</p>
         <ul>
           <li><strong>エッジの向きが偏る</strong>：エッジがどの位置に来るか、コーナーの位置と向きは、ランダムな状態と同じくらい均等です。ところがエッジの向き（同じ位置に入るときの 2 通りの向きのどちらか）は、多いほうが平均で約 58% に偏ります（半々なら 50%）。どのエッジ・どの位置でも同じように起きます。</li>
           <li><strong>色のつながりがやや多く残る</strong>：ランダムな状態より約 24% 多く残ります（6.0 か所に対して 7.5 か所）。4 ピース以上つながった塊がある割合も 33%（ランダムな状態は 22%）です。</li>
@@ -356,7 +361,7 @@
           <summary>数値で見る</summary>
           <div class="table-responsive">
             <table class="table table-sm scr-table scr-fit scr-center1">
-              <caption>1 行 10 手＋U。R・D をすべて 2/5（WCA 公式と同じ）にしたものと、すべて 1/5 にしたもの</caption>
+              <caption>1 行 10 手＋U。R・D をすべて 2/5（WCA 公式と同じ）にしたものと、すべて 1/5 にしたもの（Roudai 式は下の表）</caption>
               <thead>
                 <tr><th class="n" rowspan="2">手数</th><th class="scr-group" colspan="2">2/5 だけ<wbr>（WCA 公式）</th><th class="scr-group" colspan="2">1/5 だけ</th></tr>
                 <tr><th class="n">位置の<wbr>ずれ</th><th class="n">向き</th><th class="n">位置の<wbr>ずれ</th><th class="n">向き</th></tr>
@@ -369,6 +374,21 @@
                 <tr><td class="n">121</td><td class="n">1.5%</td><td class="n">52.6%</td><td class="n">4.8%</td><td class="n">51.8%</td></tr>
                 <tr><td class="n">154</td><td class="n">1.5%</td><td class="n">51.7%</td><td class="n">2.5%</td><td class="n">51.6%</td></tr>
                 <tr class="scr-ref"><td>ランダムな状態<wbr>（目標）</td><td class="n">1.5%</td><td class="n">51.6%</td><td class="n">1.5%</td><td class="n">51.6%</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-sm scr-table scr-fit scr-center1 scr-narrow">
+              <caption>Roudai 式スクランブル（1 行 8 手＋U の 9 手。1 行の長さが違うので、上の表とは手数がそろっていません）</caption>
+              <thead><tr><th class="n">手数</th><th class="n">位置の<wbr>ずれ</th><th class="n">向き</th></tr></thead>
+              <tbody>
+                <tr><td class="n">27</td><td class="n">12.8%</td><td class="n">73.1%</td></tr>
+                <tr><td class="n">45</td><td class="n">3.7%</td><td class="n">60.1%</td></tr>
+                <tr><td class="n">63</td><td class="n">1.8%</td><td class="n">54.6%</td></tr>
+                <tr class="hl"><td class="n">72</td><td class="n">1.7%</td><td class="n">53.3%</td></tr>
+                <tr><td class="n">81</td><td class="n">1.5%</td><td class="n">52.5%</td></tr>
+                <tr><td class="n">99</td><td class="n">1.5%</td><td class="n">51.7%</td></tr>
+                <tr class="scr-ref"><td>ランダムな状態<wbr>（目標）</td><td class="n">1.5%</td><td class="n">51.6%</td></tr>
               </tbody>
             </table>
           </div>
@@ -413,7 +433,7 @@
           <summary>数値で見る</summary>
           <div class="table-responsive">
             <table class="table table-sm scr-table scr-fit scr-count">
-              <caption>1/5 にする手の数ごとの、一番よい置き方・真ん中・一番悪い置き方。手の番号は 1 行 8 手の何手目か（奇数が R、偶数が D）</caption>
+              <caption>1/5 にする手の数ごとの、一番よい置き方・真ん中・一番悪い置き方。手の番号は 1 行 8 手の何手目か（奇数が R、偶数が D）。Roudai 式の 3・4 手目は 6.76 で、2 個の一番よい 4・5 手目と誤差くらいの差です</caption>
               <thead><tr><th>1/5 に<wbr>する<wbr>手の数</th><th>一番よい<wbr>置き方</th><th class="n">つながり</th><th class="n">真ん中</th><th>一番悪い<wbr>置き方</th><th class="n">つながり</th></tr></thead>
               <tbody>
                 <tr><td>0</td><td>-</td><td class="n">7.86</td><td class="n">-</td><td>-</td><td class="n">-</td></tr>
@@ -443,8 +463,8 @@
           <summary>数値で見る</summary>
           <div class="table-responsive">
             <table class="table table-sm scr-table scr-fit">
-              <caption>色のつながりの数（1 万回ずつ。1 行は WCA 公式が 11 手、Roudai が 9 手。ランダムな状態は 6.0）</caption>
-              <thead><tr><th>行数</th><th class="n">WCA の<wbr>手数</th><th class="n">WCA</th><th class="n">Roudai の<wbr>手数</th><th class="n">Roudai</th></tr></thead>
+              <caption>色のつながりの数（1 万回ずつ。1 行は WCA 公式が 11 手、Roudai 式が 9 手。ランダムな状態は 6.0）</caption>
+              <thead><tr><th>行数</th><th class="n">WCA の<wbr>手数</th><th class="n">WCA</th><th class="n">Roudai 式<wbr>の手数</th><th class="n">Roudai 式</th></tr></thead>
               <tbody>
                 <tr><td>1</td><td class="n">11</td><td class="n">56.45</td><td class="n">9</td><td class="n">63.77</td></tr>
                 <tr><td>2</td><td class="n">22</td><td class="n">30.31</td><td class="n">18</td><td class="n">34.64</td></tr>
@@ -496,6 +516,7 @@
           <li><code>R++</code> は「左上の L 面の層以外を、L 面の軸のまわりに右から見て時計回りに 2/5」、<code>D++</code> は「U 層以外を、D から見て時計回りに 2/5」、<code>U</code> は U 層だけを 1/5 回します（WCA の定義。+ が 1 つなら 1/5）。行の最後の U / U' の向きは、すぐ前の D に合わせます。</li>
           <li>比べる基準の「ランダムな状態」は、12 面のどれかを 1 面ずつランダムに 800 手回したものです（400 手でも同じ値になるので、十分に混ざっています）。</li>
           <li>指標（色のつながり・ペア・塊・エッジの位置のずれと向き）は、上の「崩れ具合の指標」のとおりです。</li>
+          <li>節ごとに別々にシミュレーションしているので、同じ案でも節によって値が少し違うことがあります（例：WCA 公式 77 手の色のつながりは 7.47 と 7.53）。差は誤差の範囲です。</li>
           <li>計算のプログラムは GitHub の <a href="https://github.com/roudai/MegaminxImageEditor/blob/master/tools/scramble-sim.js"><code>tools/scramble-sim.js</code></a> にあります（<code>node tools/scramble-sim.js table</code> で比較の表、<code>search 8 8</code> で 1/5 の置き方 256 通り、<code>reach</code> で 1 行の長さ、<code>curve</code> で手数ごとの値、<code>edges</code> でエッジの位置と向き）。</li>
         </ul>
 
@@ -544,14 +565,14 @@
         <ul>
           <li><strong>Joins</strong>: neighboring pieces (corner and edge, edge and center; 60 places each) still together in the same combination and orientation as in the solved state, so their colors continue. Fewer is better; even a random state has 6.0.</li>
           <li><strong>Pairs</strong>: the corner–edge joins (as in PLL recognition). A random state has 1.0.</li>
-          <li><strong>Blocks</strong>: groups of pieces connected by joins (a center counts as a piece). "Largest block" is the number of pieces in the largest one; "Block ≥ 4" is the share of scrambles with a block of 4 or more pieces.</li>
-          <li><strong>Edge position gap</strong>: how evenly each edge spreads over the 30 positions — the share of the whole that sits in over-full positions. 0% is even (8.5% means 8.5% is pulled towards particular positions).</li>
+          <li><strong>Blocks</strong>: groups of pieces connected by joins (a center counts as a piece). "Largest block" is the number of pieces in the largest one; "Block ≥ 4" is the share of scrambles with a block of 4 or more pieces (likewise "Block ≥ 5").</li>
+          <li><strong>Edge position gap</strong>: how evenly each edge spreads over the 30 positions — the share of the whole that sits in over-full positions. 0% is even; 8.5%, for example, means 8.5% of the whole sits in positions that get more than their share.</li>
           <li><strong>Edge flip</strong>: the share of the more common of the two orientations of an edge in the same position (positions relative to the centers; averaged over positions and edges). 50% is half and half, and 58% means 58 : 42.</li>
         </ul>
         <p>Because of sampling noise, even a random state does not reach a 0% position gap or 50% flip (about 1.5% and 51.6% with 20,000 scrambles).</p>
 
         <h2>The weakness of the official WCA scramble</h2>
-        <p>The official WCA megaminx scramble is 7 lines of 10 alternating 2/5 turns of R and D plus U: 77 moves. It is quick to apply, but some argue it does not scramble enough. We checked this in simulation (see "Method" below).</p>
+        <p>The official WCA megaminx scramble is 7 lines of 10 alternating 2/5 turns of R and D plus U: 77 moves. It is quick to apply, but some argue it does not scramble enough. We checked this in simulation.</p>
         <ul>
           <li><strong>Edge orientation is biased</strong>: edge positions, and corner positions and orientations, are as even as in a random state. But edge orientation (which of the two ways round an edge sits in a position) is not: the more common orientation averages about 58% (50% would be even), for every edge and every position.</li>
           <li><strong>A few more joins remain</strong>: about 24% more than in a random state (7.5 against 6.0). A block of 4 or more joined pieces appears in 33% of scrambles (22% in a random state).</li>
@@ -565,7 +586,7 @@
           <summary>Show the numbers</summary>
           <div class="table-responsive">
             <table class="table table-sm scr-table scr-fit scr-center1">
-              <caption>10 moves + U per line, with all R and D moves 2/5 (as in official WCA) or all 1/5</caption>
+              <caption>10 moves + U per line, with all R and D moves 2/5 (as in official WCA) or all 1/5 (Roudai-style in the table below)</caption>
               <thead>
                 <tr><th class="n" rowspan="2">Moves</th><th class="scr-group" colspan="2">2/5 only (official WCA)</th><th class="scr-group" colspan="2">1/5 only</th></tr>
                 <tr><th class="n">Position gap</th><th class="n">Flip</th><th class="n">Position gap</th><th class="n">Flip</th></tr>
@@ -578,6 +599,21 @@
                 <tr><td class="n">121</td><td class="n">1.5%</td><td class="n">52.6%</td><td class="n">4.8%</td><td class="n">51.8%</td></tr>
                 <tr><td class="n">154</td><td class="n">1.5%</td><td class="n">51.7%</td><td class="n">2.5%</td><td class="n">51.6%</td></tr>
                 <tr class="scr-ref"><td>Random state (target)</td><td class="n">1.5%</td><td class="n">51.6%</td><td class="n">1.5%</td><td class="n">51.6%</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-sm scr-table scr-fit scr-center1 scr-narrow">
+              <caption>Roudai-style scramble (8 moves + U, 9 per line; the line length differs, so the moves do not line up with the table above)</caption>
+              <thead><tr><th class="n">Moves</th><th class="n">Position gap</th><th class="n">Flip</th></tr></thead>
+              <tbody>
+                <tr><td class="n">27</td><td class="n">12.8%</td><td class="n">73.1%</td></tr>
+                <tr><td class="n">45</td><td class="n">3.7%</td><td class="n">60.1%</td></tr>
+                <tr><td class="n">63</td><td class="n">1.8%</td><td class="n">54.6%</td></tr>
+                <tr class="hl"><td class="n">72</td><td class="n">1.7%</td><td class="n">53.3%</td></tr>
+                <tr><td class="n">81</td><td class="n">1.5%</td><td class="n">52.5%</td></tr>
+                <tr><td class="n">99</td><td class="n">1.5%</td><td class="n">51.7%</td></tr>
+                <tr class="scr-ref"><td>Random state (target)</td><td class="n">1.5%</td><td class="n">51.6%</td></tr>
               </tbody>
             </table>
           </div>
@@ -622,7 +658,7 @@
           <summary>Show the numbers</summary>
           <div class="table-responsive">
             <table class="table table-sm scr-table scr-fit scr-count">
-              <caption>Best, median and worst placement for each number of 1/5 turns. Move numbers are positions within a line of 8 (odd = R, even = D)</caption>
+              <caption>Best, median and worst placement for each number of 1/5 turns. Move numbers are positions within a line of 8 (odd = R, even = D). The Roudai-style moves 3 and 4 give 6.76, within the noise of the best pair, moves 4 and 5</caption>
               <thead><tr><th>1/5 turns</th><th>Best placement</th><th class="n">Joins</th><th class="n">Median</th><th>Worst placement</th><th class="n">Joins</th></tr></thead>
               <tbody>
                 <tr><td>0</td><td>-</td><td class="n">7.86</td><td class="n">-</td><td>-</td><td class="n">-</td></tr>
@@ -705,6 +741,7 @@
           <li><code>R++</code> turns everything except the upper-left L face layer by 2/5 clockwise around the L face's axis as seen from the right; <code>D++</code> turns everything except the U layer by 2/5 clockwise as seen from D; <code>U</code> turns only the U layer by 1/5 (as defined by WCA; a single + means 1/5). The U / U' at the end of each line follows the direction of the D before it.</li>
           <li>The "random state" is 800 random single-face turns (400 gives the same values, so it is well mixed).</li>
           <li>The measures (joins, pairs, blocks, edge position gap and flip) are described in "How we measure scrambling" above.</li>
+          <li>Each section was simulated separately, so the same scramble can show slightly different values in different sections (for example, 7.47 and 7.53 joins for official WCA at 77 moves). The differences are within the noise.</li>
           <li>The code is <a href="https://github.com/roudai/MegaminxImageEditor/blob/master/tools/scramble-sim.js"><code>tools/scramble-sim.js</code></a> on GitHub (<code>node tools/scramble-sim.js table</code> for the comparison, <code>search 8 8</code> for the 256 placements, <code>reach</code> for line lengths, <code>curve</code> for the chart, <code>edges</code> for edge positions and orientations).</li>
         </ul>
 
