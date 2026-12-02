@@ -2,7 +2,8 @@
 //
 //   node tools/scramble-sim.js table [本数]        主な案の比較（組の数・最大の塊・位置の偏り。既定 20000 本）
 //   node tools/scramble-sim.js search [本数]       1 行 10 手のうち、必ず 1/5 回転にする位置の全 1024 通り（7 行。既定 5000 本）
-//   node tools/scramble-sim.js curve [本数]        行数（1〜14 行）ごとの組の数（WCA と新方式。既定 10000 本）
+//   node tools/scramble-sim.js search7 [本数]      1 行 7 手（新方式の長さ）のうち、必ず 1/5 回転にする位置の全 128 通り（7 行。既定 5000 本）
+//   node tools/scramble-sim.js curve [本数]        行数ごとの組の数（WCA は 1〜14 行、新方式は 1〜20 行。既定 10000 本）
 //
 // モデル：正十二面体の 132 ステッカー（js/megaminx-state.js と同じ幾何）。
 //   R++ = R の反対側の層（DBL）以外を、R から見て時計回りに 2/5。R+ は 1/5
@@ -92,11 +93,11 @@ function apply(state, move, n) {
 
 // ---- スクランブル ----
 const rnd = Math.random;
-// quarter：1 行 10 手のうち必ず 1/5 にする位置（1 始まり）
-function scramble(quarter, lines) {
+// quarter：1 行のうち必ず 1/5 にする位置（1 始まり）。perLine：1 行の R・D の手数（WCA は 10、新方式は 7）。各行の最後に U / U'
+function scramble(quarter, lines, perLine = 10) {
   let st = identity();
   for (let l = 0; l < lines; l++) {
-    for (let i = 0; i < 10; i++) {
+    for (let i = 0; i < perLine; i++) {
       const amount = quarter.includes(i + 1) ? 1 : 2;
       st = apply(st, i % 2 === 0 ? 'R' : 'D', rnd() < 0.5 ? amount : -amount);
     }
@@ -247,16 +248,17 @@ if (require.main === module) {
   const f2 = (v) => v.toFixed(2);
   const f3 = (v) => v.toFixed(3);
   const pct = (v) => (v * 100).toFixed(1) + '%';
-  if (cmd === 'search') {
+  if (cmd === 'search' || cmd === 'search7') {
     const n = Number(arg || 5000);
+    const perLine = cmd === 'search' ? 10 : 7;
     const rows = [];
-    for (let m = 0; m < 1024; m++) {
+    for (let m = 0; m < 1 << perLine; m++) {
       const q = [];
-      for (let i = 0; i < 10; i++) if ((m >> i) & 1) q.push(i + 1);
-      const r = measure(() => scramble(q, 7), n, false);
+      for (let i = 0; i < perLine; i++) if ((m >> i) & 1) q.push(i + 1);
+      const r = measure(() => scramble(q, 7, perLine), n, false);
       rows.push({ q, pairs: r.pairs, ce: r.ce });
     }
-    for (let k = 0; k <= 10; k++) {
+    for (let k = 0; k <= perLine; k++) {
       const list = rows.filter((r) => r.q.length === k).sort((a, b) => a.pairs - b.pairs);
       const best = list[0];
       const worst = list[list.length - 1];
@@ -264,21 +266,22 @@ if (require.main === module) {
     }
   } else if (cmd === 'curve') {
     const n = Number(arg || 10000);
-    for (let lines = 1; lines <= 14; lines++) {
-      const w = measure(() => scramble([], lines), n, false);
-      const x = measure(() => scramble([1, 2, 5, 6], lines), n, false);
-      console.log(`${lines} 行（${lines * 11} 手）  WCA ${f2(w.pairs)}  新方式 ${f2(x.pairs)}`);
+    for (let lines = 1; lines <= 20; lines++) {
+      const w = lines <= 14 ? `WCA（${lines * 11} 手）${f2(measure(() => scramble([], lines), n, false).pairs)}` : '';
+      const x = measure(() => scramble([1, 2, 5, 6], lines, 7), n, false);
+      console.log(`${lines} 行  ${w}  新方式（${lines * 8} 手）${f2(x.pairs)}`);
     }
   } else {
     const n = Number(arg || 20000);
     const cases = [
       ['ランダム状態', () => randomState(800)],
-      ['WCA 6 行（66 手）', () => scramble([], 6)],
+      ['WCA 5 行（55 手）', () => scramble([], 5)],
       ['WCA 7 行（77 手）', () => scramble([], 7)],
       ['WCA 14 行（154 手）', () => scramble([], 14)],
-      ['新方式 5 行（55 手）', () => scramble([1, 2, 5, 6], 5)],
-      ['新方式 6 行（66 手）', () => scramble([1, 2, 5, 6], 6)],
-      ['新方式と同じ置き方で 7 行（77 手）', () => scramble([1, 2, 5, 6], 7)],
+      ['1 行 10 手・同じ置き方で 6 行（66 手）', () => scramble([1, 2, 5, 6], 6)],
+      ['新方式 6 行（48 手）', () => scramble([1, 2, 5, 6], 6, 7)],
+      ['新方式 7 行（56 手）', () => scramble([1, 2, 5, 6], 7, 7)],
+      ['新方式 8 行（64 手）', () => scramble([1, 2, 5, 6], 8, 7)],
     ];
     console.log('案\t組の数\t角と辺\t辺とセンター\t最大の塊\t4以上\t5以上\t辺の偏り\t角の偏り');
     cases.forEach(([name, gen]) => {

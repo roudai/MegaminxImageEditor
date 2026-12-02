@@ -62,39 +62,57 @@ test('encode / decode：形式が違えば null。textOf は短い形も古い�
   assert.equal(W.textOf({}), '');
 });
 
-test('新方式：6 行。各行の 1・2・5・6 手目は R±・D± の 1/5 回転、残りは ±2/5、最後に U か U\'', () => {
+test('新方式：7 行。各行は R・D を交互に 7 手（1・2・5・6 手目は R±・D± の 1/5 回転、残りは ±2/5）＋ U か U\'', () => {
   for (let k = 0; k < 50; k++) {
     const lines = W.megaminx(undefined, 'new').split('\n');
-    assert.equal(lines.length, 6);
+    assert.equal(lines.length, 7);
     lines.forEach((line) => {
       const moves = line.split(' ');
-      assert.equal(moves.length, 11);
-      moves.slice(0, 10).forEach((m, i) => {
+      assert.equal(moves.length, 8);
+      moves.slice(0, 7).forEach((m, i) => {
         const face = i % 2 === 0 ? 'R' : 'D';
         const quarter = [0, 1, 4, 5].includes(i);
         assert.match(m, new RegExp(quarter ? `^${face}(\\+|-)$` : `^${face}(\\+\\+|--)$`), `${i + 1} 手目 ${m}`);
       });
-      assert.match(moves[10], /^U'?$/);
+      assert.match(moves[7], /^U'?$/);
     });
   }
-  assert.equal(W.megaminx(() => 0.1, 'new').split('\n')[0], 'R+ D+ R++ D++ R+ D+ R++ D++ R++ D++ U');
-  assert.equal(W.megaminx(() => 0.9, 'new').split('\n')[5], "R- D- R-- D-- R- D- R-- D-- R-- D-- U'");
+  assert.equal(W.megaminx(() => 0.1, 'new').split('\n')[0], 'R+ D+ R++ D++ R+ D+ R++ U');
+  assert.equal(W.megaminx(() => 0.9, 'new').split('\n')[6], "R- D- R-- D-- R- D- R-- U'");
   // 知らない形式は WCA
   assert.equal(W.megaminx(undefined, 'xxx').split('\n').length, 7);
+  assert.deepEqual(W.STYLES, ['wca', 'new']);
 });
 
-test('新方式の encode / decode：11 文字（WCA は 13 文字）。長さで形式を見分けて戻せる', () => {
+test('新方式の encode / decode：10 文字（WCA は 13 文字）。長さで形式を見分けて戻せる', () => {
   for (let k = 0; k < 200; k++) {
     const text = W.megaminx(undefined, 'new');
     const code = W.encode(text);
-    assert.equal(code.length, 11);
+    assert.equal(code.length, 10);
     assert.equal(W.decode(code), text);
     assert.equal(W.textOf({ s: code }), text);
   }
   assert.equal(W.styleOf(W.megaminx(undefined, 'new')), 'new');
   assert.equal(W.styleOf(W.megaminx()), 'wca');
   assert.equal(W.styleOf('R+ D+'), null);
-  // 1/5 と 2/5 の位置が違えば、どちらの形式でもない
+  // 1/5 と 2/5 の位置が違えば、どの形式でもない
   assert.equal(W.encode(W.megaminx(() => 0.1, 'new').replace('R+ D+ R++', 'R++ D+ R++')), null);
-  assert.equal(W.decode('AAAAAAAAAAAA'), null); // 12 文字はどちらでもない
+  assert.equal(W.decode('AAAAAAAAAAAA'), null); // 12 文字はどれでもない
+});
+
+test('前の新方式（6 行 × 10 手＋U。11 文字）の記録も読める', () => {
+  const old = [
+    "R+ D- R++ D-- R- D+ R++ D++ R-- D-- U'",
+    'R+ D+ R++ D++ R+ D+ R++ D++ R++ D++ U',
+    "R- D- R-- D-- R- D- R-- D-- R-- D-- U'",
+    'R+ D- R++ D-- R- D+ R++ D++ R-- D-- U',
+    "R- D+ R-- D++ R+ D- R-- D-- R++ D++ U'",
+    'R+ D+ R-- D++ R- D- R++ D-- R++ D-- U',
+  ].join('\n');
+  assert.equal(W.styleOf(old), 'new66');
+  const code = W.encode(old);
+  assert.equal(code.length, 11);
+  assert.equal(W.decode(code), old);
+  assert.equal(W.textOf({ s: code }), old);
+  assert.equal(W.decode('AAAAAAAAAAA'), 'R+ D+ R++ D++ R+ D+ R++ D++ R++ D++ U\n'.repeat(6).trim());
 });
