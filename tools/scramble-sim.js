@@ -2,8 +2,10 @@
 //
 //   node tools/scramble-sim.js table [本数]        主な案の比較（組の数・最大の塊・辺の向きの偏りなど。既定 20000 本）
 //   node tools/scramble-sim.js search 8 8 [本数]   1 行「R・D を 8 手＋U」で、必ず 1/5 回転にする位置の全 256 通り（8 行。既定 5000 本）
+//                                                 （--json で全通りの値を JSON に。説明のページのグラフ用）
 //                                                 （1 つ目は 1 行の R・D の手数、2 つ目は行数）
 //   node tools/scramble-sim.js reach [本数]        1 行の長さ（6〜16 手＋U）ごとに、WCA 公式 7 行・8 行・10 行と同じ崩れ方に届く手数（既定 5000 本）
+//                                                 （--json で行数ごとの組の数を JSON に。説明のページのグラフ用）
 //   node tools/scramble-sim.js curve [本数]        行数ごとの組の数（WCA 公式は 1〜14 行、Roudai 式は 1〜17 行。既定 10000 本）
 //   node tools/scramble-sim.js edges [本数]        1 行ごとの辺の「位置」と「向き」の偏り（2/5 だけ・1/5 だけ・Roudai 式。既定 20000 本）
 //
@@ -276,7 +278,8 @@ function measure(gen, n, withBias) {
 module.exports = { scramble, randomState, measure, pairs, apply, identity, ST };
 
 if (require.main === module) {
-  const args = process.argv.slice(2);
+  const json = process.argv.includes('--json');
+  const args = process.argv.slice(2).filter((a) => a !== '--json');
   const cmd = args[0];
   const f2 = (v) => v.toFixed(2);
   const f3 = (v) => v.toFixed(3);
@@ -290,6 +293,10 @@ if (require.main === module) {
       const q = [];
       for (let i = 0; i < perLine; i++) if ((m >> i) & 1) q.push(i + 1);
       rows.push({ q, pairs: measure(() => scramble(q, lines, perLine), n, false).pairs });
+    }
+    if (json) {
+      console.log(JSON.stringify(rows.map((r) => [r.q.join(''), Number(f2(r.pairs))])));
+      return;
     }
     for (let k = 0; k <= perLine; k++) {
       const list = rows.filter((r) => r.q.length === k).sort((a, b) => a.pairs - b.pairs);
@@ -310,10 +317,11 @@ if (require.main === module) {
       [16, [4, 5, 10, 11]],
     ];
     const targets = [7.5, 7.0, 6.5];
-    console.log('1 行の形\t' + targets.map((t) => `組 ${t} に届く手数`).join('\t'));
+    const out = [];
+    if (!json) console.log('1 行の形\t' + targets.map((t) => `組 ${t} に届く手数`).join('\t'));
     forms.forEach(([per, q, label]) => {
       const pts = [];
-      for (let lines = 2; lines * (per + 1) <= 140; lines++) pts.push([lines * (per + 1), measure(() => scramble(q, lines, per), n, false).pairs]);
+      for (let lines = 2; lines * (per + 1) <= 160; lines++) pts.push([lines * (per + 1), measure(() => scramble(q, lines, per), n, false).pairs]);
       const need = (t) => {
         const i = pts.findIndex((p) => p[1] <= t);
         if (i < 0) return '-';
@@ -322,8 +330,10 @@ if (require.main === module) {
         const [m1, v1] = pts[i];
         return String(Math.round(m0 + ((v0 - t) / (v0 - v1)) * (m1 - m0)));
       };
-      console.log([label || `${per} 手＋U（${q.join(',')}）`].concat(targets.map(need)).join('\t'));
+      out.push({ per, q, pts });
+      if (!json) console.log([label || `${per} 手＋U（${q.join(',')}）`].concat(targets.map(need)).join('\t'));
     });
+    if (json) console.log(JSON.stringify(out.map((o) => ({ per: o.per, q: o.q, pts: o.pts.map(([m, v]) => [m, Number(f2(v))]) }))));
   } else if (cmd === 'curve') {
     const n = Number(args[1] || 10000);
     for (let lines = 1; lines <= 17; lines++) {
