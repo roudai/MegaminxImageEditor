@@ -1,15 +1,18 @@
 // メガミンクスのスクランブルの崩れ具合のシミュレーション（Pochmann 方式。新方式のスクランブルの検討。説明は scramble.html）
 //
-//   node tools/scramble-sim.js table [本数]        主な案の比較（組の数・最大の塊・位置の偏り。既定 20000 本）
-//   node tools/scramble-sim.js search [本数]       1 行 10 手のうち、必ず 1/5 回転にする位置の全 1024 通り（7 行。既定 5000 本）
-//   node tools/scramble-sim.js search8 [本数]      U を使わない 1 行 8 手（Roudai 式の形）のうち、必ず 1/5 回転にする位置の全 256 通り（7 行。既定 5000 本）
-//   node tools/scramble-sim.js ending [本数]       行の最後の U を D±± / D± に変えたとき（1 行 7 手＋最後の 1 手 × 7 行。既定 20000 本）
-//   node tools/scramble-sim.js curve [本数]        行数ごとの組の数（WCA は 1〜14 行、Roudai 式は 1〜20 行。既定 10000 本）
+//   node tools/scramble-sim.js table [本数]        主な案の比較（組の数・最大の塊・辺の向きの偏りなど。既定 20000 本）
+//   node tools/scramble-sim.js search 8 8 [本数]   1 行「R・D を 8 手＋U」で、必ず 1/5 回転にする位置の全 256 通り（8 行。既定 5000 本）
+//                                                 （1 つ目は 1 行の R・D の手数、2 つ目は行数）
+//   node tools/scramble-sim.js reach [本数]        1 行の長さ（6〜16 手＋U）ごとに、WCA 公式 7 行・8 行・10 行と同じ崩れ方に届く手数（既定 5000 本）
+//   node tools/scramble-sim.js curve [本数]        行数ごとの組の数（WCA 公式は 1〜14 行、Roudai 式は 1〜17 行。既定 10000 本）
+//   node tools/scramble-sim.js edges [本数]        1 行ごとの辺の「位置」と「向き」の偏り（2/5 だけ・1/5 だけ・Roudai 式。既定 20000 本）
 //
 // モデル：正十二面体の 132 ステッカー（js/megaminx-state.js と同じ幾何）。
-//   R++ = R の反対側の層（DBL）以外を、R から見て時計回りに 2/5。R+ は 1/5
+//   R++ = L 層（左上の L 面の層）以外を、L の軸のまわりに右から見て時計回りに 2/5。R+ は 1/5
+//         （WCA の定義「R は L 面より右の層をすべてまとめて回す」。左上を持ったまま回す）
 //   D++ = U 層以外を、D から見て時計回りに 2/5。D+ は 1/5
-//   U   = U 層だけを時計回りに 1/5
+//   U   = U 層だけを時計回りに 1/5。WCA では行の最後の U / U' の向きは、すぐ前の D に合わせる（D++ なら U、D-- なら U'）
+//   L 層と U 層は重なる（U と L の間の辺と、その両端の角の 3 個）ので、U を回さないとこの 3 個は動かない
 //   比べる基準の「ランダム状態」は、12 面の 1 面回しをランダムに 800 手（400 手でも同じ値なので十分混ざっている）
 // 指標：
 //   組の数   正しい向きのまま隣り合う「角と辺」（60 組）と「辺とセンター」（60 組）の数
@@ -64,10 +67,11 @@ FACES.forEach((f) => {
 // ---- 回し方（置換 perm[元の位置] = 先）----
 const rot = (p, k, a) => add(mul(p, Math.cos(a)), mul(cross(k, p), Math.sin(a)), mul(k, dot(k, p) * (1 - Math.cos(a))));
 const indexOf = (p) => ST.findIndex((q) => Math.abs(p[0] - q.pos[0]) + Math.abs(p[1] - q.pos[1]) + Math.abs(p[2] - q.pos[2]) < 1e-6);
-const perm = (axis, keep) => ST.map((s, i) => (keep(s) ? i : indexOf(rot(s.pos, N[axis], -rad(72)))));
+// axis の面から見て時計回りに 1/5（dir = -1 なら反対側から見て時計回り）
+const perm = (axis, keep, dir = 1) => ST.map((s, i) => (keep(s) ? i : indexOf(rot(s.pos, N[axis], -dir * rad(72)))));
 const inLayer = (f) => (s) => dot(s.pos, N[f]) > 0.7;
 const BASE = {
-  R: perm('R', inLayer('DBL')),
+  R: perm('L', inLayer('L'), -1),
   D: perm('D', inLayer('U')),
   U: perm('U', (s) => !inLayer('U')(s)),
 };
@@ -94,17 +98,22 @@ function apply(state, move, n) {
 
 // ---- スクランブル ----
 const rnd = Math.random;
-// quarter：1 行のうち必ず 1/5 にする位置（1 始まり）。perLine：1 行の R・D の手数（WCA は 10、Roudai 式は 8）。
-// withU：各行の最後に U / U' を付けるか（WCA は付ける、Roudai 式は付けない）
-const ROUDAI = [1, 2, 5, 6, 8];
-function scramble(quarter, lines, perLine = 10, withU = true) {
+// quarter：1 行のうち必ず 1/5 にする位置（1 始まり）。perLine：1 行の R・D の手数（WCA は 10）。
+// ending：各行の最後の U / U'。'wca' = すぐ前の D と同じ向き（WCA 公式）、'random' = 向きをランダム、'none' = U なし
+// Roudai 式：1 行 = R・D を交互に 8 手＋U、3・4 手目が 1/5、8 行
+const ROUDAI = [3, 4];
+function scramble(quarter, lines, perLine = 10, ending = 'wca') {
   let st = identity();
   for (let l = 0; l < lines; l++) {
+    let lastD = 1;
     for (let i = 0; i < perLine; i++) {
       const amount = quarter.includes(i + 1) ? 1 : 2;
-      st = apply(st, i % 2 === 0 ? 'R' : 'D', rnd() < 0.5 ? amount : -amount);
+      const sign = rnd() < 0.5 ? 1 : -1;
+      if (i % 2 === 1) lastD = sign;
+      st = apply(st, i % 2 === 0 ? 'R' : 'D', sign * amount);
     }
-    if (withU) st = apply(st, 'U', rnd() < 0.5 ? 1 : -1);
+    if (ending === 'wca') st = apply(st, 'U', lastD);
+    else if (ending === 'random') st = apply(st, 'U', rnd() < 0.5 ? 1 : -1);
   }
   return st;
 }
@@ -212,6 +221,23 @@ function slotsOf(state) {
   return { e: refs.e.map((r) => SLOT.e.indexOf(label(w[r]))), k: refs.k.map((r) => SLOT.k.indexOf(label(w[r]))) };
 }
 const tv = (counts, n) => counts.reduce((d, c) => d + Math.abs(c / n - 1 / counts.length), 0) / 2;
+// 辺の偏りを「位置」（30 通り）と「向き」（同じ位置の 2 通りの向きの差）に分ける
+const EDGE_POS = SLOT.e.map((name) => name.split('|').sort().join('|'));
+const EDGE_POSITIONS = [...new Set(EDGE_POS)];
+function edgeSplit(c, n) {
+  const byPos = {};
+  c.forEach((x, s) => {
+    (byPos[EDGE_POS[s]] = byPos[EDGE_POS[s]] || []).push(x);
+  });
+  let pos = 0;
+  let ori = 0;
+  EDGE_POSITIONS.forEach((k) => {
+    const [a, b] = byPos[k];
+    pos += Math.abs((a + b) / n - 1 / 30) / 2;
+    ori += Math.abs(a - b) / 2 / n;
+  });
+  return { pos, ori };
+}
 
 // ---- まとめて測る ----
 function measure(gen, n, withBias) {
@@ -239,27 +265,31 @@ function measure(gen, n, withBias) {
   const r = { pairs: (ce + ec) / n, ce: ce / n, ec: ec / n, max: max / n, ge4: ge4 / n, ge5: ge5 / n };
   if (withBias) {
     r.edgeBias = mean(cnt.e.map((c) => tv(c, n)));
+    const split = cnt.e.map((c) => edgeSplit(c, n));
+    r.edgePos = mean(split.map((x) => x.pos));
+    r.edgeOri = mean(split.map((x) => x.ori));
     r.cornerBias = mean(cnt.k.map((c) => tv(c, n)));
   }
   return r;
 }
 
-module.exports = { scramble, randomState, measure, pairs };
+module.exports = { scramble, randomState, measure, pairs, apply, identity, ST };
 
 if (require.main === module) {
-  const [cmd, arg] = process.argv.slice(2);
+  const args = process.argv.slice(2);
+  const cmd = args[0];
   const f2 = (v) => v.toFixed(2);
   const f3 = (v) => v.toFixed(3);
   const pct = (v) => (v * 100).toFixed(1) + '%';
-  if (cmd === 'search' || cmd === 'search8') {
-    const n = Number(arg || 5000);
-    const perLine = cmd === 'search' ? 10 : 8;
+  if (cmd === 'search') {
+    const perLine = Number(args[1] || 8);
+    const lines = Number(args[2] || 8);
+    const n = Number(args[3] || 5000);
     const rows = [];
     for (let m = 0; m < 1 << perLine; m++) {
       const q = [];
       for (let i = 0; i < perLine; i++) if ((m >> i) & 1) q.push(i + 1);
-      const r = measure(() => scramble(q, 7, perLine, perLine === 10), n, false);
-      rows.push({ q, pairs: r.pairs, ce: r.ce });
+      rows.push({ q, pairs: measure(() => scramble(q, lines, perLine), n, false).pairs });
     }
     for (let k = 0; k <= perLine; k++) {
       const list = rows.filter((r) => r.q.length === k).sort((a, b) => a.pairs - b.pairs);
@@ -267,44 +297,86 @@ if (require.main === module) {
       const worst = list[list.length - 1];
       console.log(`${k} 個  最良 ${best.q.join(',') || '-'} ${f2(best.pairs)}  中央 ${f2(list[list.length >> 1].pairs)}  最悪 ${worst.q.join(',') || '-'} ${f2(worst.pairs)}`);
     }
+  } else if (cmd === 'reach') {
+    // 1 行の長さごとの一番よい置き方（search で調べたもの）で行数を増やし、目安の組の数に届く手数（行の間は直線で補う）
+    const n = Number(args[1] || 5000);
+    const forms = [
+      [10, [], 'WCA 公式'],
+      [6, [3, 4]],
+      [8, [3, 4]],
+      [10, [1, 2, 5, 6]],
+      [12, [1, 2, 7, 8]],
+      [14, [5, 6, 11]],
+      [16, [4, 5, 10, 11]],
+    ];
+    const targets = [7.5, 7.0, 6.5];
+    console.log('1 行の形\t' + targets.map((t) => `組 ${t} に届く手数`).join('\t'));
+    forms.forEach(([per, q, label]) => {
+      const pts = [];
+      for (let lines = 2; lines * (per + 1) <= 140; lines++) pts.push([lines * (per + 1), measure(() => scramble(q, lines, per), n, false).pairs]);
+      const need = (t) => {
+        const i = pts.findIndex((p) => p[1] <= t);
+        if (i < 0) return '-';
+        if (i === 0) return String(pts[0][0]);
+        const [m0, v0] = pts[i - 1];
+        const [m1, v1] = pts[i];
+        return String(Math.round(m0 + ((v0 - t) / (v0 - v1)) * (m1 - m0)));
+      };
+      console.log([label || `${per} 手＋U（${q.join(',')}）`].concat(targets.map(need)).join('\t'));
+    });
   } else if (cmd === 'curve') {
-    const n = Number(arg || 10000);
-    for (let lines = 1; lines <= 20; lines++) {
-      const w = lines <= 14 ? `WCA（${lines * 11} 手）${f2(measure(() => scramble([], lines), n, false).pairs)}` : '';
-      const x = measure(() => scramble(ROUDAI, lines, 8, false), n, false);
-      console.log(`${lines} 行  ${w}  Roudai 式（${lines * 8} 手）${f2(x.pairs)}`);
+    const n = Number(args[1] || 10000);
+    for (let lines = 1; lines <= 17; lines++) {
+      const w = lines <= 14 ? `WCA 公式（${lines * 11} 手）${f2(measure(() => scramble([], lines), n, false).pairs)}` : '';
+      const x = measure(() => scramble(ROUDAI, lines, 8), n, false);
+      console.log(`${lines} 行  ${w}  Roudai 式（${lines * 9} 手）${f2(x.pairs)}`);
     }
-  } else if (cmd === 'ending') {
-    // 1 行 = R・D を交互に 7 手（1・2・5・6 手目が 1/5）＋最後の 1 手、7 行（56 手）
-    const n = Number(arg || 20000);
-    const sign = () => (rnd() < 0.5 ? 1 : -1);
-    const gen = (last) => () => {
-      let st = identity();
-      for (let l = 0; l < 7; l++) {
-        for (let i = 0; i < 7; i++) st = apply(st, i % 2 === 0 ? 'R' : 'D', sign() * ([1, 2, 5, 6].includes(i + 1) ? 1 : 2));
-        st = apply(st, last[0], sign() * last[1]);
+  } else if (cmd === 'edges') {
+    // 1 行ごとに、辺の位置と向きの偏りを測る（同じスクランブルを伸ばしながら）
+    const n = Number(args[1] || 20000);
+    const forms = [
+      ['2/5 だけ（WCA 公式）', [], 10, 14],
+      ['1/5 だけ', [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], 10, 14],
+      ['Roudai 式', ROUDAI, 8, 17],
+    ];
+    forms.forEach(([name, q, per, maxLines]) => {
+      const cnt = Array.from({ length: maxLines + 1 }, () => refs.e.map(() => new Array(60).fill(0)));
+      for (let k = 0; k < n; k++) {
+        let st = identity();
+        for (let l = 1; l <= maxLines; l++) {
+          let lastD = 1;
+          for (let i = 0; i < per; i++) {
+            const sign = rnd() < 0.5 ? 1 : -1;
+            if (i % 2 === 1) lastD = sign;
+            st = apply(st, i % 2 === 0 ? 'R' : 'D', sign * (q.includes(i + 1) ? 1 : 2));
+          }
+          st = apply(st, 'U', lastD);
+          slotsOf(st).e.forEach((v, j) => cnt[l][j][v]++);
+        }
       }
-      return st;
-    };
-    console.log('最後の 1 手\t組の数\t角と辺\t4以上\t辺の偏り');
-    [['U / U\'', ['U', 1]], ['D++ / D--', ['D', 2]], ['D+ / D-', ['D', 1]]].forEach(([name, last]) => {
-      const r = measure(gen(last), n, true);
-      console.log([name, f2(r.pairs), f2(r.ce), pct(r.ge4), f3(r.edgeBias)].join('\t'));
+      const mean = (a) => a.reduce((x, y) => x + y, 0) / a.length;
+      const out = [];
+      for (let l = 1; l <= maxLines; l++) {
+        const split = cnt[l].map((c) => edgeSplit(c, n));
+        out.push(`${l * (per + 1)} 手 ${f3(mean(split.map((x) => x.pos)))}/${f3(mean(split.map((x) => x.ori)))}`);
+      }
+      console.log(`${name}（位置/向き）  ${out.join('  ')}`);
     });
   } else {
-    const n = Number(arg || 20000);
+    const n = Number(args[1] || 20000);
     const cases = [
       ['ランダム状態', () => randomState(800)],
-      ['WCA 7 行（77 手）', () => scramble([], 7)],
-      ['WCA 14 行（154 手）', () => scramble([], 14)],
-      ['Roudai 式 6 行（48 手）', () => scramble(ROUDAI, 6, 8, false)],
-      ['Roudai 式 7 行（56 手）', () => scramble(ROUDAI, 7, 8, false)],
-      ['Roudai 式 8 行（64 手）', () => scramble(ROUDAI, 8, 8, false)],
+      ['WCA 公式 7 行（77 手）', () => scramble([], 7)],
+      ['WCA 公式 10 行（110 手）', () => scramble([], 10)],
+      ['WCA 公式 14 行（154 手）', () => scramble([], 14)],
+      ['Roudai 式 7 行（63 手）', () => scramble(ROUDAI, 7, 8)],
+      ['Roudai 式 8 行（72 手）', () => scramble(ROUDAI, 8, 8)],
+      ['Roudai 式 9 行（81 手）', () => scramble(ROUDAI, 9, 8)],
     ];
-    console.log('案\t組の数\t角と辺\t辺とセンター\t最大の塊\t4以上\t5以上\t辺の偏り\t角の偏り');
+    console.log('案\t組の数\t角と辺\t辺とセンター\t最大の塊\t4以上\t5以上\t辺の偏り\t辺の位置\t辺の向き\t角の偏り');
     cases.forEach(([name, gen]) => {
       const r = measure(gen, n, true);
-      console.log([name, f2(r.pairs), f2(r.ce), f2(r.ec), f2(r.max), pct(r.ge4), pct(r.ge5), f3(r.edgeBias), f3(r.cornerBias)].join('\t'));
+      console.log([name, f2(r.pairs), f2(r.ce), f2(r.ec), f2(r.max), pct(r.ge4), pct(r.ge5), f3(r.edgeBias), f3(r.edgePos), f3(r.edgeOri), f3(r.cornerBias)].join('\t'));
     });
   }
 }

@@ -3,9 +3,10 @@
 // 日本語・英語の記事それぞれの .sim-chart に、その言語の文字で描く（言語の切り替えは legal.js が記事ごと出し分ける）
 (function () {
   'use strict';
-  // くっついた組の数（角と辺・辺とセンター。120 組のうち）。WCA は 1〜14 行（1 行 11 手）、Roudai 式は 1〜20 行（1 行 8 手・U なし）
-  const WCA = [67.83, 45.68, 31.79, 23.22, 17.33, 13.75, 11.28, 9.59, 8.53, 7.78, 7.26, 6.89, 6.67, 6.49];
-  const NEW = [52.73, 24.51, 13.94, 9.44, 7.52, 6.67, 6.31, 6.17, 6.11, 6.03, 6.03, 5.98, 6.04, 5.96, 5.95, 6.06, 6.01, 6.03, 5.99, 6.0];
+  // くっついた組の数（角と辺・辺とセンター。120 組のうち）。WCA は 1〜14 行（1 行 11 手）、Roudai 式は 1〜17 行（1 行 8 手＋U の 9 手）
+  const WCA = [56.45, 30.31, 18.44, 12.72, 9.93, 8.34, 7.53, 7.00, 6.70, 6.49, 6.30, 6.20, 6.15, 6.11];
+  const NEW = [63.77, 34.64, 20.91, 13.87, 10.28, 8.36, 7.34, 6.79, 6.49, 6.28, 6.13, 6.10, 6.08, 6.07, 6.02, 6.00, 6.05];
+  const PER_NEW = 9;
   const RANDOM = 6.0;
   const FROM = 2; // 3 行目から描く（1〜2 行は値が大きすぎて、見たいところがつぶれるので）
   const TEXT = {
@@ -16,7 +17,7 @@
       neu: 'Roudai',
       random: 'ランダム状態 6.0',
       moves: (m) => `${m} 手`,
-      aria: '手数ごとのくっついた組の数。WCA は 77 手で 11.3、154 手で 6.5。Roudai 式スクランブルは 56 手で 6.3、80 手で 6.0。ランダム状態は 6.0',
+      aria: '手数ごとのくっついた組の数。WCA は 77 手で 7.5、154 手で 6.1。Roudai 式スクランブルは 72 手で 6.8、135 手で 6.0。ランダム状態は 6.0',
     },
     en: {
       x: 'Moves',
@@ -25,14 +26,14 @@
       neu: 'Roudai',
       random: 'Random state 6.0',
       moves: (m) => `${m} moves`,
-      aria: 'Pairs still joined by number of moves. WCA: 11.3 at 77 moves, 6.5 at 154. Roudai-style scramble: 6.3 at 56 moves, 6.0 at 80. Random state: 6.0',
+      aria: 'Pairs still joined by number of moves. WCA: 7.5 at 77 moves, 6.1 at 154. Roudai-style scramble: 6.8 at 72 moves, 6.0 at 135. Random state: 6.0',
     },
   };
 
   // 大きさは表示する幅に合わせて描き直す（viewBox を実際の幅にして、文字をいつも 12px に。スマホで縮んで読めなくならないように）
   const PAD = { l: 44, r: 78, t: 14, b: 40 };
   const X_MAX = 160;
-  const Y_MAX = 35;
+  const Y_MAX = 25;
   const NS = 'http://www.w3.org/2000/svg';
   const svgEl = (tag, attrs, text) => {
     const e = document.createElementNS(NS, tag);
@@ -50,12 +51,12 @@
     const t = TEXT[box.closest('[lang]').getAttribute('lang') === 'en' ? 'en' : 'ja'];
     const svg = svgEl('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': t.aria, class: 'sim-svg' });
     // 目盛り（横線）と y の数
-    [0, 10, 20, 30].forEach((v) => {
+    [0, 5, 10, 15, 20, 25].forEach((v) => {
       svg.append(svgEl('line', { x1: PAD.l, x2: W - PAD.r, y1: yOf(v), y2: yOf(v), class: 'sim-grid' }));
       svg.append(svgEl('text', { x: PAD.l - 8, y: yOf(v) + 4, class: 'sim-tick', 'text-anchor': 'end' }, String(v)));
     });
-    // x の数（33・56・77・110・154 手。狭いときは 77 を省く（56 と重なるため））
-    (W < 480 ? [33, 56, 110, 154] : [33, 56, 77, 110, 154]).forEach((m) => {
+    // x の数（33・55・77・110・154 手。狭いときは間引く）
+    (W < 480 ? [33, 77, 154] : [33, 55, 77, 110, 154]).forEach((m) => {
       svg.append(svgEl('text', { x: xOf(m), y: H - PAD.b + 16, class: 'sim-tick', 'text-anchor': 'middle' }, String(m)));
     });
     svg.append(svgEl('text', { x: (PAD.l + W - PAD.r) / 2, y: H - 6, class: 'sim-axis', 'text-anchor': 'middle' }, t.x));
@@ -64,7 +65,7 @@
     // 線と点
     const series = [
       { data: WCA, per: 11, cls: 'wca', label: t.wca },
-      { data: NEW, per: 8, cls: 'neu', label: t.neu },
+      { data: NEW, per: PER_NEW, cls: 'neu', label: t.neu },
     ];
     series.forEach((s) => {
       const pts = s.data.slice(FROM).map((v, i) => [xOf((i + FROM + 1) * s.per), yOf(v)]);
@@ -74,13 +75,13 @@
       const last = pts[pts.length - 1];
       svg.append(svgEl('text', { x: last[0] + 8, y: last[1] + (s.cls === 'wca' ? -6 : 12), class: 'sim-end' }, s.label));
     });
-    // 注目する 2 点：今の WCA（77 手）と新方式（56 手）
+    // 注目する 2 点：今の WCA（77 手）と Roudai 式（72 手）
     const mark = (moves, v, text, dy) => {
       svg.append(svgEl('circle', { cx: xOf(moves), cy: yOf(v), r: 5.5, class: 'sim-mark' }));
       svg.append(svgEl('text', { x: xOf(moves) + 8, y: yOf(v) + dy, class: 'sim-note' }, text));
     };
     mark(77, WCA[6], `${t.wca} ${t.moves(77)}: ${WCA[6].toFixed(1)}`, -8);
-    mark(56, NEW[6], `${t.neu} ${t.moves(56)}: ${NEW[6].toFixed(1)}`, 20); // 線の下に（上は WCA の線と重なる）
+    mark(72, NEW[7], `${t.neu} ${t.moves(72)}: ${NEW[7].toFixed(1)}`, 20); // 線の下に（上は WCA の線と重なる）
 
     // なぞると、それぞれの系列のいちばん近い点の値を出す（十字線とツールチップ。2 つは 1 行の手数が違うので、手数も添える）
     const cross = svgEl('line', { y1: PAD.t, y2: H - PAD.b, class: 'sim-cross', visibility: 'hidden' });
