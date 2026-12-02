@@ -791,6 +791,10 @@ html {
 .scramble-line:nth-child(odd) {
   background-color: var(--mx-bg-170);
 }
+/* Roudai 式（新方式）の 1/5 回転の手（R+ / R- / D+ / D-）：太字にして見つけやすく（色は変えない。説明のページの例だけ青） */
+.scramble-q {
+  font-weight: 700;
+}
 
 /* 練習と記録の切り替え（練習ページ・記録のページの見出し）。今のページは濃い字の h1、もう一方は同じ大きさの薄い字のリンク */
 .page-switch {

@@ -133,3 +133,38 @@ test('前の新方式（6 行 × 10 手＋U。11 文字）の記録も読める'
   assert.equal(W.textOf({ s: code }), old);
   assert.equal(W.decode('AAAAAAAAAAA'), 'R+ D+ R++ D++ R+ D+ R++ D++ R++ D++ U\n'.repeat(6).trim());
 });
+
+// render：1/5 回転の手だけ span.scramble-q で囲み、文字は元のまま（DOM の代わりに最小のもの）
+function fakeDoc() {
+  const mk = (tag) => {
+    const node = { tag, className: '', children: [], textContent: '' };
+    node.append = (...xs) => node.children.push(...xs);
+    return node;
+  };
+  const doc = { createElement: mk };
+  const el = mk('div');
+  el.ownerDocument = doc;
+  el.replaceChildren = (...xs) => (el.children = xs);
+  return el;
+}
+const textOfNode = (n) => (typeof n === 'string' ? n : n.children.length ? n.children.map(textOfNode).join('') : n.textContent);
+
+test('render は 1/5 回転の手（R+ R- D+ D-）だけを span.scramble-q で囲み、文字は元の行と同じ', () => {
+  const text = W.megaminx(undefined, 'new');
+  const el = fakeDoc();
+  W.render(el, text);
+  assert.equal(el.children.length, 8);
+  el.children.forEach((line, i) => {
+    assert.equal(line.className, 'scramble-line');
+    assert.equal(textOfNode(line), text.split('\n')[i]);
+    const qs = line.children.filter((c) => typeof c !== 'string');
+    assert.equal(qs.length, 2);
+    qs.forEach((q) => {
+      assert.equal(q.className, 'scramble-q');
+      assert.match(q.textContent, /^[RD][+-]$/);
+    });
+  });
+  const wca = fakeDoc();
+  W.render(wca, W.megaminx());
+  wca.children.forEach((line) => assert.ok(line.children.every((c) => typeof c === 'string')));
+});

@@ -18,7 +18,8 @@
  *     （U / U' の向きは前の D で決まるが、前は独立に選んでいた記録もあるので、ビットは残す）
  *   WcaScramble.decode(code)      encode した文字列を元のスクランブルに戻す（長さで形式を見分ける）。形式が違えば null
  *   WcaScramble.textOf(rec)       通しの記録のスクランブル（rec.s を戻したもの。古い記録の rec.scramble もそのまま）
- *   WcaScramble.render(el, text)  （ブラウザ）el の中にスクランブルを1行ずつ div.scramble-line で入れる（1行おきのストライプ用）
+ *   WcaScramble.render(el, text)  （ブラウザ）el の中にスクランブルを1行ずつ div.scramble-line で入れる（1行おきのストライプ用）。
+ *     1/5 回転の手（R+ / R- / D+ / D-）は span.scramble-q で囲む（太字にして、回すときに見つけやすく）。文字はそのまま
  *
  * ブラウザでは window.WcaScramble、node では module.exports として公開する。
  */
@@ -159,9 +160,20 @@
         .split('\n')
         .filter(Boolean)
         .map((line) => {
-          const d = el.ownerDocument.createElement('div');
+          const doc = el.ownerDocument;
+          const d = doc.createElement('div');
           d.className = 'scramble-line';
-          d.textContent = line;
+          // 空白で区切り、1/5 回転の手だけ span で囲む（空白も残すので、文字は元の行と同じ）
+          line.split(/(\s+)/).forEach((tok) => {
+            if (/^[RD][+-]$/.test(tok)) {
+              const q = doc.createElement('span');
+              q.className = 'scramble-q';
+              q.textContent = tok;
+              d.append(q);
+            } else if (tok) {
+              d.append(tok);
+            }
+          });
           return d;
         })
     );
