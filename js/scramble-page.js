@@ -1,15 +1,16 @@
 // Roudai 式スクランブル（練習の設定では「新方式」）の説明（scramble.html）のグラフを描く。
-//   .sim-chart[data-chart="length"]  1 行の長さごとの、手数とくっついた組の数（tools/scramble-sim.js reach --json。5000 本ずつ）
+//   .sim-chart[data-chart="length"]  1 行の長さごとの、手数と色のつながりの数（tools/scramble-sim.js reach --json。5000 回ずつ）
 //   .sim-chart[data-chart="place"]   8 手＋U で 1/5 にする位置の全 256 通り（tools/scramble-sim.js search 8 8 20000 --json）
-//   .sim-chart[data-chart="curve"]   手数ごとの崩れ方：WCA 公式と Roudai 式（tools/scramble-sim.js curve。1 万本ずつ）
+//   .sim-chart[data-chart="edges"]   エッジの位置のずれと向き：2/5 だけ・1/5 だけ・Roudai 式（tools/scramble-sim.js edges。2 万回）
+//   .sim-chart[data-chart="curve"]   手数ごとの崩れ方：WCA 公式と Roudai 式（tools/scramble-sim.js curve。1 万回ずつ）
 // 値はページの中の表（「数値で見る」）と同じ。
 // 日本語・英語の記事それぞれの .sim-chart に、その言語の文字で描く（言語の切り替えは legal.js が記事ごと出し分ける）
 (function () {
   'use strict';
-  // くっついた組の数（角と辺・辺とセンター。120 組のうち）。WCA は 1〜14 行（1 行 11 手）、Roudai 式は 1〜17 行（1 行 8 手＋U の 9 手）
+  // 色のつながりの数（コーナーとエッジ・エッジとセンター。120 組のうち）。WCA は 1〜14 行（1 行 11 手）、Roudai 式は 1〜17 行（1 行 8 手＋U の 9 手）
   const WCA = [56.45, 30.31, 18.44, 12.72, 9.93, 8.34, 7.53, 7.0, 6.7, 6.49, 6.3, 6.2, 6.15, 6.11];
   const NEW = [63.77, 34.64, 20.91, 13.87, 10.28, 8.36, 7.34, 6.79, 6.49, 6.28, 6.13, 6.1, 6.08, 6.07, 6.02, 6.0, 6.05];
-  // 1 行の長さごと（per は 1 行の R・D の手数、q は 1/5 にする手。pts は [手数, 組の数]）。最初は WCA 公式（1/5 なし）
+  // 1 行の長さごと（per は 1 行の R・D の手数、q は 1/5 にする手。pts は [手数, 色のつながりの数]）。最初は WCA 公式（1/5 なし）
   const LENGTHS = [
     { per: 10, q: [], pts: [[22, 30.42], [33, 18.45], [44, 12.75], [55, 9.85], [66, 8.34], [77, 7.5], [88, 6.95], [99, 6.62], [110, 6.49], [121, 6.34], [132, 6.21], [143, 6.14], [154, 6.15]] },
     { per: 6, q: [3, 4], pts: [[14, 45.35], [21, 28.88], [28, 19.44], [35, 14.03], [42, 10.83], [49, 8.93], [56, 7.89], [63, 7.13], [70, 6.58], [77, 6.51], [84, 6.27], [91, 6.13], [98, 6.1], [105, 6.12], [112, 6.03], [119, 6.05], [126, 5.95], [133, 6.04], [140, 5.96], [147, 6], [154, 6]] },
@@ -19,7 +20,7 @@
     { per: 14, q: [5, 6, 11], pts: [[30, 17.53], [45, 10.06], [60, 7.57], [75, 6.59], [90, 6.17], [105, 6.03], [120, 6.05], [135, 6], [150, 5.94]] },
     { per: 16, q: [4, 5, 10, 11], pts: [[34, 14.22], [51, 8.46], [68, 6.8], [85, 6.23], [102, 6.1], [119, 6.01], [136, 5.98], [153, 6.04]] },
   ];
-  // 8 手＋U × 8 行で、1/5 にする手（1 行 8 手の何手目か。'' は 1/5 なし）ごとのくっついた組の数（2 万本ずつ）
+  // 8 手＋U × 8 行で、1/5 にする手（1 行 8 手の何手目か。'' は 1/5 なし）ごとの色のつながりの数（2 万回ずつ）
   const PLACES = { '': 7.86, 1: 7.29, 2: 7.27, 12: 6.96, 3: 7.19, 13: 7.05, 23: 6.85, 123: 7.14, 4: 7.22, 14: 6.82, 24: 7.09,
     124: 6.81, 34: 6.76, 134: 6.82, 234: 7, 1234: 7.11, 5: 7.18, 15: 7.43, 25: 6.82, 125: 6.97, 35: 7.03, 135: 7.21, 235: 6.84,
     1235: 7.1, 45: 6.75, 145: 6.93, 245: 6.84, 1245: 7.03, 345: 6.96, 1345: 7.08, 2345: 7.08, 12345: 7.92, 6: 7.25, 16: 6.86,
@@ -47,10 +48,28 @@
     35678: 8.07, 135678: 10.23, 235678: 9.22, 1235678: 11.79, 45678: 7.71, 145678: 9.15, 245678: 10.16, 1245678: 11.95,
     345678: 9.22, 1345678: 12.08, 2345678: 12.05, 12345678: 15.41,
   };
+  // エッジの位置のずれと向き（1 行 10 手＋U の 2/5 だけ・1/5 だけ、Roudai 式は 1 行 9 手。tools/scramble-sim.js edges。2 万回）
+  //   位置のずれ・向きの「半々からのずれ」の小数（向きの % は 50 + 100 × 値）。[手数, 位置, 向き]
+  const EDGES = {
+    only25: [[11, 0.579, 0.492], [22, 0.214, 0.389], [33, 0.085, 0.287], [44, 0.037, 0.209], [55, 0.021, 0.152], [66, 0.016, 0.11], [77, 0.015, 0.08],
+      [88, 0.015, 0.059], [99, 0.015, 0.044], [110, 0.015, 0.033], [121, 0.015, 0.026], [132, 0.015, 0.021], [143, 0.015, 0.019], [154, 0.015, 0.017]],
+    only15: [[11, 0.613, 0.414], [22, 0.456, 0.29], [33, 0.346, 0.196], [44, 0.267, 0.131], [55, 0.208, 0.087], [66, 0.163, 0.06], [77, 0.127, 0.042],
+      [88, 0.099, 0.031], [99, 0.077, 0.023], [110, 0.061, 0.019], [121, 0.048, 0.018], [132, 0.039, 0.016], [143, 0.031, 0.016], [154, 0.025, 0.016]],
+    roudai: [[9, 0.651, 0.474], [18, 0.261, 0.352], [27, 0.128, 0.231], [36, 0.066, 0.154], [45, 0.037, 0.101], [54, 0.023, 0.067], [63, 0.018, 0.046],
+      [72, 0.017, 0.033], [81, 0.015, 0.025], [90, 0.016, 0.02], [99, 0.015, 0.017], [108, 0.015, 0.017], [117, 0.015, 0.016], [126, 0.016, 0.015],
+      [135, 0.015, 0.016], [144, 0.015, 0.015], [153, 0.015, 0.015]],
+  };
+  const EDGE_RANDOM = { pos: 1.5, ori: 51.6 };
   const RANDOM = 6.0;
   const TEXT = {
     ja: {
-      y: 'くっついた組の数',
+      y: '色のつながりの数',
+      only25: '2/5 だけ（WCA 公式）',
+      only25Short: '2/5 だけ',
+      only15: '1/5 だけ',
+      randomShort: 'ランダム状態',
+      posY: 'エッジの位置のずれ（%）',
+      oriY: 'エッジの向き：多いほう（%）',
       x: '手数',
       wca: 'WCA',
       neu: 'Roudai',
@@ -67,13 +86,21 @@
       chosenShort: '3・4',
       offScale: (k, lo, hi) => `${k} 個：${lo}〜${hi}（${hi === lo ? 1 : 8} 通り）`,
       aria: {
-        curve: '手数ごとのくっついた組の数。WCA は 77 手で 7.5、154 手で 6.1。Roudai 式スクランブルは 72 手で 6.8、135 手で 6.0。ランダム状態は 6.0',
-        length: '1 行の長さごとの、手数とくっついた組の数。1/5 回転を混ぜた 6〜16 手＋U の線はほぼ重なり、どれも WCA 公式より少ない手数でランダム状態の 6.0 に近づく',
-        place: '8 手＋U で 1/5 にする位置の全 256 通りのくっついた組の数。1/5 が 2〜3 個で一番少なく（3・4 手目は 6.76）、4 個から増え、全部 1/5 では 15.4',
+        curve: '手数ごとの色のつながりの数。WCA は 77 手で 7.5、154 手で 6.1。Roudai 式スクランブルは 72 手で 6.8、135 手で 6.0。ランダム状態は 6.0',
+        length: '1 行の長さごとの、手数と色のつながりの数。1/5 回転を混ぜた 6〜16 手＋U の線はほぼ重なり、どれも WCA 公式より少ない手数でランダム状態の 6.0 に近づく',
+        edgePos: '手数ごとのエッジの位置のずれ。2/5 だけは 55 手で 2.1% とすぐ均等に近づき、1/5 だけは 77 手でも 12.7%。Roudai 式は 63 手で 1.8%。ランダム状態は 1.5%',
+        edgeOri: '手数ごとのエッジの向き（多いほうの割合）。2/5 だけは 77 手でも 58.0% で、半々に近づくのは 150 手前後。1/5 だけは 77 手で 54.2%。Roudai 式は 72 手で 53.3%。ランダム状態は 51.6%',
+        place: '8 手＋U で 1/5 にする位置の全 256 通りの色のつながりの数。1/5 が 2〜3 個で一番少なく（3・4 手目は 6.76）、4 個から増え、全部 1/5 では 15.4',
       },
     },
     en: {
-      y: 'Pairs still joined',
+      y: 'Joins',
+      only25: '2/5 only (official WCA)',
+      only25Short: '2/5 only',
+      only15: '1/5 only',
+      randomShort: 'Random state',
+      posY: 'Edge position gap (%)',
+      oriY: 'Edge flip: larger share (%)',
       x: 'Moves',
       wca: 'WCA',
       neu: 'Roudai',
@@ -90,9 +117,11 @@
       chosenShort: '3, 4',
       offScale: (k, lo, hi) => `${k} turns: ${lo === hi ? lo : `${lo}–${hi}`} (${hi === lo ? 1 : 8} ways)`,
       aria: {
-        curve: 'Pairs still joined by number of moves. WCA: 7.5 at 77 moves, 6.1 at 154. Roudai-style scramble: 6.8 at 72 moves, 6.0 at 135. Random state: 6.0',
-        length: 'Pairs still joined by number of moves for each line length. The lines for 6 to 16 moves + U with 1/5 turns almost overlap, and all reach the random state of 6.0 in fewer moves than official WCA',
-        place: 'Pairs still joined for all 256 placements of 1/5 turns in a line of 8 moves + U. Fewest with 2 or 3 turns (6.76 for moves 3, 4), more from 4, and 15.4 when all are 1/5',
+        curve: 'Joins by number of moves. WCA: 7.5 at 77 moves, 6.1 at 154. Roudai-style scramble: 6.8 at 72 moves, 6.0 at 135. Random state: 6.0',
+        length: 'Joins by number of moves for each line length. The lines for 6 to 16 moves + U with 1/5 turns almost overlap, and all reach the random state of 6.0 in fewer moves than official WCA',
+        edgePos: 'Edge position gap by number of moves. 2/5 only reaches 2.1% at 55 moves; 1/5 only is still 12.7% at 77. Roudai-style: 1.8% at 63. Random state: 1.5%',
+        edgeOri: 'Edge flip (larger share) by number of moves. 2/5 only is still 58.0% at 77 moves and nears half and half around 150; 1/5 only is 54.2% at 77. Roudai-style: 53.3% at 72. Random state: 51.6%',
+        place: 'Joins for all 256 placements of 1/5 turns in a line of 8 moves + U. Fewest with 2 or 3 turns (6.76 for moves 3, 4), more from 4, and 15.4 when all are 1/5',
       },
     },
   };
@@ -128,19 +157,25 @@
     return { W, H: W < 480 ? 250 : 300 };
   };
 
-  // ---- 手数と組の数の線のグラフ（手数ごとの崩れ方・1 行の長さ） ----
-  // series：{ pts: [[手数, 値]], cls, label, end（線の右端に名前を出すときの上下のずれ） }
-  const X_MIN = 22;
-  const X_MAX = 160;
-  const Y_MAX = 25;
-  function drawLines(box, t, series, marks, aria) {
-    const PAD = { l: 44, r: 78, t: 14, b: 40 };
-    const { W, H } = sizeOf(box);
+  // ---- 手数と色のつながりの数の線のグラフ（手数ごとの崩れ方・1 行の長さ） ----
+  // series：{ pts: [[手数, 値]], cls, label, end（線の右端に名前を出すときの上下のずれ）, dots（false で点なし） }
+  // o：軸の範囲と目盛り・ランダム状態の値・値の書き方・右の余白・高さ（省略時は色のつながりのグラフの値）
+  function drawLines(box, t, series, marks, aria, o) {
+    const opt = Object.assign(
+      { xMin: 22, xMax: 160, yMin: 0, yMax: 25, yTicks: [0, 5, 10, 15, 20, 25], ref: RANDOM, fmt: (v) => v.toFixed(2), padR: 78 },
+      o || {}
+    );
+    const X_MIN = opt.xMin;
+    const X_MAX = opt.xMax;
+    const PAD = { l: 44, r: opt.padR, t: 14, b: 40 };
+    const size = sizeOf(box);
+    const W = size.W;
+    const H = opt.height || size.H;
     const xOf = (moves) => PAD.l + ((moves - X_MIN) / (X_MAX - X_MIN)) * (W - PAD.l - PAD.r);
-    const yOf = (v) => PAD.t + (1 - v / Y_MAX) * (H - PAD.t - PAD.b);
+    const yOf = (v) => PAD.t + (1 - (v - opt.yMin) / (opt.yMax - opt.yMin)) * (H - PAD.t - PAD.b);
     const svg = svgEl('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': aria, class: 'sim-svg' });
     // 目盛り（横線）と y の数
-    [0, 5, 10, 15, 20, 25].forEach((v) => {
+    opt.yTicks.forEach((v) => {
       svg.append(svgEl('line', { x1: PAD.l, x2: W - PAD.r, y1: yOf(v), y2: yOf(v), class: 'sim-grid' }));
       svg.append(svgEl('text', { x: PAD.l - 8, y: yOf(v) + 4, class: 'sim-tick', 'text-anchor': 'end' }, String(v)));
     });
@@ -150,10 +185,10 @@
     });
     svg.append(svgEl('text', { x: (PAD.l + W - PAD.r) / 2, y: H - 6, class: 'sim-axis', 'text-anchor': 'middle' }, t.x));
     // ランダム状態（目標）の線
-    svg.append(svgEl('line', { x1: PAD.l, x2: W - PAD.r, y1: yOf(RANDOM), y2: yOf(RANDOM), class: 'sim-ref' }));
+    svg.append(svgEl('line', { x1: PAD.l, x2: W - PAD.r, y1: yOf(opt.ref), y2: yOf(opt.ref), class: 'sim-ref' }));
     // 線と点（見せたい系列が上に来るよう、配列の順に描く）
     series.forEach((s) => {
-      s.shown = s.pts.filter(([m, v]) => m >= X_MIN && m <= X_MAX && v <= Y_MAX);
+      s.shown = s.pts.filter(([m, v]) => m >= X_MIN && m <= X_MAX && v <= opt.yMax);
       const pts = s.shown.map(([m, v]) => [xOf(m), yOf(v)]);
       svg.append(svgEl('polyline', { points: pts.map((p) => p.join(',')).join(' '), class: 'sim-line ' + s.cls }));
       if (s.dots !== false) pts.forEach((p) => svg.append(svgEl('circle', { cx: p[0], cy: p[1], r: 3, class: 'sim-dot ' + s.cls })));
@@ -193,7 +228,7 @@
       tip.replaceChildren();
       near.forEach(({ s, m: sm, v }) => {
         const row = htmlEl('div');
-        row.append(htmlEl('span', 'sim-key ' + s.cls), `${s.tipLabel || s.label}  ${t.moves(sm)}  ${v.toFixed(2)}`);
+        row.append(htmlEl('span', 'sim-key ' + s.cls), `${s.tipLabel || s.label}  ${t.moves(sm)}  ${opt.fmt(v)}`);
         tip.append(row);
       });
       const left = (xOf(m) / W) * r.width;
@@ -370,7 +405,41 @@
     );
   }
 
-  const DRAW = { curve: drawCurve, length: drawLength, place: drawPlace };
+  // ---- エッジの位置のずれと向き（2 つのグラフを並べる。狭い画面では縦に積む） ----
+  function drawEdges(box) {
+    const t = TEXT[langOf(box)];
+    const pct = (v) => v.toFixed(1) + '%';
+    const legend = legendOf([['wca', t.only25], ['dark', t.only15], ['neu', t.neu], ['ref', t.randomShort]]);
+    const wrap = htmlEl('div', 'sim-pair');
+    const cells = [htmlEl('div', 'sim-cell'), htmlEl('div', 'sim-cell')];
+    wrap.append(...cells);
+    box.replaceChildren(legend, wrap);
+    const seriesOf = (k, conv) => [
+      { pts: EDGES.only15.map((p) => [p[0], conv(p)]), cls: 'dark', label: t.only15, dots: false },
+      { pts: EDGES.only25.map((p) => [p[0], conv(p)]), cls: 'wca', label: t.only25Short, dots: false },
+      { pts: EDGES.roudai.map((p) => [p[0], conv(p)]), cls: 'neu', label: t.neu, dots: false },
+    ];
+    const charts = [
+      {
+        y: t.posY,
+        aria: t.aria.edgePos,
+        series: seriesOf('pos', (p) => p[1] * 100),
+        o: { xMin: 9, xMax: 156, yMin: 0, yMax: 40, yTicks: [0, 10, 20, 30, 40], ref: EDGE_RANDOM.pos, fmt: pct, padR: 14, height: 230 },
+      },
+      {
+        y: t.oriY,
+        aria: t.aria.edgeOri,
+        series: seriesOf('ori', (p) => 50 + p[2] * 100),
+        o: { xMin: 9, xMax: 156, yMin: 50, yMax: 80, yTicks: [50, 60, 70, 80], ref: EDGE_RANDOM.ori, fmt: pct, padR: 14, height: 230 },
+      },
+    ];
+    charts.forEach((c, i) => {
+      const { svg, tip } = drawLines(cells[i], t, c.series, [], c.aria, c.o);
+      cells[i].replaceChildren(htmlEl('div', 'sim-ylabel', c.y), svg, tip);
+    });
+  }
+
+  const DRAW = { curve: drawCurve, length: drawLength, place: drawPlace, edges: drawEdges };
 
   // 幅が変わったら描き直す（画面を回す・言語を切り替えて隠れていた記事が出たときも）
   document.querySelectorAll('.sim-chart').forEach((box) => {
