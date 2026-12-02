@@ -60,6 +60,7 @@ PLL（`reference/PLL_SPEC.md`）と同じ仕組みで、OLL を選ぶと手順�
 ## 一括ダウンロード
 - OLL の一覧ページ（`oll.html`）に **ZIP でダウンロード**（Download ZIP） を置く（広い画面のときだけ表示。エディタには置かない）
 - 全259ケースを solve case の状態で描き、`megaminx-oll.zip` にまとめる。ファイル名は `oll-<名前>.png`
+- **手順表 PDF** は PLL と共通（reference/PLL_SPEC.md「手順表 PDF」）。範囲（No Dot / Dot）も表示どおりに入る
 - 配色は一覧と同じ（保存した U の色だけを残した OLL 配色、他の面は dimgray）。サイズ・Body Color・背景はエディタで保存した設定
 
 ## 一覧ページ（`oll.html`）

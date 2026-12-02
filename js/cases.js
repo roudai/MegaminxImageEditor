@@ -18,6 +18,8 @@
 //   - ZIP でダウンロード（Download ZIP）：全ケースを一覧と同じ配色で PNG にし、zip（megaminx-<pll|oll>.zip）にまとめる。
 //     押してすぐにはダウンロードせず、件数・画像の大きさ・背景を書いた確認の行を出し、「ダウンロード」で始める。
 //     画像サイズ・Body Color・背景はエディタで保存した設定（zip-store.js で無圧縮の zip を作る）
+//   - 手順表 PDF：表示しているケース（見出し・並び・絞り込みは画面のまま）を A4 縦・1 行 4 枚の PDF にしてダウンロード
+//     （case-sheet.js・pdf-writer.js。外部ライブラリ無し）
 (function () {
   'use strict';
   const M = window.MegaminxState;
@@ -465,6 +467,7 @@
       document.querySelector(`#groupNav [data-group="${CSS.escape(g)}"]`).hidden = visible === 0 && !chosen.has(g);
     });
     $('emptyMessage').hidden = !!document.querySelector('#caseList section:not([hidden])');
+    updatePdfButton();
   }
 
   const BY_NAME = {};
@@ -583,6 +586,58 @@
       applyFilter(); // ボタンの文を（今の言語・範囲で）戻す
     }
   }
+
+  // ---- 手順表 PDF ----
+  // 画面に出ている見出し・カードのまま（範囲・状態・グループの絞り込みを反映。状態を変えてまだ隠していないカードも画面どおり入れる）
+  function shownSections() {
+    return sections
+      .filter((s) => {
+        const section = $('group-' + s.key);
+        return section && !section.hidden;
+      })
+      .map((s) => ({ title: sectionTitle(s), cases: s.cases.filter((c) => CARDS[c.name] && !CARDS[c.name].hidden) }))
+      .filter((s) => s.cases.length);
+  }
+  const shownCount = () => shownSections().reduce((n, s) => n + s.cases.length, 0);
+
+  // 表示しているケースを A4 縦・1 行 4 枚の PDF（画像・ケース名・手順）にしてダウンロードする（case-sheet.js）。
+  // PDF の中の文字は英語だけ（PDF 標準のフォントに日本語が無いため）。色は一覧と同じ、背景は白
+  const PDF_STATUS = { new: 'To learn', learning: 'Learning', learned: 'Learned' };
+  const PDF_SCOPE = { nd: 'No Dot', d: 'Dot' };
+  function downloadPdf() {
+    const list = shownSections();
+    const n = list.reduce((sum, s) => sum + s.cases.length, 0);
+    if (!n) return;
+    const settings = savedSettings();
+    const d = new Date();
+    const pad = (v) => String(v).padStart(2, '0');
+    const parts = [n === 1 ? '1 case' : `${n} cases`];
+    if (PDF_SCOPE[scope.key]) parts.push(PDF_SCOPE[scope.key]);
+    if (PDF_STATUS[filter]) parts.push(PDF_STATUS[filter]);
+    if (HAS_STAGES) parts.push(byStage ? 'Learning order' : 'Group order');
+    parts.push(`${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`);
+    const bytes = window.CaseSheet.create(list, {
+      title: `Megaminx ${SET.toUpperCase()} algorithms`,
+      subtitle: parts.join(' · '),
+      colorsOf: (c) => caseColors(c, settings),
+      border: settings.border,
+      footer: 'https://roudai.github.io/MegaminxImageEditor/',
+    });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
+    link.download = `megaminx-${SET}-algs.pdf`;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+  }
+  // 件数は絞り込みで変わるので、ボタンの説明は表示を変えるたびに直す（applyFilter から）
+  function updatePdfButton() {
+    const button = $('downloadPdf');
+    if (!button) return;
+    const n = shownCount();
+    button.disabled = !n;
+    I.set(button, 'list.pdfTitle', { n: n }, 'title');
+  }
+  $('downloadPdf').addEventListener('click', downloadPdf);
 
   render();
   // 言語を切り替えたら、その場で作る文（件数・バッジの説明など）を作り直す

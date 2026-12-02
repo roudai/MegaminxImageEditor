@@ -35,3 +35,22 @@ test('hitTest：枠の外は null', () => {
   assert.equal(D.hitTest(200, 1, 1), null);
   assert.equal(D.hitTest(200, 199, 199), null);
 });
+
+test('shapes：ステッカー 26 枚（色付き）と輪郭（外周 2 つ・区切り 5 本）。線の太さは画像サイズに比例', () => {
+  const u = Array(11).fill('y');
+  const s = Array(15).fill('r');
+  const list = D.shapes(200, u, s);
+  assert.equal(list.length, 26 + 2 + 5);
+  assert.equal(list.filter((sh) => sh.fill).length, 26);
+  assert.equal(list[0].fill, 'yellow');
+  assert.equal(list[0].width, 2);
+  assert.equal(list[list.length - 1].width, 4);
+  assert.equal(D.shapes(100, u, s)[0].width, 1);
+});
+
+test('rgb：色コード・#rrggbb・色の名前 → 0〜1 の [r, g, b]', () => {
+  assert.deepEqual(Array.from(D.rgb('r')), [1, 0, 0]);
+  assert.deepEqual(Array.from(D.rgb('#000000')), [0, 0, 0]);
+  assert.deepEqual(Array.from(D.rgb('#ffffff')), [1, 1, 1]);
+  assert.deepEqual(Array.from(D.rgb('d')).map((v) => Math.round(v * 255)), [105, 105, 105]);
+});

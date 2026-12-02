@@ -1,9 +1,11 @@
 // メガミンクス上面（U面11枚＋側面上段15枚）の画像を canvas に描く（入力欄に依存しない描画だけ）。
-// index.html（megaminx.js 経由）と一覧ページ（pll.html）で使う。
+// index.html（megaminx.js 経由）と一覧ページ（pll.html）で使う。node では module.exports（テスト・手順表の PDF のテスト）。
 //
 //   MegaminxDraw.draw(canvas, ucolor, scolor, { border, background })
 //     canvas の幅を画像サイズとして描く。border は線の色（省略時は黒）、
 //     background は背景色（省略・null なら透明）
+//   MegaminxDraw.shapes(size, ucolor, scolor) … 描く形（多角形・線と線の太さ）の一覧。draw と手順表の PDF（case-sheet.js）で共有
+//   MegaminxDraw.rgb(color)          … 色コード・#rrggbb → [r, g, b]（0〜1。PDF 用）
 //   MegaminxDraw.colorConvert(color) … 色コード（d u p …）または #rrggbb → CSS の色
 //   MegaminxDraw.hitTest(size, x, y) … 画像サイズ size の画像の座標 (x, y) にあるステッカーの id
 //     （uface0..10 / sface1..15。エディタの「色を直接指定」で画像をクリックしたとき）。無ければ null
@@ -94,50 +96,69 @@
     return found ? found.id : null;
   }
 
+  // 描く形の一覧（canvas の draw と手順表の PDF（case-sheet.js）で共有する）。描く順に
+  //   { points, fill, width }   多角形（fill は CSS の色。無ければ塗らない）。線の太さ width・色は opts.border
+  //   { line: [[x1, y1], [x2, y2]], width }  線
+  // 線の太さは画像サイズに比例（200px のときステッカー 2px・輪郭 4px）
+  function shapes(size, ucolor, scolor, options) {
+    const { origin, R, corner } = geometry(size);
+    const pentagonPoints = (r) => [0, 1, 2, 3, 4].map((k) => corner(r, k));
+    const thin = (2 * origin) / 100;
+    const thick = (4 * origin) / 100;
+    const list = stickers(size).map((st) => ({
+      points: st.points,
+      fill: colorConvert(st.u != null ? ucolor[st.u] : scolor[st.s]),
+      width: thin,
+    }));
+    // 輪郭：U面の外周、側面の外周、側面の区切り5本
+    list.push({ points: pentagonPoints(R.inner), width: thick }, { points: pentagonPoints(R.outer), width: thick });
+    for (let k = 0; k < 5; k++) list.push({ line: [corner(R.inner, k), corner(R.outer, k)], width: thick });
+    return list;
+  }
+
   function draw(canvas, ucolor, scolor, options) {
     const opts = options || {};
     const ctx = canvas.getContext('2d');
-    const { origin, R, corner } = geometry(canvas.width);
-    const pentagonPoints = (r) => [0, 1, 2, 3, 4].map((k) => corner(r, k));
-
-    // 多角形を描く（color を渡したときだけ塗る）。線は現在の lineWidth / strokeStyle
-    function polygon(points, color) {
-      ctx.beginPath();
-      ctx.moveTo(points[0][0], points[0][1]);
-      points.slice(1).forEach((p) => ctx.lineTo(p[0], p[1]));
-      ctx.closePath();
-      if (color != null) {
-        ctx.fillStyle = color;
-        ctx.fill();
-      }
-      ctx.stroke();
-    }
+    const size = canvas.width;
 
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     if (opts.background) {
       ctx.fillStyle = opts.background;
-      ctx.fillRect(0, 0, origin * 2, origin * 2);
+      ctx.fillRect(0, 0, size, size);
     }
 
-    // ステッカー（線の太さは画像サイズに比例。200px のとき 2px）
-    ctx.lineWidth = (2 * origin) / 100;
     ctx.strokeStyle = colorConvert(opts.border || '#000000');
-    stickers(canvas.width).forEach((st) => {
-      polygon(st.points, colorConvert(st.u != null ? ucolor[st.u] : scolor[st.s]));
+    shapes(size, ucolor, scolor, opts).forEach((sh) => {
+      ctx.lineWidth = sh.width;
+      ctx.beginPath();
+      const points = sh.points || sh.line;
+      ctx.moveTo(points[0][0], points[0][1]);
+      points.slice(1).forEach((p) => ctx.lineTo(p[0], p[1]));
+      if (sh.points) ctx.closePath();
+      if (sh.fill != null) {
+        ctx.fillStyle = sh.fill;
+        ctx.fill();
+      }
+      ctx.stroke();
     });
-
-    // 輪郭（200px のとき 4px）：U面の外周、側面の外周、側面の区切り5本
-    ctx.lineWidth = (4 * origin) / 100;
-    polygon(pentagonPoints(R.inner));
-    polygon(pentagonPoints(R.outer));
-    for (let k = 0; k < 5; k++) {
-      const [x1, y1] = corner(R.inner, k);
-      const [x2, y2] = corner(R.outer, k);
-      ctx.moveTo(x1, y1);
-      ctx.lineTo(x2, y2);
-    }
-    ctx.stroke();
   }
 
-  window.MegaminxDraw = { draw: draw, colorConvert: colorConvert, hitTest: hitTest };
+  // 色（色コード・#rrggbb・COLORS にある CSS の色の名前）→ [r, g, b]（0〜1）。PDF に描くとき（case-sheet.js）に使う
+  const NAMED = {
+    dimgray: '#696969', lightgray: '#d3d3d3', pink: '#ffc0cb', lemonchiffon: '#fffacd', aqua: '#00ffff', orange: '#ffa500',
+    lawngreen: '#7cfc00', dodgerblue: '#1e90ff', yellow: '#ffff00', darkviolet: '#9400d3', seagreen: '#2e8b57', red: '#ff0000',
+    white: '#ffffff', black: '#000000',
+  };
+  function rgb(color) {
+    let hex = colorConvert(color) || color;
+    if (NAMED[hex]) hex = NAMED[hex];
+    const m = /^#([0-9a-f]{6})$/i.exec(hex || '');
+    if (!m) return [0, 0, 0];
+    const n = parseInt(m[1], 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => v / 255);
+  }
+
+  const api = { draw: draw, shapes: shapes, rgb: rgb, colorConvert: colorConvert, hitTest: hitTest };
+  if (typeof window !== 'undefined') window.MegaminxDraw = api;
+  if (typeof module === 'object' && module.exports) module.exports = api; // node（test・case-sheet.js のテスト）
 })();
