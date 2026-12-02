@@ -246,15 +246,15 @@
       <!-- 日本語 -->
       <article lang="ja" data-lang-block="ja">
         <h1 class="h4 mt-4">Roudai 式スクランブル</h1>
-        <p class="scr-lead"><strong>Roudai 式スクランブルは、WCA 公式のスクランブル（77 手）より 21 手少ない 56 手で、その倍の 154 手回したのと同じくらい崩れます。</strong></p>
-        <p>WCA と同じ R・D・U の回し方に、決まった位置で 1/5 回転を混ぜたものです（崩れ方はシミュレーションの結果）。このサイトの<a href="practice?set=full">練習（ソルブ）</a>で、WCA 公式と同じスクランブルのほかに選べます（設定では「新方式」）。</p>
+        <p class="scr-lead"><strong>Roudai 式スクランブルは、WCA 公式のスクランブル（77 手）より 21 手少ない 56 手で、公式のスクランブルを倍の 154 手にしたよりもよく崩れます。</strong></p>
+        <p>WCA と同じ R と D の回し方に、決まった位置で 1/5 回転を混ぜたものです。U は使わないので、途中で持ち替えずに最後まで回せます（崩れ方はシミュレーションの結果）。このサイトの<a href="practice?set=full">練習（ソルブ）</a>で、WCA 公式と同じスクランブルのほかに選べます（設定では「新方式」）。</p>
         <p>Roudai 式スクランブルは WCA の形式ではありません。大会の練習には WCA のスクランブルを使ってください。</p>
 
         <section class="scr-summary">
           <ul>
-            <li>Roudai 式スクランブルは 56 手。R と D を交互に 7 手と U を 1 行として 7 行回し、<strong>1・2・5・6 手目を 1/5 回転</strong>にします。</li>
+            <li>Roudai 式スクランブルは 56 手。R と D を交互に 8 手を 1 行として 7 行回し、<strong>1・2・5・6・8 手目を 1/5 回転</strong>にします。U は使いません。</li>
             <li>今の WCA のスクランブル（77 手）では、崩れたはずの「くっついたままの組」がランダムな状態の約 1.9 倍（11.3 組。ランダムな状態は 6.0 組）残り、辺の向きにも偏りがあります。</li>
-            <li>Roudai 式スクランブル（56 手）は 6.6 組で、辺の向きの偏りもほとんどありません。WCA の形式を倍の 154 手にした場合（6.5 組）と並びます。</li>
+            <li>Roudai 式スクランブル（56 手）は 6.3 組で、辺の向きの偏りもほとんどありません。WCA の形式を倍の 154 手にした場合（6.5 組）よりもよく崩れています。</li>
           </ul>
         </section>
 
@@ -270,11 +270,11 @@
           <li><code>R++</code>：左側の 1 層を残して、パズル全体を右の面の軸のまわりに 2/5 回転（<code>R--</code> は逆向き）。</li>
           <li><code>D++</code>：上の 1 層（U 層）を残して、下の部分を D の面の軸のまわりに 2/5 回転（<code>D--</code> は逆向き）。</li>
           <li><code>R+</code>・<code>R-</code>・<code>D+</code>・<code>D-</code>：同じ向きに <strong>1/5 回転</strong>（2/5 回転の半分）。Roudai 式スクランブルで増えるのはこれだけです。</li>
-          <li><code>U</code>・<code>U'</code>：U 面だけを 1/5 回転。</li>
+          <li>WCA で行の最後に回す <code>U</code>・<code>U'</code>（U 面だけを 1/5 回転）は使いません。</li>
         </ul>
-        <p>1 行は、R と D を交互に 7 手（R から）と、最後に U か U' です。<strong>1・2・5・6 手目は必ず 1/5 回転</strong>、3・4・7 手目は WCA と同じ 2/5 回転です。向き（+ か -）と最後の U / U' はそれぞれランダムに決めます。これを 7 行回します。</p>
-        <p class="scr-example"><span class="q">R+ D-</span> R++ D-- <span class="q">R- D+</span> R++ U'</p>
-        <p>各行は「1/5 を 2 手 → 2/5 を 2 手 → 1/5 を 2 手 → 2/5 を 1 手 → U」の並びで、どの行も同じです。記号の + / - が 1 つなら 1/5、2 つなら 2/5 なので、覚えなくても書いてあるとおりに回せます。</p>
+        <p>1 行は、R と D を交互に 8 手（R から）です。<strong>1・2・5・6・8 手目は必ず 1/5 回転</strong>、3・4・7 手目は WCA と同じ 2/5 回転です。向き（+ か -）はそれぞれランダムに決めます。これを 7 行回します。</p>
+        <p class="scr-example"><span class="q">R+ D-</span> R++ D-- <span class="q">R- D+</span> R++ <span class="q">D-</span></p>
+        <p>各行は「1/5 を 2 手 → 2/5 を 2 手 → 1/5 を 2 手 → 2/5 を 1 手 → 1/5 を 1 手」の並びで、どの行も同じです。記号の + / - が 1 つなら 1/5、2 つなら 2/5 なので、覚えなくても書いてあるとおりに回せます。</p>
 
         <h2>今の WCA のスクランブルの弱点</h2>
         <p>WCA のメガミンクスのスクランブルは、R と D の 2/5 回転を交互に 10 手と U を 1 行として 7 行、77 手です。人が回しやすい代わりに崩れが足りないという議論があり、シミュレーションで確かめました（方法は下の「シミュレーションの方法」）。</p>
@@ -321,33 +321,49 @@
           <li><strong>行の最後（U の直前）は効きにくい</strong>：1 個だけ置くとき、10 手目は 10.0 で、ほかの位置（8.8〜8.9）よりはっきり悪くなります。</li>
         </ul>
 
-        <h2>1 行を 7 手に短くする</h2>
-        <p>1/5 回転が 4 個で足りるなら、1 行の 2/5 回転を減らしても崩れ方は落ちないはずです。1 行を「R と D を交互に 7 手と U」にして、どの手を必ず 1/5 にするかの 128 通りを、7 行（56 手）で全部調べました。</p>
+        <h2>U をやめて R と D だけにする</h2>
+        <p>WCA の行の最後の <code>U</code> は U 面だけを回す手で、持ち替えが要り、スクランブルを途中で止める原因になります。一方 <code>D</code> の回転は、ピースどうしの関係だけを見ると「U 層を逆向きに回して、パズル全体を縦の軸のまわりに回す」のと同じです。そこで、R と D を交互に 7 手（1・2・5・6 手目が 1/5）の行の最後の 1 手を変えて、7 行（56 手）で比べました。</p>
         <div class="table-responsive">
-          <table class="table table-sm scr-table scr-fit scr-count">
-            <caption>1 行 7 手 × 7 行（56 手）。手の番号は 1 行 7 手の何手目か（奇数が R、偶数が D）</caption>
-            <thead><tr><th>1/5 に<wbr>する<wbr>手の数</th><th>一番よい<wbr>置き方</th><th class="n">組の数</th><th class="n">真ん中</th><th>一番悪い<wbr>置き方</th><th class="n">組の数</th></tr></thead>
+          <table class="table table-sm scr-table scr-fit">
+            <caption>2 万本ずつ。56 手。ランダムな状態は 6.0</caption>
+            <thead><tr><th>行の<wbr>最後の 1&nbsp;手</th><th class="n">くっついた<wbr>組</th><th class="n">うち<wbr>角と辺</th><th class="n">塊が<wbr> 4 以上</th><th class="n">辺の<wbr>偏り</th></tr></thead>
             <tbody>
-              <tr><td>0</td><td>-</td><td class="n">17.2</td><td class="n">-</td><td>-</td><td class="n">-</td></tr>
-              <tr><td>1</td><td>5</td><td class="n">12.2</td><td class="n">12.8</td><td>1</td><td class="n">13.4</td></tr>
-              <tr><td>2</td><td>5・<wbr>6</td><td class="n">8.55</td><td class="n">9.63</td><td>1・<wbr>7</td><td class="n">14.1</td></tr>
-              <tr><td>3</td><td>3・<wbr>6・<wbr>7</td><td class="n">7.09</td><td class="n">7.83</td><td>2・<wbr>4・<wbr>6</td><td class="n">10.9</td></tr>
-              <tr class="hl"><td>4<wbr>（Roudai）</td><td>1・<wbr>2・<wbr>5・<wbr>6</td><td class="n">6.57</td><td class="n">7.33</td><td>1・<wbr>3・<wbr>5・<wbr>7</td><td class="n">10.5</td></tr>
-              <tr><td>5</td><td>2・<wbr>3・<wbr>4・<wbr>6・<wbr>7</td><td class="n">6.89</td><td class="n">7.18</td><td>1・<wbr>2・<wbr>4・<wbr>6・<wbr>7</td><td class="n">9.26</td></tr>
-              <tr><td>6</td><td>1・<wbr>2・<wbr>3・<wbr>4・<wbr>6・<wbr>7</td><td class="n">7.51</td><td class="n">7.66</td><td>1・<wbr>2・<wbr>3・<wbr>5・<wbr>6・<wbr>7</td><td class="n">8.91</td></tr>
-              <tr><td>7<wbr>（全部）</td><td>-</td><td class="n">9.03</td><td class="n">-</td><td>-</td><td class="n">-</td></tr>
+              <tr><td><code>U</code>・<code>U'</code>（WCA と同じ）</td><td class="n">6.63</td><td class="n">1.33</td><td class="n">25.6%</td><td class="n">0.027</td></tr>
+              <tr><td><code>D++</code>・<code>D--</code></td><td class="n">6.70</td><td class="n">1.26</td><td class="n">26.3%</td><td class="n">0.034</td></tr>
+              <tr class="hl"><td><code>D+</code>・<code>D-</code></td><td class="n">6.33</td><td class="n">1.14</td><td class="n">24.3%</td><td class="n">0.023</td></tr>
             </tbody>
           </table>
         </div>
-        <p>全通りは 1 通り 5000 本です。上位の置き方を 2 万本で計算し直すと、1・2・5・6 が 6.56、2・3・6・7 が 6.58、2・3・4・7 が 6.65 で、上位の差は誤差と同じくらいです。Roudai 式スクランブルは、この中で一番よく、1 行 10 手のときの置き方とも同じ 1・2・5・6 にしました。</p>
         <ul>
-          <li><strong>1 行 7 手では 4 個がちょうどよい</strong>：1 行 10 手のときと違い、5 個以上にすると悪くなります（5 個で 6.89、全部で 9.03）。行が短いぶん、2/5 回転を残すことが大事になります。</li>
-          <li><strong>1 行 10 手と同じくらい崩れて、手数は少ない</strong>：同じ 1・2・5・6 の置き方で、1 行 10 手 × 6 行（66 手）は 6.53、1 行 7 手 × 7 行（56 手）は 6.61 です。10 手少なく、1 行も数えやすくなります。</li>
-          <li>R だけ（1・3・5・7）や D だけ（2・4・6）に置くと、はっきり悪くなるのは 1 行 10 手のときと同じです。</li>
+          <li><strong>D++・D-- は U とほぼ同じ</strong>：2/5 回転だけが続く規則正しさが 1 つ増えるぶん、辺の偏りは少し大きくなります。</li>
+          <li><strong>D+・D- は U よりよく混ざる</strong>：U と同じ 1/5 の回転に加えて、パズル全体の向きが変わり、次の R が当たる面が変わるためです。</li>
+        </ul>
+        <p>U を使わず「R と D を交互に 8 手」を 1 行として、どの手を必ず 1/5 にするかの 256 通りを、7 行（56 手）で全部調べました。</p>
+        <div class="table-responsive">
+          <table class="table table-sm scr-table scr-fit scr-count">
+            <caption>U なし・1 行 8 手 × 7 行（56 手）。手の番号は 1 行 8 手の何手目か（奇数が R、偶数が D）</caption>
+            <thead><tr><th>1/5 に<wbr>する<wbr>手の数</th><th>一番よい<wbr>置き方</th><th class="n">組の数</th><th class="n">真ん中</th><th>一番悪い<wbr>置き方</th><th class="n">組の数</th></tr></thead>
+            <tbody>
+              <tr><td>0</td><td>-</td><td class="n">15.8</td><td class="n">-</td><td>-</td><td class="n">-</td></tr>
+              <tr><td>1</td><td>4</td><td class="n">10.9</td><td class="n">11.2</td><td>1</td><td class="n">11.6</td></tr>
+              <tr><td>2</td><td>3・<wbr>6</td><td class="n">8.57</td><td class="n">8.96</td><td>1・<wbr>7</td><td class="n">9.65</td></tr>
+              <tr><td>3</td><td>3・<wbr>4・<wbr>8</td><td class="n">7.10</td><td class="n">7.40</td><td>1・<wbr>5・<wbr>7</td><td class="n">8.35</td></tr>
+              <tr><td>4</td><td>2・<wbr>5・<wbr>6・<wbr>7</td><td class="n">6.47</td><td class="n">6.75</td><td>2・<wbr>4・<wbr>6・<wbr>8</td><td class="n">8.69</td></tr>
+              <tr class="hl"><td>5</td><td>2・<wbr>3・<wbr>4・<wbr>7・<wbr>8</td><td class="n">6.25</td><td class="n">6.48</td><td>1・<wbr>3・<wbr>5・<wbr>7・<wbr>8</td><td class="n">7.25</td></tr>
+              <tr><td>6</td><td>1・<wbr>2・<wbr>3・<wbr>5・<wbr>6・<wbr>7</td><td class="n">6.43</td><td class="n">6.66</td><td>1・<wbr>2・<wbr>3・<wbr>4・<wbr>6・<wbr>8</td><td class="n">6.93</td></tr>
+              <tr><td>7</td><td>-</td><td class="n">6.99</td><td class="n">7.06</td><td>-</td><td class="n">7.10</td></tr>
+              <tr><td>8<wbr>（全部）</td><td>-</td><td class="n">7.71</td><td class="n">-</td><td>-</td><td class="n">-</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>全通りは 1 通り 5000 本です。5 個の上位の置き方を 2 万本で計算し直すと、3・4・5・7・8 が 6.29、1・2・3・5・6 が 6.31、1・2・5・6・8 が 6.32、1・2・4・5・6 が 6.36 で、差は誤差と同じくらいです。Roudai 式スクランブルは、この中から 1・2・5・6・8 にしました。1 行 10 手のときによかった 1・2・5・6 と同じ並びで、行の最後の U を D+・D- に置き換えた形なので、覚えやすく回しやすいからです。</p>
+        <ul>
+          <li><strong>1 行 8 手では 5 個が一番よい</strong>：4 個で 6.47、6 個で 6.43 と、5 個より少し悪くなります。</li>
+          <li><strong>R と D の両方に置く</strong>：D だけ（2・4・6・8）は 8.69 で、はっきり悪くなるのは 1 行 10 手のときと同じです。</li>
         </ul>
 
         <h2>手数ごとの崩れ方</h2>
-        <p>行数を増やしたときの、くっついたままの組の数です。WCA は 154 手かけてもランダムな状態（点線）にわずかに届きませんが、Roudai 式スクランブルは 56 手でその手前まで来て、80 手以降はほとんど点線の上です。グラフをなぞると値が出ます。</p>
+        <p>行数を増やしたときの、くっついたままの組の数です。WCA は 154 手かけてもランダムな状態（点線）にわずかに届きませんが、Roudai 式スクランブルは 56 手で WCA の 154 手より近くまで来て、80 手以降はほとんど点線の上です。グラフをなぞると値が出ます。</p>
         <div class="sim-chart"></div>
         <details>
           <summary>数値で見る</summary>
@@ -356,26 +372,26 @@
               <caption>くっついたままの組の数（1 万本ずつ。1 行は WCA が 11 手、Roudai が 8 手。ランダムな状態は 6.0）</caption>
               <thead><tr><th>行数</th><th class="n">WCA の<wbr>手数</th><th class="n">WCA</th><th class="n">Roudai の<wbr>手数</th><th class="n">Roudai</th></tr></thead>
               <tbody>
-                <tr><td>1</td><td class="n">11</td><td class="n">67.83</td><td class="n">8</td><td class="n">52.49</td></tr>
-                <tr><td>2</td><td class="n">22</td><td class="n">45.68</td><td class="n">16</td><td class="n">26.50</td></tr>
-                <tr><td>3</td><td class="n">33</td><td class="n">31.79</td><td class="n">24</td><td class="n">15.73</td></tr>
-                <tr><td>4</td><td class="n">44</td><td class="n">23.22</td><td class="n">32</td><td class="n">10.81</td></tr>
-                <tr><td>5</td><td class="n">55</td><td class="n">17.33</td><td class="n">40</td><td class="n">8.46</td></tr>
-                <tr><td>6</td><td class="n">66</td><td class="n">13.75</td><td class="n">48</td><td class="n">7.22</td></tr>
-                <tr class="hl"><td>7</td><td class="n">77</td><td class="n">11.28</td><td class="n">56</td><td class="n">6.61</td></tr>
-                <tr><td>8</td><td class="n">88</td><td class="n">9.59</td><td class="n">64</td><td class="n">6.30</td></tr>
-                <tr><td>9</td><td class="n">99</td><td class="n">8.53</td><td class="n">72</td><td class="n">6.19</td></tr>
-                <tr><td>10</td><td class="n">110</td><td class="n">7.78</td><td class="n">80</td><td class="n">6.07</td></tr>
-                <tr><td>11</td><td class="n">121</td><td class="n">7.26</td><td class="n">88</td><td class="n">6.04</td></tr>
-                <tr><td>12</td><td class="n">132</td><td class="n">6.89</td><td class="n">96</td><td class="n">6.04</td></tr>
-                <tr><td>13</td><td class="n">143</td><td class="n">6.67</td><td class="n">104</td><td class="n">6.00</td></tr>
-                <tr><td>14</td><td class="n">154</td><td class="n">6.49</td><td class="n">112</td><td class="n">6.00</td></tr>
-                <tr><td>15</td><td class="n">-</td><td class="n">-</td><td class="n">120</td><td class="n">6.02</td></tr>
-                <tr><td>16</td><td class="n">-</td><td class="n">-</td><td class="n">128</td><td class="n">5.99</td></tr>
+                <tr><td>1</td><td class="n">11</td><td class="n">67.83</td><td class="n">8</td><td class="n">52.73</td></tr>
+                <tr><td>2</td><td class="n">22</td><td class="n">45.68</td><td class="n">16</td><td class="n">24.51</td></tr>
+                <tr><td>3</td><td class="n">33</td><td class="n">31.79</td><td class="n">24</td><td class="n">13.94</td></tr>
+                <tr><td>4</td><td class="n">44</td><td class="n">23.22</td><td class="n">32</td><td class="n">9.44</td></tr>
+                <tr><td>5</td><td class="n">55</td><td class="n">17.33</td><td class="n">40</td><td class="n">7.52</td></tr>
+                <tr><td>6</td><td class="n">66</td><td class="n">13.75</td><td class="n">48</td><td class="n">6.67</td></tr>
+                <tr class="hl"><td>7</td><td class="n">77</td><td class="n">11.28</td><td class="n">56</td><td class="n">6.31</td></tr>
+                <tr><td>8</td><td class="n">88</td><td class="n">9.59</td><td class="n">64</td><td class="n">6.17</td></tr>
+                <tr><td>9</td><td class="n">99</td><td class="n">8.53</td><td class="n">72</td><td class="n">6.11</td></tr>
+                <tr><td>10</td><td class="n">110</td><td class="n">7.78</td><td class="n">80</td><td class="n">6.03</td></tr>
+                <tr><td>11</td><td class="n">121</td><td class="n">7.26</td><td class="n">88</td><td class="n">6.03</td></tr>
+                <tr><td>12</td><td class="n">132</td><td class="n">6.89</td><td class="n">96</td><td class="n">5.98</td></tr>
+                <tr><td>13</td><td class="n">143</td><td class="n">6.67</td><td class="n">104</td><td class="n">6.04</td></tr>
+                <tr><td>14</td><td class="n">154</td><td class="n">6.49</td><td class="n">112</td><td class="n">5.96</td></tr>
+                <tr><td>15</td><td class="n">-</td><td class="n">-</td><td class="n">120</td><td class="n">5.95</td></tr>
+                <tr><td>16</td><td class="n">-</td><td class="n">-</td><td class="n">128</td><td class="n">6.06</td></tr>
                 <tr><td>17</td><td class="n">-</td><td class="n">-</td><td class="n">136</td><td class="n">6.01</td></tr>
-                <tr><td>18</td><td class="n">-</td><td class="n">-</td><td class="n">144</td><td class="n">6.01</td></tr>
-                <tr><td>19</td><td class="n">-</td><td class="n">-</td><td class="n">152</td><td class="n">5.94</td></tr>
-                <tr><td>20</td><td class="n">-</td><td class="n">-</td><td class="n">160</td><td class="n">5.96</td></tr>
+                <tr><td>18</td><td class="n">-</td><td class="n">-</td><td class="n">144</td><td class="n">6.03</td></tr>
+                <tr><td>19</td><td class="n">-</td><td class="n">-</td><td class="n">152</td><td class="n">5.99</td></tr>
+                <tr><td>20</td><td class="n">-</td><td class="n">-</td><td class="n">160</td><td class="n">6.00</td></tr>
               </tbody>
             </table>
           </div>
@@ -388,19 +404,16 @@
             <thead><tr><th>案</th><th class="n">くっついた<wbr>組</th><th class="n">うち<wbr>角と辺</th><th class="n">最大の<wbr>塊</th><th class="n">塊が<wbr> 4 以上</th><th class="n">塊が<wbr> 5 以上</th><th class="n">辺の<wbr>偏り</th></tr></thead>
             <tbody>
               <tr><td>ランダムな状態<wbr>（目標）</td><td class="n">6.01</td><td class="n">1.01</td><td class="n">2.97</td><td class="n">21.5%</td><td class="n">6.6%</td><td class="n">0.021</td></tr>
-              <tr><td>WCA 5&nbsp;行<wbr>（55&nbsp;手）</td><td class="n">17.45</td><td class="n">6.81</td><td class="n">4.99</td><td class="n">68.5%</td><td class="n">44.4%</td><td class="n">0.217</td></tr>
-              <tr><td>今の WCA 7&nbsp;行<wbr>（77&nbsp;手）</td><td class="n">11.26</td><td class="n">3.45</td><td class="n">3.88</td><td class="n">48.9%</td><td class="n">24.2%</td><td class="n">0.130</td></tr>
-              <tr><td>WCA を倍に 14&nbsp;行<wbr>（154&nbsp;手）</td><td class="n">6.47</td><td class="n">1.12</td><td class="n">3.07</td><td class="n">25.4%</td><td class="n">8.4%</td><td class="n">0.030</td></tr>
-              <tr><td>1&nbsp;行 10&nbsp;手・<wbr>同じ<wbr>置き方で 6&nbsp;行<wbr>（66&nbsp;手）</td><td class="n">6.53</td><td class="n">1.22</td><td class="n">3.05</td><td class="n">24.3%</td><td class="n">8.0%</td><td class="n">0.028</td></tr>
-              <tr><td>Roudai の<wbr>形で 6&nbsp;行<wbr>（48&nbsp;手）</td><td class="n">7.22</td><td class="n">1.66</td><td class="n">3.17</td><td class="n">28.9%</td><td class="n">9.8%</td><td class="n">0.036</td></tr>
-              <tr class="hl"><td>Roudai 式<wbr>スクランブル 7&nbsp;行<wbr>（56&nbsp;手）</td><td class="n">6.61</td><td class="n">1.32</td><td class="n">3.08</td><td class="n">26.0%</td><td class="n">8.6%</td><td class="n">0.027</td></tr>
-              <tr><td>Roudai の<wbr>形で 8&nbsp;行<wbr>（64&nbsp;手）</td><td class="n">6.33</td><td class="n">1.16</td><td class="n">3.02</td><td class="n">23.6%</td><td class="n">7.2%</td><td class="n">0.024</td></tr>
+              <tr><td>WCA 公式 7&nbsp;行<wbr>（77&nbsp;手）</td><td class="n">11.26</td><td class="n">3.45</td><td class="n">3.88</td><td class="n">48.9%</td><td class="n">24.2%</td><td class="n">0.130</td></tr>
+              <tr><td>WCA 公式 14&nbsp;行<wbr>（154&nbsp;手）</td><td class="n">6.47</td><td class="n">1.12</td><td class="n">3.07</td><td class="n">25.4%</td><td class="n">8.4%</td><td class="n">0.030</td></tr>
+              <tr><td>Roudai 式 6&nbsp;行<wbr>（48&nbsp;手）</td><td class="n">6.73</td><td class="n">1.32</td><td class="n">3.11</td><td class="n">26.6%</td><td class="n">9.1%</td><td class="n">0.029</td></tr>
+              <tr class="hl"><td>Roudai 式 7&nbsp;行<wbr>（56&nbsp;手）</td><td class="n">6.31</td><td class="n">1.14</td><td class="n">3.03</td><td class="n">23.8%</td><td class="n">7.8%</td><td class="n">0.024</td></tr>
+              <tr><td>Roudai 式 8&nbsp;行<wbr>（64&nbsp;手）</td><td class="n">6.14</td><td class="n">1.06</td><td class="n">2.99</td><td class="n">22.6%</td><td class="n">7.0%</td><td class="n">0.023</td></tr>
             </tbody>
           </table>
         </div>
         <ul>
-          <li>Roudai 式スクランブル（56 手）は、どの指標でも WCA を倍の 154 手にした場合と同じくらいです。WCA を同じくらいの 55 手に縮めた場合とは大きな差があります。</li>
-          <li>1 行 10 手で同じ置き方の 6 行（66 手）とほぼ同じ崩れ方で、手数は 10 手少なくなります。</li>
+          <li>Roudai 式スクランブル（56 手）は、どの指標でも WCA を倍の 154 手にした場合と同じかよりよく、くっついた組・塊・辺の偏りではよりよく崩れています（角と辺の組だけは同じくらい）。</li>
           <li>7 行にしたのは、今の WCA より手数をはっきり減らしつつ、倍の手数並みに崩れるからです。8 行（64 手）にすればさらにランダムな状態に近づき、6 行（48 手）まで減らすと差が少しはっきりしてきます。</li>
           <li>角の位置と向きの偏りは、どの案でもランダムな状態と同じ（0.022 前後）でした。</li>
         </ul>
@@ -418,7 +431,7 @@
               <li><strong>辺の偏り</strong>：各辺の「位置と向き」（60 通り。センターから見た位置）の分布が、均等からどれだけずれているか（全変動距離を辺で平均）。2 万本の標本の誤差だけでも、ランダムな状態で約 0.022 になります。</li>
             </ul>
           </li>
-          <li>計算のプログラムは GitHub の <a href="https://github.com/roudai/MegaminxImageEditor/blob/master/tools/scramble-sim.js"><code>tools/scramble-sim.js</code></a> にあります（<code>node tools/scramble-sim.js table</code> で上の比較の表、<code>search</code> で 1 行 10 手の 1024 通り、<code>search7</code> で 1 行 7 手の 128 通り、<code>curve</code> で手数ごとの値）。</li>
+          <li>計算のプログラムは GitHub の <a href="https://github.com/roudai/MegaminxImageEditor/blob/master/tools/scramble-sim.js"><code>tools/scramble-sim.js</code></a> にあります（<code>node tools/scramble-sim.js table</code> で上の比較の表、<code>search</code> で 1 行 10 手の 1024 通り、<code>search8</code> で U なし・1 行 8 手の 256 通り、<code>ending</code> で行の最後の 1 手の比較、<code>curve</code> で手数ごとの値）。</li>
         </ul>
 
         <h2>注意点</h2>
@@ -432,15 +445,15 @@
       <!-- English -->
       <article lang="en" data-lang-block="en" hidden>
         <h1 class="h4 mt-4">Roudai-Style Scramble</h1>
-        <p class="scr-lead"><strong>The Roudai-style scramble is 21 moves shorter than the official WCA scramble (56 vs 77), yet scrambles the puzzle as well as the official one made twice as long (154 moves).</strong></p>
-        <p>It uses the same R, D and U moves as WCA, with 1/5 turns mixed in at fixed positions (how well it scrambles is from simulation). You can choose it in <a href="practice?set=full">Practice (Full solve)</a> as well as the official WCA scramble ("New style" in the settings).</p>
+        <p class="scr-lead"><strong>The Roudai-style scramble is 21 moves shorter than the official WCA scramble (56 vs 77), yet scrambles the puzzle better than the official one made twice as long (154 moves).</strong></p>
+        <p>It uses the same R and D moves as WCA, with 1/5 turns mixed in at fixed positions. There is no U, so you can apply it to the end without changing your grip (how well it scrambles is from simulation). You can choose it in <a href="practice?set=full">Practice (Full solve)</a> as well as the official WCA scramble ("New style" in the settings).</p>
         <p>The Roudai-style scramble is not the WCA format. Use the WCA scramble to practice for competitions.</p>
 
         <section class="scr-summary">
           <ul>
-            <li>56 moves: 7 lines, each of 7 alternating R and D moves then U, with <strong>moves 1, 2, 5 and 6 as 1/5 turns</strong>.</li>
+            <li>56 moves: 7 lines, each of 8 alternating R and D moves, with <strong>moves 1, 2, 5, 6 and 8 as 1/5 turns</strong>. No U.</li>
             <li>The current WCA scramble (77 moves) leaves about 1.9 times as many "pairs still joined" as a random state (11.3 vs 6.0), and edge orientation is biased.</li>
-            <li>The Roudai-style scramble (56 moves) leaves 6.6 pairs, with almost no bias — about the same as a 154-move WCA scramble (6.5 pairs).</li>
+            <li>The Roudai-style scramble (56 moves) leaves 6.3 pairs, with almost no bias — it scrambles better than a 154-move WCA scramble (6.5 pairs).</li>
           </ul>
         </section>
 
@@ -456,11 +469,11 @@
           <li><code>R++</code>: turn the whole puzzle except the left layer by 2/5 around the right face's axis (<code>R--</code> is the other way).</li>
           <li><code>D++</code>: turn everything except the top (U) layer by 2/5 around the D face's axis (<code>D--</code> is the other way).</li>
           <li><code>R+</code>, <code>R-</code>, <code>D+</code>, <code>D-</code>: the same turn by <strong>1/5</strong> (half of a 2/5 turn). This is the only new move.</li>
-          <li><code>U</code>, <code>U'</code>: turn only the U face by 1/5.</li>
+          <li><code>U</code> and <code>U'</code> (a 1/5 turn of the U face only), which end each WCA line, are not used.</li>
         </ul>
-        <p>Each line is 7 alternating R and D moves (starting with R), then U or U'. <strong>Moves 1, 2, 5 and 6 are always 1/5 turns</strong>; moves 3, 4 and 7 are 2/5 turns as in WCA. Each direction (+ or -) and the final U / U' are random. There are 7 lines.</p>
-        <p class="scr-example"><span class="q">R+ D-</span> R++ D-- <span class="q">R- D+</span> R++ U'</p>
-        <p>Every line follows the same pattern: two 1/5 turns, two 2/5 turns, two 1/5 turns, one 2/5 turn, then U. One + or - means 1/5 and two mean 2/5, so you can simply turn what is written.</p>
+        <p>Each line is 8 alternating R and D moves (starting with R). <strong>Moves 1, 2, 5, 6 and 8 are always 1/5 turns</strong>; moves 3, 4 and 7 are 2/5 turns as in WCA. Each direction (+ or -) is random. There are 7 lines.</p>
+        <p class="scr-example"><span class="q">R+ D-</span> R++ D-- <span class="q">R- D+</span> R++ <span class="q">D-</span></p>
+        <p>Every line follows the same pattern: two 1/5 turns, two 2/5 turns, two 1/5 turns, one 2/5 turn, one 1/5 turn. One + or - means 1/5 and two mean 2/5, so you can simply turn what is written.</p>
 
         <h2>The weakness of the WCA scramble</h2>
         <p>The WCA megaminx scramble is 7 lines of 10 alternating 2/5 turns of R and D plus U: 77 moves. It is quick to apply, but some argue it does not scramble enough. We checked this in simulation (see "Method" below).</p>
@@ -507,33 +520,49 @@
           <li><strong>The last move before U helps least</strong>: with a single 1/5 turn, move 10 gives 10.0, against 8.8–8.9 elsewhere.</li>
         </ul>
 
-        <h2>Shortening the line to 7 moves</h2>
-        <p>If four 1/5 turns are enough, a line should not need as many 2/5 turns. We made each line "7 alternating R and D moves, then U" and tried all 128 ways of choosing which moves are always 1/5, at 7 lines (56 moves).</p>
+        <h2>Dropping U: R and D only</h2>
+        <p>The <code>U</code> at the end of each WCA line turns only the U face. It needs a regrip and often makes you pause in the middle of a scramble. A <code>D</code> turn, looking only at how pieces relate to each other, is the same as turning the U layer the other way and rotating the whole puzzle about the vertical axis. So we took lines of 7 alternating R and D moves (moves 1, 2, 5 and 6 as 1/5 turns), changed the last move of each line, and compared them at 7 lines (56 moves).</p>
         <div class="table-responsive">
-          <table class="table table-sm scr-table scr-fit scr-count">
-            <caption>7-move lines × 7 (56 moves). Move numbers are positions within a line of 7 (odd = R, even = D)</caption>
-            <thead><tr><th>1/5 turns</th><th>Best placement</th><th class="n">Pairs</th><th class="n">Median</th><th>Worst placement</th><th class="n">Pairs</th></tr></thead>
+          <table class="table table-sm scr-table scr-fit">
+            <caption>20,000 scrambles each. 56 moves. Random state 6.0</caption>
+            <thead><tr><th>Last move of a line</th><th class="n">Pairs joined</th><th class="n">Corner–<wbr>edge</th><th class="n">Block ≥ 4</th><th class="n">Edge bias</th></tr></thead>
             <tbody>
-              <tr><td>0</td><td>-</td><td class="n">17.2</td><td class="n">-</td><td>-</td><td class="n">-</td></tr>
-              <tr><td>1</td><td>5</td><td class="n">12.2</td><td class="n">12.8</td><td>1</td><td class="n">13.4</td></tr>
-              <tr><td>2</td><td>5, 6</td><td class="n">8.55</td><td class="n">9.63</td><td>1, 7</td><td class="n">14.1</td></tr>
-              <tr><td>3</td><td>3, 6, 7</td><td class="n">7.09</td><td class="n">7.83</td><td>2, 4, 6</td><td class="n">10.9</td></tr>
-              <tr class="hl"><td>4 (Roudai)</td><td>1, 2, 5, 6</td><td class="n">6.57</td><td class="n">7.33</td><td>1, 3, 5, 7</td><td class="n">10.5</td></tr>
-              <tr><td>5</td><td>2, 3, 4, 6, 7</td><td class="n">6.89</td><td class="n">7.18</td><td>1, 2, 4, 6, 7</td><td class="n">9.26</td></tr>
-              <tr><td>6</td><td>1, 2, 3, 4, 6, 7</td><td class="n">7.51</td><td class="n">7.66</td><td>1, 2, 3, 5, 6, 7</td><td class="n">8.91</td></tr>
-              <tr><td>7 (all)</td><td>-</td><td class="n">9.03</td><td class="n">-</td><td>-</td><td class="n">-</td></tr>
+              <tr><td><code>U</code>, <code>U'</code> (as in WCA)</td><td class="n">6.63</td><td class="n">1.33</td><td class="n">25.6%</td><td class="n">0.027</td></tr>
+              <tr><td><code>D++</code>, <code>D--</code></td><td class="n">6.70</td><td class="n">1.26</td><td class="n">26.3%</td><td class="n">0.034</td></tr>
+              <tr class="hl"><td><code>D+</code>, <code>D-</code></td><td class="n">6.33</td><td class="n">1.14</td><td class="n">24.3%</td><td class="n">0.023</td></tr>
             </tbody>
           </table>
         </div>
-        <p>All patterns were run with 5,000 scrambles each. Re-running the top placements with 20,000 gives 6.56 for 1, 2, 5, 6, 6.58 for 2, 3, 6, 7 and 6.65 for 2, 3, 4, 7 — differences within the noise. The Roudai-style scramble uses 1, 2, 5, 6: the best of these, and the same placement as in 10-move lines.</p>
         <ul>
-          <li><strong>With 7-move lines, four is just right</strong>: unlike 10-move lines, five or more make it worse (6.89 with five, 9.03 with all). In a short line, keeping some 2/5 turns matters.</li>
-          <li><strong>As good as 10-move lines, in fewer moves</strong>: with the same 1, 2, 5, 6 placement, 6 lines of 10 moves (66 moves) give 6.53 and 7 lines of 7 moves (56 moves) give 6.61 — 10 fewer moves, and each line is easier to count.</li>
-          <li>Putting them on R only (1, 3, 5, 7) or D only (2, 4, 6) is clearly worse, as with 10-move lines.</li>
+          <li><strong>D++ / D-- is about the same as U</strong>: it adds one more step to the regular run of 2/5 turns, so edge bias grows slightly.</li>
+          <li><strong>D+ / D- mixes better than U</strong>: besides the same 1/5 turn, it changes the orientation of the whole puzzle, so the next R lands on a different face.</li>
+        </ul>
+        <p>With no U and lines of 8 alternating R and D moves, we tried all 256 ways of choosing which moves are always 1/5, at 7 lines (56 moves).</p>
+        <div class="table-responsive">
+          <table class="table table-sm scr-table scr-fit scr-count">
+            <caption>No U, 8-move lines × 7 (56 moves). Move numbers are positions within a line of 8 (odd = R, even = D)</caption>
+            <thead><tr><th>1/5 turns</th><th>Best placement</th><th class="n">Pairs</th><th class="n">Median</th><th>Worst placement</th><th class="n">Pairs</th></tr></thead>
+            <tbody>
+              <tr><td>0</td><td>-</td><td class="n">15.8</td><td class="n">-</td><td>-</td><td class="n">-</td></tr>
+              <tr><td>1</td><td>4</td><td class="n">10.9</td><td class="n">11.2</td><td>1</td><td class="n">11.6</td></tr>
+              <tr><td>2</td><td>3, 6</td><td class="n">8.57</td><td class="n">8.96</td><td>1, 7</td><td class="n">9.65</td></tr>
+              <tr><td>3</td><td>3, 4, 8</td><td class="n">7.10</td><td class="n">7.40</td><td>1, 5, 7</td><td class="n">8.35</td></tr>
+              <tr><td>4</td><td>2, 5, 6, 7</td><td class="n">6.47</td><td class="n">6.75</td><td>2, 4, 6, 8</td><td class="n">8.69</td></tr>
+              <tr class="hl"><td>5</td><td>2, 3, 4, 7, 8</td><td class="n">6.25</td><td class="n">6.48</td><td>1, 3, 5, 7, 8</td><td class="n">7.25</td></tr>
+              <tr><td>6</td><td>1, 2, 3, 5, 6, 7</td><td class="n">6.43</td><td class="n">6.66</td><td>1, 2, 3, 4, 6, 8</td><td class="n">6.93</td></tr>
+              <tr><td>7</td><td>-</td><td class="n">6.99</td><td class="n">7.06</td><td>-</td><td class="n">7.10</td></tr>
+              <tr><td>8 (all)</td><td>-</td><td class="n">7.71</td><td class="n">-</td><td>-</td><td class="n">-</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>All patterns were run with 5,000 scrambles each. Re-running the top placements of five with 20,000 gives 6.29 for 3, 4, 5, 7, 8, 6.31 for 1, 2, 3, 5, 6, 6.32 for 1, 2, 5, 6, 8 and 6.36 for 1, 2, 4, 5, 6 — differences within the noise. The Roudai-style scramble uses 1, 2, 5, 6, 8: the same pattern as 1, 2, 5, 6 (the good placement for 10-move lines) with the final U replaced by D+ / D-, which makes it easy to remember and to apply.</p>
+        <ul>
+          <li><strong>Five is best with 8-move lines</strong>: four gives 6.47 and six gives 6.43, slightly worse.</li>
+          <li><strong>Use both R and D</strong>: D only (2, 4, 6, 8) gives 8.69, clearly worse, as with 10-move lines.</li>
         </ul>
 
         <h2>Scrambling by number of moves</h2>
-        <p>Pairs still joined as lines are added. WCA stays slightly above the random state (dotted line) even at 154 moves; the Roudai-style scramble is nearly there at 56 moves and on the line from 80 moves. Hover or tap the chart to see values.</p>
+        <p>Pairs still joined as lines are added. WCA stays slightly above the random state (dotted line) even at 154 moves; the Roudai-style scramble gets closer at 56 moves than WCA at 154, and is on the line from 80 moves. Hover or tap the chart to see values.</p>
         <div class="sim-chart"></div>
         <details>
           <summary>Show the numbers</summary>
@@ -542,26 +571,26 @@
               <caption>Pairs still joined (10,000 scrambles each; a line is 11 moves in WCA and 8 in Roudai; random state 6.0)</caption>
               <thead><tr><th>Lines</th><th class="n">WCA moves</th><th class="n">WCA</th><th class="n">Roudai moves</th><th class="n">Roudai</th></tr></thead>
               <tbody>
-                <tr><td>1</td><td class="n">11</td><td class="n">67.83</td><td class="n">8</td><td class="n">52.49</td></tr>
-                <tr><td>2</td><td class="n">22</td><td class="n">45.68</td><td class="n">16</td><td class="n">26.50</td></tr>
-                <tr><td>3</td><td class="n">33</td><td class="n">31.79</td><td class="n">24</td><td class="n">15.73</td></tr>
-                <tr><td>4</td><td class="n">44</td><td class="n">23.22</td><td class="n">32</td><td class="n">10.81</td></tr>
-                <tr><td>5</td><td class="n">55</td><td class="n">17.33</td><td class="n">40</td><td class="n">8.46</td></tr>
-                <tr><td>6</td><td class="n">66</td><td class="n">13.75</td><td class="n">48</td><td class="n">7.22</td></tr>
-                <tr class="hl"><td>7</td><td class="n">77</td><td class="n">11.28</td><td class="n">56</td><td class="n">6.61</td></tr>
-                <tr><td>8</td><td class="n">88</td><td class="n">9.59</td><td class="n">64</td><td class="n">6.30</td></tr>
-                <tr><td>9</td><td class="n">99</td><td class="n">8.53</td><td class="n">72</td><td class="n">6.19</td></tr>
-                <tr><td>10</td><td class="n">110</td><td class="n">7.78</td><td class="n">80</td><td class="n">6.07</td></tr>
-                <tr><td>11</td><td class="n">121</td><td class="n">7.26</td><td class="n">88</td><td class="n">6.04</td></tr>
-                <tr><td>12</td><td class="n">132</td><td class="n">6.89</td><td class="n">96</td><td class="n">6.04</td></tr>
-                <tr><td>13</td><td class="n">143</td><td class="n">6.67</td><td class="n">104</td><td class="n">6.00</td></tr>
-                <tr><td>14</td><td class="n">154</td><td class="n">6.49</td><td class="n">112</td><td class="n">6.00</td></tr>
-                <tr><td>15</td><td class="n">-</td><td class="n">-</td><td class="n">120</td><td class="n">6.02</td></tr>
-                <tr><td>16</td><td class="n">-</td><td class="n">-</td><td class="n">128</td><td class="n">5.99</td></tr>
+                <tr><td>1</td><td class="n">11</td><td class="n">67.83</td><td class="n">8</td><td class="n">52.73</td></tr>
+                <tr><td>2</td><td class="n">22</td><td class="n">45.68</td><td class="n">16</td><td class="n">24.51</td></tr>
+                <tr><td>3</td><td class="n">33</td><td class="n">31.79</td><td class="n">24</td><td class="n">13.94</td></tr>
+                <tr><td>4</td><td class="n">44</td><td class="n">23.22</td><td class="n">32</td><td class="n">9.44</td></tr>
+                <tr><td>5</td><td class="n">55</td><td class="n">17.33</td><td class="n">40</td><td class="n">7.52</td></tr>
+                <tr><td>6</td><td class="n">66</td><td class="n">13.75</td><td class="n">48</td><td class="n">6.67</td></tr>
+                <tr class="hl"><td>7</td><td class="n">77</td><td class="n">11.28</td><td class="n">56</td><td class="n">6.31</td></tr>
+                <tr><td>8</td><td class="n">88</td><td class="n">9.59</td><td class="n">64</td><td class="n">6.17</td></tr>
+                <tr><td>9</td><td class="n">99</td><td class="n">8.53</td><td class="n">72</td><td class="n">6.11</td></tr>
+                <tr><td>10</td><td class="n">110</td><td class="n">7.78</td><td class="n">80</td><td class="n">6.03</td></tr>
+                <tr><td>11</td><td class="n">121</td><td class="n">7.26</td><td class="n">88</td><td class="n">6.03</td></tr>
+                <tr><td>12</td><td class="n">132</td><td class="n">6.89</td><td class="n">96</td><td class="n">5.98</td></tr>
+                <tr><td>13</td><td class="n">143</td><td class="n">6.67</td><td class="n">104</td><td class="n">6.04</td></tr>
+                <tr><td>14</td><td class="n">154</td><td class="n">6.49</td><td class="n">112</td><td class="n">5.96</td></tr>
+                <tr><td>15</td><td class="n">-</td><td class="n">-</td><td class="n">120</td><td class="n">5.95</td></tr>
+                <tr><td>16</td><td class="n">-</td><td class="n">-</td><td class="n">128</td><td class="n">6.06</td></tr>
                 <tr><td>17</td><td class="n">-</td><td class="n">-</td><td class="n">136</td><td class="n">6.01</td></tr>
-                <tr><td>18</td><td class="n">-</td><td class="n">-</td><td class="n">144</td><td class="n">6.01</td></tr>
-                <tr><td>19</td><td class="n">-</td><td class="n">-</td><td class="n">152</td><td class="n">5.94</td></tr>
-                <tr><td>20</td><td class="n">-</td><td class="n">-</td><td class="n">160</td><td class="n">5.96</td></tr>
+                <tr><td>18</td><td class="n">-</td><td class="n">-</td><td class="n">144</td><td class="n">6.03</td></tr>
+                <tr><td>19</td><td class="n">-</td><td class="n">-</td><td class="n">152</td><td class="n">5.99</td></tr>
+                <tr><td>20</td><td class="n">-</td><td class="n">-</td><td class="n">160</td><td class="n">6.00</td></tr>
               </tbody>
             </table>
           </div>
@@ -574,19 +603,16 @@
             <thead><tr><th>Scramble</th><th class="n">Pairs joined</th><th class="n">Corner–<wbr>edge</th><th class="n">Largest block</th><th class="n">Block ≥ 4</th><th class="n">Block ≥ 5</th><th class="n">Edge bias</th></tr></thead>
             <tbody>
               <tr><td>Random state (target)</td><td class="n">6.01</td><td class="n">1.01</td><td class="n">2.97</td><td class="n">21.5%</td><td class="n">6.6%</td><td class="n">0.021</td></tr>
-              <tr><td>WCA: 5 lines (55 moves)</td><td class="n">17.45</td><td class="n">6.81</td><td class="n">4.99</td><td class="n">68.5%</td><td class="n">44.4%</td><td class="n">0.217</td></tr>
-              <tr><td>Current WCA: 7 lines (77 moves)</td><td class="n">11.26</td><td class="n">3.45</td><td class="n">3.88</td><td class="n">48.9%</td><td class="n">24.2%</td><td class="n">0.130</td></tr>
-              <tr><td>WCA doubled: 14 lines (154 moves)</td><td class="n">6.47</td><td class="n">1.12</td><td class="n">3.07</td><td class="n">25.4%</td><td class="n">8.4%</td><td class="n">0.030</td></tr>
-              <tr><td>10-move lines, same placement: 6 lines (66 moves)</td><td class="n">6.53</td><td class="n">1.22</td><td class="n">3.05</td><td class="n">24.3%</td><td class="n">8.0%</td><td class="n">0.028</td></tr>
-              <tr><td>Roudai form: 6 lines (48 moves)</td><td class="n">7.22</td><td class="n">1.66</td><td class="n">3.17</td><td class="n">28.9%</td><td class="n">9.8%</td><td class="n">0.036</td></tr>
-              <tr class="hl"><td>Roudai-style scramble: 7 lines (56 moves)</td><td class="n">6.61</td><td class="n">1.32</td><td class="n">3.08</td><td class="n">26.0%</td><td class="n">8.6%</td><td class="n">0.027</td></tr>
-              <tr><td>Roudai form: 8 lines (64 moves)</td><td class="n">6.33</td><td class="n">1.16</td><td class="n">3.02</td><td class="n">23.6%</td><td class="n">7.2%</td><td class="n">0.024</td></tr>
+              <tr><td>Official WCA: 7 lines (77 moves)</td><td class="n">11.26</td><td class="n">3.45</td><td class="n">3.88</td><td class="n">48.9%</td><td class="n">24.2%</td><td class="n">0.130</td></tr>
+              <tr><td>Official WCA: 14 lines (154 moves)</td><td class="n">6.47</td><td class="n">1.12</td><td class="n">3.07</td><td class="n">25.4%</td><td class="n">8.4%</td><td class="n">0.030</td></tr>
+              <tr><td>Roudai-style: 6 lines (48 moves)</td><td class="n">6.73</td><td class="n">1.32</td><td class="n">3.11</td><td class="n">26.6%</td><td class="n">9.1%</td><td class="n">0.029</td></tr>
+              <tr class="hl"><td>Roudai-style: 7 lines (56 moves)</td><td class="n">6.31</td><td class="n">1.14</td><td class="n">3.03</td><td class="n">23.8%</td><td class="n">7.8%</td><td class="n">0.024</td></tr>
+              <tr><td>Roudai-style: 8 lines (64 moves)</td><td class="n">6.14</td><td class="n">1.06</td><td class="n">2.99</td><td class="n">22.6%</td><td class="n">7.0%</td><td class="n">0.023</td></tr>
             </tbody>
           </table>
         </div>
         <ul>
-          <li>The Roudai-style scramble (56 moves) matches a 154-move WCA scramble on every measure, and is far better than a WCA scramble cut to about the same length (55 moves).</li>
-          <li>It scrambles about as well as 6 lines of 10 moves with the same placement (66 moves), with 10 fewer moves.</li>
+          <li>The Roudai-style scramble (56 moves) is as good as or better than a 154-move WCA scramble on every measure — better on joined pairs, blocks and edge bias, and the same on corner–edge pairs.</li>
           <li>7 lines were chosen to use clearly fewer moves than WCA today while scrambling as well as twice as many. 8 lines (64 moves) get even closer to a random state; at 6 lines (48 moves) the gap starts to show.</li>
           <li>Corner position and orientation were as even as in a random state (about 0.022) for every scramble.</li>
         </ul>
@@ -604,7 +630,7 @@
               <li><strong>Edge bias</strong>: how far each edge's distribution over its 60 states (position and orientation, relative to the centers) is from uniform (total variation distance, averaged over edges). Sampling noise alone gives about 0.022 with 20,000 scrambles.</li>
             </ul>
           </li>
-          <li>The code is <a href="https://github.com/roudai/MegaminxImageEditor/blob/master/tools/scramble-sim.js"><code>tools/scramble-sim.js</code></a> on GitHub (<code>node tools/scramble-sim.js table</code> for the comparison, <code>search</code> for the 1024 patterns of 10-move lines, <code>search7</code> for the 128 patterns of 7-move lines, <code>curve</code> for the chart).</li>
+          <li>The code is <a href="https://github.com/roudai/MegaminxImageEditor/blob/master/tools/scramble-sim.js"><code>tools/scramble-sim.js</code></a> on GitHub (<code>node tools/scramble-sim.js table</code> for the comparison, <code>search</code> for the 1024 patterns of 10-move lines, <code>search8</code> for the 256 patterns of 8-move lines without U, <code>ending</code> for the last move of a line, <code>curve</code> for the chart).</li>
         </ul>
 
         <h2>Caveats</h2>

@@ -3,9 +3,9 @@
 // 日本語・英語の記事それぞれの .sim-chart に、その言語の文字で描く（言語の切り替えは legal.js が記事ごと出し分ける）
 (function () {
   'use strict';
-  // くっついた組の数（角と辺・辺とセンター。120 組のうち）。WCA は 1〜14 行（1 行 11 手）、新方式は 1〜20 行（1 行 8 手）
+  // くっついた組の数（角と辺・辺とセンター。120 組のうち）。WCA は 1〜14 行（1 行 11 手）、Roudai 式は 1〜20 行（1 行 8 手・U なし）
   const WCA = [67.83, 45.68, 31.79, 23.22, 17.33, 13.75, 11.28, 9.59, 8.53, 7.78, 7.26, 6.89, 6.67, 6.49];
-  const NEW = [52.49, 26.5, 15.73, 10.81, 8.46, 7.22, 6.61, 6.3, 6.19, 6.07, 6.04, 6.04, 6.0, 6.0, 6.02, 5.99, 6.01, 6.01, 5.94, 5.96];
+  const NEW = [52.73, 24.51, 13.94, 9.44, 7.52, 6.67, 6.31, 6.17, 6.11, 6.03, 6.03, 5.98, 6.04, 5.96, 5.95, 6.06, 6.01, 6.03, 5.99, 6.0];
   const RANDOM = 6.0;
   const FROM = 2; // 3 行目から描く（1〜2 行は値が大きすぎて、見たいところがつぶれるので）
   const TEXT = {
@@ -16,7 +16,7 @@
       neu: 'Roudai',
       random: 'ランダム状態 6.0',
       moves: (m) => `${m} 手`,
-      aria: '手数ごとのくっついた組の数。WCA は 77 手で 11.3、154 手で 6.5。Roudai 式スクランブルは 56 手で 6.6、80 手で 6.1。ランダム状態は 6.0',
+      aria: '手数ごとのくっついた組の数。WCA は 77 手で 11.3、154 手で 6.5。Roudai 式スクランブルは 56 手で 6.3、80 手で 6.0。ランダム状態は 6.0',
     },
     en: {
       x: 'Moves',
@@ -25,7 +25,7 @@
       neu: 'Roudai',
       random: 'Random state 6.0',
       moves: (m) => `${m} moves`,
-      aria: 'Pairs still joined by number of moves. WCA: 11.3 at 77 moves, 6.5 at 154. Roudai-style scramble: 6.6 at 56 moves, 6.1 at 80. Random state: 6.0',
+      aria: 'Pairs still joined by number of moves. WCA: 11.3 at 77 moves, 6.5 at 154. Roudai-style scramble: 6.3 at 56 moves, 6.0 at 80. Random state: 6.0',
     },
   };
 

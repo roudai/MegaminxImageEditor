@@ -62,23 +62,23 @@ test('encode / decode：形式が違えば null。textOf は短い形も古い�
   assert.equal(W.textOf({}), '');
 });
 
-test('新方式：7 行。各行は R・D を交互に 7 手（1・2・5・6 手目は R±・D± の 1/5 回転、残りは ±2/5）＋ U か U\'', () => {
+test('新方式：7 行。各行は R・D を交互に 8 手で U は無い（1・2・5・6・8 手目は R±・D± の 1/5 回転、残りは ±2/5）', () => {
   for (let k = 0; k < 50; k++) {
     const lines = W.megaminx(undefined, 'new').split('\n');
     assert.equal(lines.length, 7);
     lines.forEach((line) => {
       const moves = line.split(' ');
       assert.equal(moves.length, 8);
-      moves.slice(0, 7).forEach((m, i) => {
+      moves.forEach((m, i) => {
         const face = i % 2 === 0 ? 'R' : 'D';
-        const quarter = [0, 1, 4, 5].includes(i);
+        const quarter = [0, 1, 4, 5, 7].includes(i);
         assert.match(m, new RegExp(quarter ? `^${face}(\\+|-)$` : `^${face}(\\+\\+|--)$`), `${i + 1} 手目 ${m}`);
       });
-      assert.match(moves[7], /^U'?$/);
     });
   }
-  assert.equal(W.megaminx(() => 0.1, 'new').split('\n')[0], 'R+ D+ R++ D++ R+ D+ R++ U');
-  assert.equal(W.megaminx(() => 0.9, 'new').split('\n')[6], "R- D- R-- D-- R- D- R-- U'");
+  assert.equal(W.megaminx(() => 0.1, 'new').split('\n')[0], 'R+ D+ R++ D++ R+ D+ R++ D+');
+  assert.equal(W.megaminx(() => 0.9, 'new').split('\n')[6], 'R- D- R-- D-- R- D- R-- D-');
+  assert.doesNotMatch(W.megaminx(undefined, 'new'), /U/);
   // 知らない形式は WCA
   assert.equal(W.megaminx(undefined, 'xxx').split('\n').length, 7);
   assert.deepEqual(W.STYLES, ['wca', 'new']);
