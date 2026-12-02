@@ -87,6 +87,11 @@
       text-align: right;
       font-variant-numeric: tabular-nums;
     }
+    /* 目標（ランダムな状態）の行：上に線、文字は少し薄く */
+    .scr-table tr.scr-ref td {
+      border-top: 2px solid var(--mx-line-300);
+      color: var(--mx-text-600);
+    }
     .scr-table tr.hl td {
       font-weight: 700;
     }
@@ -106,6 +111,12 @@
     .scr-compare td:first-child {
       min-width: 7.5rem;
     }
+    /* 表が本文の幅いっぱいに取れるときは、見出しを折り返さない（折り返すのは狭い画面だけ） */
+    @media (min-width: 768px) {
+      .scr-fit th {
+        white-space: nowrap;
+      }
+    }
     @media (max-width: 575.98px) {
       .scr-fit {
         font-size: .72rem;
@@ -123,6 +134,19 @@
       .scr-compare td:nth-child(4) {
         display: none;
       }
+    }
+    /* 2 段の見出し：上の段で 2 列ずつまとめる（下に線、まとまりの間に縦線） */
+    .scr-table th.scr-group {
+      text-align: center;
+      border-bottom: 1px solid var(--mx-line-300);
+    }
+    .scr-table th.scr-group + th.scr-group,
+    .scr-table thead:has(.scr-group) tr:last-child th:nth-child(3),
+    .scr-table thead:has(.scr-group) ~ tbody td:nth-child(4) {
+      border-left: 1px solid var(--mx-line-200);
+    }
+    .scr-table th[rowspan] {
+      vertical-align: bottom;
     }
     .scr-table caption {
       caption-side: top;
@@ -293,25 +317,29 @@
         </ul>
 
         <h2>辺の向きが偏る理由と 1/5 回転</h2>
-        <p>1 行回すごとに、辺の「位置」と「向き」がどれだけ均等になったかを測りました（2 万本。値は均等からのずれで、ランダムな状態でも本数の誤差で 0.015 くらい出ます）。</p>
+        <p>1 行回すごとに、辺の「位置」と「向き」がどれだけ均等になったかを測りました（2 万本）。位置のずれは、各辺が 30 か所の位置にどれだけ均等に散らばっているかで、全体のうち多すぎる位置に寄っている割合です（0% が均等。8.5% なら 8.5% 分が特定の位置に偏っている）。向き（多いほう）は、同じ位置での 2 通りの向きのうち多いほうの割合です（50% が半々。58% なら 58 : 42）。</p>
         <div class="table-responsive">
           <table class="table table-sm scr-table scr-fit">
-            <caption>1 行 10 手＋U。左は WCA 公式（R・D はすべて 2/5）、右は R・D をすべて 1/5 にしたもの</caption>
-            <thead><tr><th class="n">手数</th><th class="n">2/5 だけ<wbr>：位置</th><th class="n">2/5 だけ<wbr>：向き</th><th class="n">1/5 だけ<wbr>：位置</th><th class="n">1/5 だけ<wbr>：向き</th></tr></thead>
+            <caption>1 行 10 手＋U。R・D をすべて 2/5（WCA 公式と同じ）にしたものと、すべて 1/5 にしたもの。ランダムな状態でも、標本の誤差で 0% / 50% にはなりません</caption>
+            <thead>
+              <tr><th class="n" rowspan="2">手数</th><th class="scr-group" colspan="2">2/5 だけ<wbr>（WCA 公式）</th><th class="scr-group" colspan="2">1/5 だけ</th></tr>
+              <tr><th class="n">位置の<wbr>ずれ</th><th class="n">向き<wbr>（多いほう）</th><th class="n">位置の<wbr>ずれ</th><th class="n">向き<wbr>（多いほう）</th></tr>
+            </thead>
             <tbody>
-              <tr><td class="n">33</td><td class="n">0.085</td><td class="n">0.287</td><td class="n">0.346</td><td class="n">0.196</td></tr>
-              <tr><td class="n">55</td><td class="n">0.021</td><td class="n">0.152</td><td class="n">0.208</td><td class="n">0.087</td></tr>
-              <tr class="hl"><td class="n">77</td><td class="n">0.015</td><td class="n">0.080</td><td class="n">0.127</td><td class="n">0.042</td></tr>
-              <tr><td class="n">99</td><td class="n">0.015</td><td class="n">0.044</td><td class="n">0.077</td><td class="n">0.023</td></tr>
-              <tr><td class="n">121</td><td class="n">0.015</td><td class="n">0.026</td><td class="n">0.048</td><td class="n">0.018</td></tr>
-              <tr><td class="n">154</td><td class="n">0.015</td><td class="n">0.017</td><td class="n">0.025</td><td class="n">0.016</td></tr>
+              <tr><td class="n">33</td><td class="n">8.5%</td><td class="n">78.7%</td><td class="n">34.6%</td><td class="n">69.6%</td></tr>
+              <tr><td class="n">55</td><td class="n">2.1%</td><td class="n">65.2%</td><td class="n">20.8%</td><td class="n">58.7%</td></tr>
+              <tr class="hl"><td class="n">77</td><td class="n">1.5%</td><td class="n">58.0%</td><td class="n">12.7%</td><td class="n">54.2%</td></tr>
+              <tr><td class="n">99</td><td class="n">1.5%</td><td class="n">54.4%</td><td class="n">7.7%</td><td class="n">52.3%</td></tr>
+              <tr><td class="n">121</td><td class="n">1.5%</td><td class="n">52.6%</td><td class="n">4.8%</td><td class="n">51.8%</td></tr>
+              <tr><td class="n">154</td><td class="n">1.5%</td><td class="n">51.7%</td><td class="n">2.5%</td><td class="n">51.6%</td></tr>
+              <tr class="scr-ref"><td>ランダムな状態<wbr>（目標）</td><td class="n">1.5%</td><td class="n">51.6%</td><td class="n">1.5%</td><td class="n">51.6%</td></tr>
             </tbody>
           </table>
         </div>
         <ul>
-          <li><strong>2/5 回転は位置をすぐ混ぜるが、向きはあまり混ぜない</strong>：2/5 回転だけ（WCA 公式）では、辺の位置は 55 手でほぼ均等になります。ところが向きの偏りは 1 行ごとに約 7 割にしか減らず、77 手でも残り、均等になるのは 150 手前後です。</li>
+          <li><strong>2/5 回転は位置をすぐ混ぜるが、向きはあまり混ぜない</strong>：2/5 回転だけ（WCA 公式）では、辺の位置は 55 手でほぼ均等になります。ところが向きの半々からのずれは 1 行ごとに約 7 割にしか減らず、77 手でも 58 : 42 が残り、半々になるのは 150 手前後です。</li>
           <li><strong>1/5 回転はその逆</strong>：向きは早く均等になりますが、辺を隣にしか運ばないので、位置がなかなか混ざりません。</li>
-          <li><strong>2/5 に 1/5 を少し混ぜると、両方が同じ速さで混ざる</strong>：Roudai 式スクランブルでは、辺の位置は 63 手でほぼ均等になり、向きの偏りは 72 手で 0.033、81 手で 0.025、99 手で 0.017 と、WCA 公式より早く消えます（WCA 公式は 77 手で 0.080、110 手で 0.033）。</li>
+          <li><strong>2/5 に 1/5 を少し混ぜると、両方が同じ速さで混ざる</strong>：Roudai 式スクランブルでは、辺の位置は 63 手でほぼ均等になり、向き（多いほう）は 72 手で 53.3%、81 手で 52.5%、99 手で 51.7% と、WCA 公式より早く半々に近づきます（WCA 公式は 77 手で 58.0%、110 手で 53.3%）。</li>
         </ul>
 
         <h2>1 行の長さ</h2>
@@ -406,15 +434,15 @@
         <h2>主な案の比較</h2>
         <div class="table-responsive">
           <table class="table table-sm scr-table scr-fit scr-compare">
-            <caption>2 万本ずつ。くっついた組・塊は少ないほど、偏りは小さいほどよく崩れている</caption>
-            <thead><tr><th>案</th><th class="n">くっついた<wbr>組</th><th class="n">うち<wbr>角と辺</th><th class="n">最大の<wbr>塊</th><th class="n">塊が<wbr> 4 以上</th><th class="n">塊が<wbr> 5 以上</th><th class="n">辺の向き<wbr>の偏り</th></tr></thead>
+            <caption>2 万本ずつ。辺の向きは、同じ位置での 2 通りの向きのうち多いほうの割合（50% が半々。ランダムな状態でも標本の誤差で 51.6%）。くっついた組・塊は少ないほど、辺の向きは 50% に近いほどよく崩れている</caption>
+            <thead><tr><th>案</th><th class="n">くっついた<wbr>組</th><th class="n">うち<wbr>角と辺</th><th class="n">最大の<wbr>塊</th><th class="n">塊<wbr> 4&nbsp;以上</th><th class="n">塊<wbr> 5&nbsp;以上</th><th class="n">辺の<wbr>向き</th></tr></thead>
             <tbody>
-              <tr><td>ランダムな状態<wbr>（目標）</td><td class="n">6.03</td><td class="n">1.01</td><td class="n">2.98</td><td class="n">22.4%</td><td class="n">7.0%</td><td class="n">0.016</td></tr>
-              <tr><td>WCA 公式 7&nbsp;行<wbr>（77&nbsp;手）</td><td class="n">7.47</td><td class="n">1.33</td><td class="n">3.29</td><td class="n">32.7%</td><td class="n">12.0%</td><td class="n">0.081</td></tr>
-              <tr><td>WCA 公式 10&nbsp;行<wbr>（110&nbsp;手）</td><td class="n">6.47</td><td class="n">1.04</td><td class="n">3.08</td><td class="n">25.7%</td><td class="n">8.5%</td><td class="n">0.033</td></tr>
-              <tr><td>Roudai 式 7&nbsp;行<wbr>（63&nbsp;手）</td><td class="n">7.31</td><td class="n">1.56</td><td class="n">3.22</td><td class="n">30.5%</td><td class="n">10.6%</td><td class="n">0.045</td></tr>
-              <tr class="hl"><td>Roudai 式 8&nbsp;行<wbr>（72&nbsp;手）</td><td class="n">6.80</td><td class="n">1.30</td><td class="n">3.12</td><td class="n">27.1%</td><td class="n">9.0%</td><td class="n">0.034</td></tr>
-              <tr><td>Roudai 式 9&nbsp;行<wbr>（81&nbsp;手）</td><td class="n">6.44</td><td class="n">1.15</td><td class="n">3.05</td><td class="n">25.0%</td><td class="n">7.9%</td><td class="n">0.025</td></tr>
+              <tr><td>WCA 公式 7&nbsp;行<wbr>（77&nbsp;手）</td><td class="n">7.47</td><td class="n">1.33</td><td class="n">3.29</td><td class="n">32.7%</td><td class="n">12.0%</td><td class="n">58.1%</td></tr>
+              <tr><td>WCA 公式 10&nbsp;行<wbr>（110&nbsp;手）</td><td class="n">6.47</td><td class="n">1.04</td><td class="n">3.08</td><td class="n">25.7%</td><td class="n">8.5%</td><td class="n">53.3%</td></tr>
+              <tr><td>Roudai 式 7&nbsp;行<wbr>（63&nbsp;手）</td><td class="n">7.31</td><td class="n">1.56</td><td class="n">3.22</td><td class="n">30.5%</td><td class="n">10.6%</td><td class="n">54.5%</td></tr>
+              <tr class="hl"><td>Roudai 式 8&nbsp;行<wbr>（72&nbsp;手）</td><td class="n">6.80</td><td class="n">1.30</td><td class="n">3.12</td><td class="n">27.1%</td><td class="n">9.0%</td><td class="n">53.4%</td></tr>
+              <tr><td>Roudai 式 9&nbsp;行<wbr>（81&nbsp;手）</td><td class="n">6.44</td><td class="n">1.15</td><td class="n">3.05</td><td class="n">25.0%</td><td class="n">7.9%</td><td class="n">52.5%</td></tr>
+              <tr class="scr-ref"><td>ランダムな状態<wbr>（目標）</td><td class="n">6.03</td><td class="n">1.01</td><td class="n">2.98</td><td class="n">22.4%</td><td class="n">7.0%</td><td class="n">51.6%</td></tr>
             </tbody>
           </table>
         </div>
@@ -434,7 +462,7 @@
             <ul>
               <li><strong>くっついた組</strong>：正しい向きのまま隣り合う「角と辺」（全 60 組）と「辺とセンター」（全 60 組）の組の数。</li>
               <li><strong>最大の塊</strong>：くっついた組でつながったピースの、一番大きなかたまりのピース数。</li>
-              <li><strong>辺の向きの偏り</strong>：各辺が同じ位置に入るときの 2 通りの向きの割合が、半々からどれだけずれているか（センターから見た位置。辺で平均）。0.08 なら平均で約 58 : 42、0.03 なら約 53 : 47 です。2 万本の標本の誤差だけでも、ランダムな状態で約 0.015 になります。</li>
+              <li><strong>辺の向き</strong>：各辺が同じ位置に入るときの 2 通りの向きのうち、多いほうの割合（センターから見た位置。位置と辺で平均）。50% なら半々で、58% なら約 58 : 42 です。2 万本の標本の誤差だけでも、ランダムな状態で約 51.6% になります。</li>
             </ul>
           </li>
           <li>計算のプログラムは GitHub の <a href="https://github.com/roudai/MegaminxImageEditor/blob/master/tools/scramble-sim.js"><code>tools/scramble-sim.js</code></a> にあります（<code>node tools/scramble-sim.js table</code> で比較の表、<code>search 8 8</code> で 1/5 の置き方 256 通り、<code>reach</code> で 1 行の長さ、<code>curve</code> で手数ごとの値、<code>edges</code> で辺の位置と向き）。</li>
@@ -443,7 +471,7 @@
         <h2>注意点</h2>
         <ul>
           <li>スクランブルは正確に回されたと仮定しています。1/5 回転は途中で止める位置を合わせる必要があるので、人が回すときの回し間違いや、かかる時間は評価していません。</li>
-          <li>ここで使った指標（くっついた組・塊・偏り）と、解く人の体感とは完全には一致しないかもしれません。</li>
+          <li>ここで使った指標（くっついた組・塊・辺の向き）と、解く人の体感とは完全には一致しないかもしれません。</li>
           <li>Roudai 式スクランブルは WCA の形式ではありません。大会のタイムと比べるときは、WCA のスクランブルで解いた記録を使ってください。</li>
         </ul>
       </article>
@@ -489,25 +517,29 @@
         </ul>
 
         <h2>Why edge orientation is biased, and what 1/5 turns do</h2>
-        <p>We measured, line by line, how evenly edge positions and edge orientations were spread (20,000 scrambles; values are the distance from uniform, and sampling noise alone gives about 0.015).</p>
+        <p>We measured, line by line, how evenly edge positions and edge orientations were spread (20,000 scrambles). The position gap is how evenly each edge spreads over the 30 positions: the share of the whole that sits in over-full positions (0% is even; 8.5% means 8.5% is pulled towards particular positions). Orientation (larger) is the share of the more common of the two orientations in the same position (50% is half and half; 58% means 58 : 42).</p>
         <div class="table-responsive">
           <table class="table table-sm scr-table scr-fit">
-            <caption>10 moves + U per line. Left: official WCA (all R and D moves 2/5). Right: all R and D moves 1/5</caption>
-            <thead><tr><th class="n">Moves</th><th class="n">2/5 only: position</th><th class="n">2/5 only: orientation</th><th class="n">1/5 only: position</th><th class="n">1/5 only: orientation</th></tr></thead>
+            <caption>10 moves + U per line, with all R and D moves 2/5 (as in official WCA) or all 1/5. Sampling noise keeps even a random state from reaching 0% / 50%</caption>
+            <thead>
+              <tr><th class="n" rowspan="2">Moves</th><th class="scr-group" colspan="2">2/5 only (official WCA)</th><th class="scr-group" colspan="2">1/5 only</th></tr>
+              <tr><th class="n">Position gap</th><th class="n">Orientation (larger)</th><th class="n">Position gap</th><th class="n">Orientation (larger)</th></tr>
+            </thead>
             <tbody>
-              <tr><td class="n">33</td><td class="n">0.085</td><td class="n">0.287</td><td class="n">0.346</td><td class="n">0.196</td></tr>
-              <tr><td class="n">55</td><td class="n">0.021</td><td class="n">0.152</td><td class="n">0.208</td><td class="n">0.087</td></tr>
-              <tr class="hl"><td class="n">77</td><td class="n">0.015</td><td class="n">0.080</td><td class="n">0.127</td><td class="n">0.042</td></tr>
-              <tr><td class="n">99</td><td class="n">0.015</td><td class="n">0.044</td><td class="n">0.077</td><td class="n">0.023</td></tr>
-              <tr><td class="n">121</td><td class="n">0.015</td><td class="n">0.026</td><td class="n">0.048</td><td class="n">0.018</td></tr>
-              <tr><td class="n">154</td><td class="n">0.015</td><td class="n">0.017</td><td class="n">0.025</td><td class="n">0.016</td></tr>
+              <tr><td class="n">33</td><td class="n">8.5%</td><td class="n">78.7%</td><td class="n">34.6%</td><td class="n">69.6%</td></tr>
+              <tr><td class="n">55</td><td class="n">2.1%</td><td class="n">65.2%</td><td class="n">20.8%</td><td class="n">58.7%</td></tr>
+              <tr class="hl"><td class="n">77</td><td class="n">1.5%</td><td class="n">58.0%</td><td class="n">12.7%</td><td class="n">54.2%</td></tr>
+              <tr><td class="n">99</td><td class="n">1.5%</td><td class="n">54.4%</td><td class="n">7.7%</td><td class="n">52.3%</td></tr>
+              <tr><td class="n">121</td><td class="n">1.5%</td><td class="n">52.6%</td><td class="n">4.8%</td><td class="n">51.8%</td></tr>
+              <tr><td class="n">154</td><td class="n">1.5%</td><td class="n">51.7%</td><td class="n">2.5%</td><td class="n">51.6%</td></tr>
+              <tr class="scr-ref"><td>Random state (target)</td><td class="n">1.5%</td><td class="n">51.6%</td><td class="n">1.5%</td><td class="n">51.6%</td></tr>
             </tbody>
           </table>
         </div>
         <ul>
-          <li><strong>2/5 turns mix positions fast but orientation slowly</strong>: with 2/5 turns only (official WCA), edge positions are nearly even after 55 moves, but the orientation bias only shrinks to about 70% per line. It is still there at 77 moves and disappears at around 150.</li>
+          <li><strong>2/5 turns mix positions fast but orientation slowly</strong>: with 2/5 turns only (official WCA), edge positions are nearly even after 55 moves, but the gap from half and half in orientation only shrinks to about 70% per line. It is still 58 : 42 at 77 moves and disappears at around 150.</li>
           <li><strong>1/5 turns do the opposite</strong>: orientation evens out quickly, but each edge only moves to a neighboring position, so positions mix slowly.</li>
-          <li><strong>A few 1/5 turns among 2/5 turns mix both at the same pace</strong>: in the Roudai-style scramble, edge positions are nearly even at 63 moves, and the orientation bias is 0.033 at 72 moves, 0.025 at 81 and 0.017 at 99 — faster than official WCA (0.080 at 77, 0.033 at 110).</li>
+          <li><strong>A few 1/5 turns among 2/5 turns mix both at the same pace</strong>: in the Roudai-style scramble, edge positions are nearly even at 63 moves, and orientation (larger) is 53.3% at 72 moves, 52.5% at 81 and 51.7% at 99, nearing half and half faster than official WCA (58.0% at 77, 53.3% at 110).</li>
         </ul>
 
         <h2>Line length</h2>
@@ -602,15 +634,15 @@
         <h2>Comparison</h2>
         <div class="table-responsive">
           <table class="table table-sm scr-table scr-fit scr-compare">
-            <caption>20,000 scrambles each. Fewer pairs, smaller blocks and lower bias mean a better scramble</caption>
-            <thead><tr><th>Scramble</th><th class="n">Pairs joined</th><th class="n">Corner–<wbr>edge</th><th class="n">Largest block</th><th class="n">Block ≥ 4</th><th class="n">Block ≥ 5</th><th class="n">Edge flip bias</th></tr></thead>
+            <caption>20,000 scrambles each. Edge flip is the share of the more common of the two orientations in the same position (50% is half and half; sampling noise gives 51.6% even in a random state). Fewer pairs and smaller blocks, and edge flip closer to 50%, mean a better scramble</caption>
+            <thead><tr><th>Scramble</th><th class="n">Pairs joined</th><th class="n">Corner–edge</th><th class="n">Largest block</th><th class="n">Block ≥&nbsp;4</th><th class="n">Block ≥&nbsp;5</th><th class="n">Edge flip</th></tr></thead>
             <tbody>
-              <tr><td>Random state (target)</td><td class="n">6.03</td><td class="n">1.01</td><td class="n">2.98</td><td class="n">22.4%</td><td class="n">7.0%</td><td class="n">0.016</td></tr>
-              <tr><td>Official WCA: 7 lines (77 moves)</td><td class="n">7.47</td><td class="n">1.33</td><td class="n">3.29</td><td class="n">32.7%</td><td class="n">12.0%</td><td class="n">0.081</td></tr>
-              <tr><td>Official WCA: 10 lines (110 moves)</td><td class="n">6.47</td><td class="n">1.04</td><td class="n">3.08</td><td class="n">25.7%</td><td class="n">8.5%</td><td class="n">0.033</td></tr>
-              <tr><td>Roudai-style: 7 lines (63 moves)</td><td class="n">7.31</td><td class="n">1.56</td><td class="n">3.22</td><td class="n">30.5%</td><td class="n">10.6%</td><td class="n">0.045</td></tr>
-              <tr class="hl"><td>Roudai-style: 8 lines (72 moves)</td><td class="n">6.80</td><td class="n">1.30</td><td class="n">3.12</td><td class="n">27.1%</td><td class="n">9.0%</td><td class="n">0.034</td></tr>
-              <tr><td>Roudai-style: 9 lines (81 moves)</td><td class="n">6.44</td><td class="n">1.15</td><td class="n">3.05</td><td class="n">25.0%</td><td class="n">7.9%</td><td class="n">0.025</td></tr>
+              <tr><td>Official WCA: 7 lines (77 moves)</td><td class="n">7.47</td><td class="n">1.33</td><td class="n">3.29</td><td class="n">32.7%</td><td class="n">12.0%</td><td class="n">58.1%</td></tr>
+              <tr><td>Official WCA: 10 lines (110 moves)</td><td class="n">6.47</td><td class="n">1.04</td><td class="n">3.08</td><td class="n">25.7%</td><td class="n">8.5%</td><td class="n">53.3%</td></tr>
+              <tr><td>Roudai-style: 7 lines (63 moves)</td><td class="n">7.31</td><td class="n">1.56</td><td class="n">3.22</td><td class="n">30.5%</td><td class="n">10.6%</td><td class="n">54.5%</td></tr>
+              <tr class="hl"><td>Roudai-style: 8 lines (72 moves)</td><td class="n">6.80</td><td class="n">1.30</td><td class="n">3.12</td><td class="n">27.1%</td><td class="n">9.0%</td><td class="n">53.4%</td></tr>
+              <tr><td>Roudai-style: 9 lines (81 moves)</td><td class="n">6.44</td><td class="n">1.15</td><td class="n">3.05</td><td class="n">25.0%</td><td class="n">7.9%</td><td class="n">52.5%</td></tr>
+              <tr class="scr-ref"><td>Random state (target)</td><td class="n">6.03</td><td class="n">1.01</td><td class="n">2.98</td><td class="n">22.4%</td><td class="n">7.0%</td><td class="n">51.6%</td></tr>
             </tbody>
           </table>
         </div>
@@ -630,7 +662,7 @@
             <ul>
               <li><strong>Pairs joined</strong>: corner–edge pairs (60 in all) and edge–center pairs (60 in all) that are still next to each other in the right orientation.</li>
               <li><strong>Largest block</strong>: the number of pieces in the largest group connected by joined pairs.</li>
-              <li><strong>Edge flip bias</strong> (edge orientation bias): how far the split between an edge's two orientations in each position is from half and half (positions relative to the centers; averaged over edges). 0.08 is about 58 : 42 on average and 0.03 about 53 : 47. Sampling noise alone gives about 0.015 with 20,000 scrambles.</li>
+              <li><strong>Edge flip</strong>: the share of the more common of an edge's two orientations in the same position (positions relative to the centers; averaged over positions and edges). 50% is half and half, and 58% means about 58 : 42. Sampling noise alone gives about 51.6% in a random state with 20,000 scrambles.</li>
             </ul>
           </li>
           <li>The code is <a href="https://github.com/roudai/MegaminxImageEditor/blob/master/tools/scramble-sim.js"><code>tools/scramble-sim.js</code></a> on GitHub (<code>node tools/scramble-sim.js table</code> for the comparison, <code>search 8 8</code> for the 256 placements, <code>reach</code> for line lengths, <code>curve</code> for the chart, <code>edges</code> for edge positions and orientations).</li>
@@ -639,7 +671,7 @@
         <h2>Caveats</h2>
         <ul>
           <li>Scrambles are assumed to be applied exactly. A 1/5 turn has to be stopped halfway, so mistakes and the time it takes to apply a scramble by hand were not evaluated.</li>
-          <li>These measures (joined pairs, blocks, bias) may not match how scrambled a puzzle feels to a solver.</li>
+          <li>These measures (joined pairs, blocks, edge orientation) may not match how scrambled a puzzle feels to a solver.</li>
           <li>The Roudai-style scramble is not the WCA format. To compare with competition times, use your WCA-scramble solves.</li>
         </ul>
       </article>
