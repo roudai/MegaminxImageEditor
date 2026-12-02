@@ -453,7 +453,7 @@
           <li><strong>2〜3 個がちょうどよい</strong>：0 個で 7.9、1 個で 7.2、2 個で 6.8 と下がり、3 個でも同じくらいです。4 個以上では悪くなり、全部 1/5 にすると 15.4 です。1/5 が多すぎると、エッジの位置が混ざらなくなるためです。</li>
           <li><strong>R と D に 1 つずつ置く</strong>：同じ 2 個でも、D だけ（4・8 手目）は 7.6 で、はっきり悪くなります。</li>
           <li><strong>続けて置くなら 2〜6 手目はほぼ同じ</strong>：2 個を続けて置くときは、2〜6 手目のあたりならどこでも差は誤差くらいです（3・4 手目が 6.76、4・5 手目が 6.75、2・3 手目が 6.85、5・6 手目が 6.83）。Roudai 式スクランブルは、その中で R → D の順で続けて 1/5 回せて回しやすい 3・4 手目（グラフの青い点）にしました。</li>
-          <li><strong>7・8 手目は悪い</strong>（7.18。グラフの輪）：8 手目の D± のすぐあとに同じ向きの U が来るためです。D は U 層以外を、U は U 層だけを回すので、同じ向きの D± と U を合わせるとパズル全体の持ち替えと同じになり、1/5 の D が崩すのに効きません。</li>
+          <li><strong>7・8 手目は悪い</strong>（7.18。グラフの輪）：D（U 層以外）と U（U 層だけ）は同じ切れ目で回ります。D は D から、U は U から見た向きなので、記号の向きが同じ D と U は、実際には逆の向きに回ります。そのため 8 手目の 1/5 の D のすぐあとに U が来ると、U 層とその下のずれは 2/5 になり（<code>D+ U</code> は全体の持ち替えと <code>D++</code> と同じ）、1/5 回転の役目が消えます。1/5 は実質 7 手目の 1 個だけになり、1/5 が 1 個の一番よい置き方と同じ 7.18 です。</li>
         </ul>
 
         <h2>手数ごとの崩れ方</h2>
@@ -678,7 +678,7 @@
           <li><strong>Two or three is right</strong>: 7.9 with none, 7.2 with one, 6.8 with two, about the same with three. Four or more make it worse, and all 1/5 gives 15.4 — too many 1/5 turns stop edge positions from mixing.</li>
           <li><strong>Put one on R and one on D</strong>: two on D only (moves 4 and 8) give 7.6, clearly worse.</li>
           <li><strong>In a row, moves 2 to 6 are about the same</strong>: two in a row anywhere around moves 2 to 6 differ only within the noise (6.76 for moves 3, 4, 6.75 for 4, 5, 6.85 for 2, 3 and 6.83 for 5, 6). The Roudai-style scramble uses moves 3 and 4 (the blue dot), easy to apply as an R then a D 1/5 turn in a row.</li>
-          <li><strong>Moves 7 and 8 are worse</strong> (7.18, the ring): the D± on move 8 is followed straight away by a U in the same direction. D turns everything except the U layer and U turns only the U layer, so the two together are just a rotation of the whole puzzle, and the 1/5 D does nothing to scramble it.</li>
+          <li><strong>Moves 7 and 8 are worse</strong> (7.18, the ring): D (everything except the U layer) and U (the U layer only) turn at the same cut. D is clockwise as seen from D and U as seen from U, so a D and a U with the same sign actually turn opposite ways. A 1/5 D on move 8 followed straight away by U therefore leaves the U layer 2/5 apart from the rest (<code>D+ U</code> is a whole-puzzle rotation plus <code>D++</code>), and the 1/5 turn is lost. Only move 7 is effectively 1/5, giving 7.18, the same as the best placement with a single 1/5 turn.</li>
         </ul>
 
         <h2>Scrambling by number of moves</h2>

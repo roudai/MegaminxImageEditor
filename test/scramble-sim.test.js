@@ -37,3 +37,18 @@ test('WCA の形（行の最後に U）なら、U と L の間の 3 個も動く
   }
   assert.ok(moved >= 19, String(moved));
 });
+
+// D は D から、U は U から見て時計回りなので、記号の向きが同じ D と U は同じ切れ目を逆の向きに回る
+// （色のつながり 120 か所がすべて残る＝パズル全体の持ち替えだけ）
+test('D+ U\' は持ち替えだけで、D+ U は持ち替えと D++ と同じ（1/5 の役目が消える）', () => {
+  const run = (seq) => seq.reduce((st, [m, a]) => S.apply(st, m, a), S.identity());
+  const joins = (st) => {
+    const p = S.pairs(st);
+    return p.ce + p.ec;
+  };
+  assert.equal(joins(run([['D', 1], ['U', -1]])), 120);
+  assert.equal(joins(run([['D', -1], ['U', 1]])), 120);
+  assert.ok(joins(run([['D', 1], ['U', 1]])) < 120);
+  // D+ U は D++ と、U 層とその下のずれが同じ（2/5）
+  assert.equal(joins(run([['D', 1], ['U', 1]])), joins(run([['D', 2]])));
+});
