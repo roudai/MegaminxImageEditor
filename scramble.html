@@ -218,10 +218,10 @@
     }
     .sim-key.wca { background: var(--sim-wca); }
     .sim-key.neu { background: var(--sim-new); }
-    .sim-key.other { background: var(--mx-text-400); }
+    .sim-key.other { background: var(--mx-text-550); }
     .sim-key.dark { background: var(--mx-text-600); }
     /* 1/5 の置き方のグラフの点（凡例は丸） */
-    .sim-key.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--mx-text-400); }
+    .sim-key.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--mx-text-550); }
     .sim-key.dot.neu { background: var(--sim-new); }
     .sim-key.ref {
       height: 0;
@@ -240,15 +240,15 @@
     .sim-line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
     .sim-line.wca { stroke: var(--sim-wca); }
     .sim-line.neu { stroke: var(--sim-new); }
-    .sim-line.other { stroke: var(--mx-text-400); stroke-width: 1.5; }
+    .sim-line.other { stroke: var(--mx-text-550); stroke-width: 1.5; }
     .sim-line.dark { stroke: var(--mx-text-600); }
     /* 2 つ並べるグラフ（エッジの位置と向き）。狭い画面では縦に積む */
     .sim-pair { display: grid; grid-template-columns: 1fr; gap: .5rem 1.25rem; }
     @media (min-width: 576px) { .sim-pair { grid-template-columns: 1fr 1fr; } }
     .sim-cell { position: relative; min-width: 0; }
-    .sim-pt { fill: var(--mx-text-400); fill-opacity: .7; }
-    /* ダークモードは灰色が背景との差が小さくほぼ見えないので明るく（約 3:1） */
-    [data-bs-theme="dark"] .sim-pt { fill: var(--mx-line-500); fill-opacity: 1; }
+    .sim-pt { fill: var(--mx-text-550); }
+    /* 灰色の印は背景に対して約 3:1（ライトは --mx-text-550、ダークは --mx-line-500） */
+    [data-bs-theme="dark"] .sim-pt { fill: var(--mx-line-500); }
     [data-bs-theme="dark"] .sim-line.other { stroke: var(--mx-line-500); }
     [data-bs-theme="dark"] :is(.sim-key.other, .sim-key.dot:not(.neu)) { background: var(--mx-line-500); }
     .sim-pt.neu { fill: var(--sim-new); fill-opacity: 1; stroke: var(--mx-bg); stroke-width: 1.5; }
