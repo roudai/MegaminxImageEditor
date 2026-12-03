@@ -24,9 +24,15 @@
   <script src="js/theme.js"></script>
   <link rel="stylesheet" href="css/common.css">
   <style>
+    /* 章の見出し：「数値で見る」（本文と同じ大きさ）と見分けがつくよう大きく、前を広く空ける */
     .policy h2 {
-      font-size: 1.05rem;
-      margin-top: 1.75rem;
+      font-size: 1.3rem;
+      margin-top: 2.5rem;
+      margin-bottom: .75rem;
+    }
+    /* 「数値で見る」：下の箇条書き・本文とのあいだを少し空ける */
+    .policy details {
+      margin-bottom: 1rem;
     }
     .policy h3 {
       font-size: .95rem;
@@ -356,7 +362,7 @@
           <li><strong>手数を増やせば減るが、時間がかかる</strong>：エッジの向きの偏りが消えるには、今の倍の約 150 手が必要です。</li>
         </ul>
 
-        <h2>エッジの向きが偏る理由と 1/5 回転</h2>
+        <h2>2/5 回転と 1/5 回転の混ざり方</h2>
         <p>1 行回すごとに、エッジの位置と向きを測りました。1 つ目のグラフが位置、2 つ目が向きで、どちらも点線のランダムな状態に近いほどよく混ざっています。このページのグラフは、どれもなぞると値が出ます。</p>
         <div class="sim-chart" data-chart="edges"></div>
         <details>
@@ -579,7 +585,7 @@
           <li><strong>More moves help, but slowly</strong>: the edge orientation bias only disappears at about 150 moves, twice the current length.</li>
         </ul>
 
-        <h2>Why edge orientation is biased, and what 1/5 turns do</h2>
+        <h2>How 2/5 and 1/5 turns mix the edges</h2>
         <p>We measured the edge position and edge flip line by line. The first chart is the position and the second is the flip; for both, the closer to the dotted line for a random state, the better mixed. On every chart on this page, hover or tap to see values.</p>
         <div class="sim-chart" data-chart="edges"></div>
         <details>
