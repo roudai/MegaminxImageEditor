@@ -58,6 +58,34 @@
       color: var(--sim-new);
       font-weight: 700;
     }
+    /* WCA 公式と Roudai 式のスクランブルを並べる（練習画面と同じ縞と青の太字。css/common.css の .scramble-line・.scramble-q） */
+    .scr-pair {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1rem 1.25rem;
+      margin: 1rem 0 1.25rem;
+    }
+    @media (min-width: 768px) {
+      .scr-pair { grid-template-columns: auto auto; justify-content: start; }
+    }
+    .scr-side { margin: 0; min-width: 0; }
+    .scr-side figcaption {
+      margin-bottom: .3rem;
+      font-size: .875rem;
+      font-weight: 600;
+    }
+    .scr-lines {
+      overflow-x: auto;
+      font-family: var(--bs-font-monospace);
+      font-size: .85rem;
+      line-height: 1.6;
+    }
+    .policy p.scr-side-note {
+      margin: .35rem 0 0;
+      color: var(--mx-text-600);
+      font-size: .8rem;
+      line-height: 1.5;
+    }
     .scr-summary {
       margin: 1rem 0 1.25rem;
       padding: 1rem 1.25rem;
@@ -342,6 +370,36 @@
         <p>1 行は、R と D を交互に 8 手（R から）と、最後に U か U' です。<strong>3・4 手目（R と D）は必ず 1/5 回転</strong>、ほかの 6 手は WCA と同じ 2/5 回転です。R と D の向き（+ か -）はそれぞれランダムに決めます。これを 8 行回します。</p>
         <p class="scr-example">R++ D-- <span class="q">R+ D-</span> R++ D++ R-- D++ U</p>
         <p>各行は「2/5 を 2 手 → 1/5 を R・D の 2 手 → 2/5 を 4 手 → U」の並びで、どの行も同じです。記号の + / - が 1 つなら 1/5、2 つなら 2/5 なので、覚えなくても書いてあるとおりに回せます。</p>
+        <p>練習画面と同じ表示で、WCA 公式のスクランブルと並べるとこうなります。1/5 回転の手は青の太字です。</p>
+        <div class="scr-pair">
+          <figure class="scr-side">
+            <figcaption>WCA 公式</figcaption>
+            <div class="scr-lines">
+              <div class="scramble-line">R-- D++ R-- D-- R-- D-- R++ D-- R-- D-- U'</div>
+              <div class="scramble-line">R-- D++ R-- D++ R-- D++ R++ D-- R-- D-- U'</div>
+              <div class="scramble-line">R++ D++ R-- D++ R++ D++ R-- D-- R++ D++ U</div>
+              <div class="scramble-line">R-- D++ R++ D++ R++ D-- R-- D++ R-- D++ U</div>
+              <div class="scramble-line">R++ D-- R-- D++ R-- D-- R-- D++ R-- D++ U</div>
+              <div class="scramble-line">R-- D++ R-- D++ R++ D++ R++ D-- R++ D++ U</div>
+              <div class="scramble-line">R++ D++ R-- D++ R++ D++ R++ D++ R-- D++ U</div>
+            </div>
+            <p class="scr-side-note">7 行 × 11 手で 77 手。1/5 回転はなく、U は 7 手</p>
+          </figure>
+          <figure class="scr-side">
+            <figcaption>Roudai 式</figcaption>
+            <div class="scr-lines">
+              <div class="scramble-line">R-- D-- <span class="scramble-q">R-</span> <span class="scramble-q">D-</span> R++ D-- R++ D-- U'</div>
+              <div class="scramble-line">R-- D++ <span class="scramble-q">R+</span> <span class="scramble-q">D-</span> R++ D-- R-- D-- U'</div>
+              <div class="scramble-line">R++ D-- <span class="scramble-q">R-</span> <span class="scramble-q">D+</span> R-- D-- R++ D-- U'</div>
+              <div class="scramble-line">R-- D++ <span class="scramble-q">R+</span> <span class="scramble-q">D-</span> R-- D-- R-- D-- U'</div>
+              <div class="scramble-line">R++ D-- <span class="scramble-q">R+</span> <span class="scramble-q">D+</span> R++ D-- R++ D-- U'</div>
+              <div class="scramble-line">R++ D-- <span class="scramble-q">R+</span> <span class="scramble-q">D+</span> R++ D++ R-- D-- U'</div>
+              <div class="scramble-line">R-- D-- <span class="scramble-q">R-</span> <span class="scramble-q">D-</span> R++ D++ R++ D-- U'</div>
+              <div class="scramble-line">R-- D-- <span class="scramble-q">R-</span> <span class="scramble-q">D+</span> R-- D-- R-- D++ U</div>
+            </div>
+            <p class="scr-side-note">8 行 × 9 手で 72 手。1/5 回転は 16 手で、U は 8 手</p>
+          </figure>
+        </div>
 
         <h2>崩れ具合の指標</h2>
         <p>スクランブルでどれだけ崩れたかは、数万回のシミュレーションを行い、次の指標で比べます。どれも、ランダムな状態（完全に崩れた状態）の値に近いほどよく崩れています。</p>
@@ -565,6 +623,36 @@
         <p>Each line is 8 alternating R and D moves (starting with R), then U or U'. <strong>Moves 3 and 4 (R and D) are always 1/5 turns</strong>; the other six are 2/5 turns as in WCA. Each R and D direction (+ or -) is random. There are 8 lines.</p>
         <p class="scr-example">R++ D-- <span class="q">R+ D-</span> R++ D++ R-- D++ U</p>
         <p>Every line follows the same pattern: two 2/5 turns, an R and a D 1/5 turn, four 2/5 turns, then U. One + or - means 1/5 and two mean 2/5, so you can simply turn what is written.</p>
+        <p>Here is an official WCA scramble next to a Roudai-style one, shown as on the practice screen. 1/5 turns are in bold blue.</p>
+        <div class="scr-pair">
+          <figure class="scr-side">
+            <figcaption>Official WCA</figcaption>
+            <div class="scr-lines">
+              <div class="scramble-line">R-- D++ R-- D-- R-- D-- R++ D-- R-- D-- U'</div>
+              <div class="scramble-line">R-- D++ R-- D++ R-- D++ R++ D-- R-- D-- U'</div>
+              <div class="scramble-line">R++ D++ R-- D++ R++ D++ R-- D-- R++ D++ U</div>
+              <div class="scramble-line">R-- D++ R++ D++ R++ D-- R-- D++ R-- D++ U</div>
+              <div class="scramble-line">R++ D-- R-- D++ R-- D-- R-- D++ R-- D++ U</div>
+              <div class="scramble-line">R-- D++ R-- D++ R++ D++ R++ D-- R++ D++ U</div>
+              <div class="scramble-line">R++ D++ R-- D++ R++ D++ R++ D++ R-- D++ U</div>
+            </div>
+            <p class="scr-side-note">7 lines × 11 moves, 77 in all. No 1/5 turns and 7 U moves</p>
+          </figure>
+          <figure class="scr-side">
+            <figcaption>Roudai-style</figcaption>
+            <div class="scr-lines">
+              <div class="scramble-line">R-- D-- <span class="scramble-q">R-</span> <span class="scramble-q">D-</span> R++ D-- R++ D-- U'</div>
+              <div class="scramble-line">R-- D++ <span class="scramble-q">R+</span> <span class="scramble-q">D-</span> R++ D-- R-- D-- U'</div>
+              <div class="scramble-line">R++ D-- <span class="scramble-q">R-</span> <span class="scramble-q">D+</span> R-- D-- R++ D-- U'</div>
+              <div class="scramble-line">R-- D++ <span class="scramble-q">R+</span> <span class="scramble-q">D-</span> R-- D-- R-- D-- U'</div>
+              <div class="scramble-line">R++ D-- <span class="scramble-q">R+</span> <span class="scramble-q">D+</span> R++ D-- R++ D-- U'</div>
+              <div class="scramble-line">R++ D-- <span class="scramble-q">R+</span> <span class="scramble-q">D+</span> R++ D++ R-- D-- U'</div>
+              <div class="scramble-line">R-- D-- <span class="scramble-q">R-</span> <span class="scramble-q">D-</span> R++ D++ R++ D-- U'</div>
+              <div class="scramble-line">R-- D-- <span class="scramble-q">R-</span> <span class="scramble-q">D+</span> R-- D-- R-- D++ U</div>
+            </div>
+            <p class="scr-side-note">8 lines × 9 moves, 72 in all. Sixteen 1/5 turns and 8 U moves</p>
+          </figure>
+        </div>
 
         <h2>How we measure scrambling</h2>
         <p>We compare how well a scramble mixes the puzzle with the measures below (averages over tens of thousands of simulated scrambles; see "Method" below). For all of them, the closer to a random state (a fully mixed puzzle), the better.</p>
