@@ -172,6 +172,10 @@
 .stats-single {
   fill: var(--mx-bg-400);
 }
+/* ダークモードは背景との差が小さくほぼ見えないので明るく（約 3:1。ao5・ao12 の線より目立たない程度） */
+[data-bs-theme="dark"] .stats-single {
+  fill: var(--mx-line-500);
+}
 .stats-single.learned {
   fill: #8fd1b0;
 }
@@ -380,6 +384,9 @@
   height: 8px;
   border-radius: 50%;
   background: var(--mx-bg-400);
+}
+[data-bs-theme="dark"] .stats-legend-mark.dot {
+  background: var(--mx-line-500);
 }
 .stats-legend-mark.dot.learned {
   background: #8fd1b0;

@@ -206,6 +206,9 @@
   height: .2rem;
   background: var(--mx-bg-400);
 }
+[data-bs-theme="dark"] .practice-threshold-tick::before {
+  background: var(--mx-line-500); /* ダークモードは背景との差が小さくほぼ見えないので明るく */
+}
 .practice-threshold-step {
   display: inline-flex;
   flex: none;

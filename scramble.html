@@ -247,6 +247,10 @@
     @media (min-width: 576px) { .sim-pair { grid-template-columns: 1fr 1fr; } }
     .sim-cell { position: relative; min-width: 0; }
     .sim-pt { fill: var(--mx-text-400); fill-opacity: .7; }
+    /* ダークモードは灰色が背景との差が小さくほぼ見えないので明るく（約 3:1） */
+    [data-bs-theme="dark"] .sim-pt { fill: var(--mx-line-500); fill-opacity: 1; }
+    [data-bs-theme="dark"] .sim-line.other { stroke: var(--mx-line-500); }
+    [data-bs-theme="dark"] :is(.sim-key.other, .sim-key.dot:not(.neu)) { background: var(--mx-line-500); }
     .sim-pt.neu { fill: var(--sim-new); fill-opacity: 1; stroke: var(--mx-bg); stroke-width: 1.5; }
     .sim-dot { stroke: var(--mx-bg); stroke-width: 2; }
     .sim-dot.wca { fill: var(--sim-wca); }
