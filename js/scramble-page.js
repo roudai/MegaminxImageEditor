@@ -83,7 +83,7 @@
       placeOthers: 'ほかの置き方',
       chosen: 'Roudai 式（3・4 手目）',
       chosenShort: '3・4',
-      offScale: (k, lo, hi) => `${k} 個：${lo}〜${hi}（${hi === lo ? 1 : 8} 通り）`,
+      offScale: (k, lo, hi, n) => `${k} 個：${lo === hi ? lo : `${lo}〜${hi}`}（${n} 通り）`,
       aria: {
         curve: '手数ごとの色のつながりの数。WCA は 77 手で 7.5、154 手で 6.1。Roudai 式スクランブルは 72 手で 6.8、135 手で 6.0。ランダム状態は 6.0',
         length: '1 行の長さごとの、手数と色のつながりの数。1/5 回転を混ぜた 6〜16 手＋U の線はほぼ重なり、どれも WCA 公式より少ない手数でランダム状態の 6.0 に近づく',
@@ -113,7 +113,7 @@
       placeOthers: 'Other placements',
       chosen: 'Roudai (moves 3, 4)',
       chosenShort: '3, 4',
-      offScale: (k, lo, hi) => `${k} turns: ${lo === hi ? lo : `${lo}–${hi}`} (${hi === lo ? 1 : 8} ways)`,
+      offScale: (k, lo, hi, n) => `${k} turns: ${lo === hi ? lo : `${lo}–${hi}`} (${n} ${n === 1 ? 'way' : 'ways'})`,
       aria: {
         curve: 'Joins by number of moves. WCA: 7.5 at 77 moves, 6.1 at 154. Roudai-style scramble: 6.8 at 72 moves, 6.0 at 135. Random state: 6.0',
         length: 'Joins by number of moves for each line length. The lines for 6 to 16 moves + U with 1/5 turns almost overlap, and all reach the random state of 6.0 in fewer moves than official WCA',
@@ -311,7 +311,7 @@
       const lo = list[0].v;
       const hi = list[list.length - 1].v;
       if (hi > Y_HI) {
-        off.push({ k: Number(k), lo, hi });
+        off.push({ k: Number(k), lo, hi, n: list.length });
         return;
       }
       const placed = [];
@@ -365,7 +365,7 @@
       let px;
       let py;
       if (o) {
-        text = t.offScale(k, o.lo.toFixed(2), o.hi.toFixed(2));
+        text = t.offScale(k, o.lo.toFixed(2), o.hi.toFixed(2), o.n);
         px = cx(k);
         py = PAD.t;
         ring.setAttribute('visibility', 'hidden');

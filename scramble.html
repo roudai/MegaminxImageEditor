@@ -54,10 +54,6 @@
       overflow-x: auto;
       white-space: nowrap;
     }
-    .scr-example .q {
-      color: var(--sim-new);
-      font-weight: 700;
-    }
     /* WCA 公式と Roudai 式のスクランブルを並べる（練習画面と同じ縞と青の太字。css/common.css の .scramble-line・.scramble-q） */
     .scr-pair {
       display: grid;
@@ -112,7 +108,8 @@
       white-space: nowrap;
       padding-left: .9rem;
     }
-    .scr-table th:first-child,
+    /* 見出しが 2 段の表は、2 段目の最初（位置）が 2 列目なので、1 段目の最初だけ */
+    .scr-table thead tr:first-child th:first-child,
     .scr-table td:first-child {
       padding-left: .25rem;
     }
@@ -136,7 +133,7 @@
       border-top: 2px solid var(--mx-line-300);
     }
     /* 1 列目が手数だけの表（辺の向き）：1 列目は中央揃え（目標の行の名前で列が広がっても、数字が右に寄らないように） */
-    .scr-table.scr-center1 th:first-child,
+    .scr-table.scr-center1 thead tr:first-child th:first-child,
     .scr-table.scr-center1 td:first-child {
       text-align: center;
     }
@@ -368,7 +365,7 @@
           <li><code>U</code>・<code>U'</code>：U 面だけを 1/5 回転。向きは WCA と同じく、すぐ前の D に合わせます（<code>D++</code>・<code>D+</code> のあとは <code>U</code>、<code>D--</code>・<code>D-</code> のあとは <code>U'</code>）。</li>
         </ul>
         <p>1 行は、R と D を交互に 8 手（R から）と、最後に U か U' です。<strong>3・4 手目（R と D）は必ず 1/5 回転</strong>、ほかの 6 手は WCA と同じ 2/5 回転です。R と D の向き（+ か -）はそれぞれランダムに決めます。これを 8 行回します。</p>
-        <p class="scr-example">R++ D-- <span class="q">R+ D-</span> R++ D++ R-- D++ U</p>
+        <p class="scr-example">R++ D-- <span class="scramble-q">R+ D-</span> R++ D++ R-- D++ U</p>
         <p>各行は「2/5 を 2 手 → 1/5 を R・D の 2 手 → 2/5 を 4 手 → U」の並びで、どの行も同じです。記号の + / - が 1 つなら 1/5、2 つなら 2/5 なので、覚えなくても書いてあるとおりに回せます。</p>
         <p>練習画面と同じ表示で、WCA 公式のスクランブルと並べるとこうなります。1/5 回転の手は青の太字です。</p>
         <div class="scr-pair">
@@ -621,7 +618,7 @@
           <li><code>U</code>, <code>U'</code>: turn only the U face by 1/5. As in WCA, its direction follows the D just before it (<code>U</code> after <code>D++</code> or <code>D+</code>, <code>U'</code> after <code>D--</code> or <code>D-</code>).</li>
         </ul>
         <p>Each line is 8 alternating R and D moves (starting with R), then U or U'. <strong>Moves 3 and 4 (R and D) are always 1/5 turns</strong>; the other six are 2/5 turns as in WCA. Each R and D direction (+ or -) is random. There are 8 lines.</p>
-        <p class="scr-example">R++ D-- <span class="q">R+ D-</span> R++ D++ R-- D++ U</p>
+        <p class="scr-example">R++ D-- <span class="scramble-q">R+ D-</span> R++ D++ R-- D++ U</p>
         <p>Every line follows the same pattern: two 2/5 turns, an R and a D 1/5 turn, four 2/5 turns, then U. One + or - means 1/5 and two mean 2/5, so you can simply turn what is written.</p>
         <p>Here is an official WCA scramble next to a Roudai-style one, shown as on the practice screen. 1/5 turns are in bold blue.</p>
         <div class="scr-pair">
