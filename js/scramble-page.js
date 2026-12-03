@@ -82,7 +82,6 @@
       place: (q) => (q ? q.split('').join('・') + ' 手目' : '1/5 なし'),
       placeOthers: 'ほかの置き方',
       chosen: 'Roudai 式（3・4 手目）',
-      bad: '7・8 手目',
       chosenShort: '3・4',
       offScale: (k, lo, hi) => `${k} 個：${lo}〜${hi}（${hi === lo ? 1 : 8} 通り）`,
       aria: {
@@ -113,7 +112,6 @@
       place: (q) => (q ? 'moves ' + q.split('').join(', ') : 'no 1/5 turns'),
       placeOthers: 'Other placements',
       chosen: 'Roudai (moves 3, 4)',
-      bad: 'Moves 7, 8',
       chosenShort: '3, 4',
       offScale: (k, lo, hi) => `${k} turns: ${lo === hi ? lo : `${lo}–${hi}`} (${hi === lo ? 1 : 8} ways)`,
       aria: {
@@ -334,14 +332,11 @@
       });
     });
     const CHOSEN = '34';
-    const BAD = '78';
     dots.forEach((d) => {
-      if (d.q === CHOSEN || d.q === BAD) return;
+      if (d.q === CHOSEN) return;
       svg.append(svgEl('circle', { cx: d.x, cy: d.y, r: R, class: 'sim-pt' }));
     });
-    // 選んだ 3・4 手目（青）と、悪い 7・8 手目（輪）は大きく、上に描く
-    const bad = dots.find((d) => d.q === BAD);
-    svg.append(svgEl('circle', { cx: bad.x, cy: bad.y, r: 4.5, class: 'sim-pt bad' }));
+    // 選んだ 3・4 手目（青）は大きく、上に描く
     const chosen = dots.find((d) => d.q === CHOSEN);
     svg.append(svgEl('circle', { cx: chosen.x, cy: chosen.y, r: 4.5, class: 'sim-pt neu' }));
     // 3・4 手目には名前（左側は 0・1 個の列で、この高さには点が無い）
@@ -398,7 +393,7 @@
     hit.addEventListener('pointerdown', move);
     hit.addEventListener('pointerleave', leave);
     box.replaceChildren(
-      legendOf([['dot neu', t.chosen], ['dot bad', t.bad], ['dot', t.placeOthers], ['ref', t.random]]),
+      legendOf([['dot neu', t.chosen], ['dot', t.placeOthers], ['ref', t.random]]),
       htmlEl('div', 'sim-ylabel', t.y),
       svg,
       tip
