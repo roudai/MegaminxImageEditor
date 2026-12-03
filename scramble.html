@@ -34,10 +34,6 @@
     .policy details {
       margin-bottom: 1rem;
     }
-    .policy h3 {
-      font-size: .95rem;
-      margin-top: 1.25rem;
-    }
     .policy p,
     .policy li {
       font-size: .925rem;
@@ -167,10 +163,17 @@
       }
     }
     /* 本文の幅が最大（46rem）まで取れないときは「最大の塊」の列を隠す（横スクロールや見出しの折り返しを避けるため。塊の大きさは「4 以上」「5 以上」の列で分かる） */
+    .scr-narrow-only {
+      display: none;
+    }
     @media (max-width: 991.98px) {
       .scr-compare th:nth-child(4),
       .scr-compare td:nth-child(4) {
         display: none;
+      }
+      /* 列を隠していることを表の説明に出す */
+      .scr-narrow-only {
+        display: inline;
       }
     }
     @media (max-width: 575.98px) {
@@ -279,7 +282,8 @@
     .sim-line.dark { stroke: var(--mx-text-600); }
     /* 2 つ並べるグラフ（エッジの位置と向き）。狭い画面では縦に積む */
     .sim-pair { display: grid; grid-template-columns: 1fr; gap: .5rem 1.25rem; }
-    @media (min-width: 576px) { .sim-pair { grid-template-columns: 1fr 1fr; } }
+    /* 左右に並べるのは 768px 以上から（576〜767px で並べると 1 つが 300px より狭く、縮んで文字が小さくなるため） */
+    @media (min-width: 768px) { .sim-pair { grid-template-columns: 1fr 1fr; } }
     .sim-cell { position: relative; min-width: 0; }
     .sim-pt { fill: var(--mx-text-550); }
     /* 灰色の印は背景に対して約 3:1（ライトは --mx-text-550、ダークは --mx-line-500） */
@@ -366,7 +370,7 @@
           <li><code>R++</code>：左上の L 面の層を残して、それより右をまとめて 2/5 回転（<code>R--</code> は逆向き）。</li>
           <li><code>D++</code>：上の 1 層（U 層）を残して、下をまとめて D の面の軸のまわりに 2/5 回転（<code>D--</code> は逆向き）。</li>
           <li><code>R+</code>・<code>R-</code>・<code>D+</code>・<code>D-</code>：同じ向きに <strong>1/5 回転</strong>（2/5 回転の半分）。Roudai 式スクランブルで増えるのはこれだけです。</li>
-          <li><code>U</code>・<code>U'</code>：U 面だけを 1/5 回転。向きは WCA と同じく、すぐ前の D に合わせます（<code>D++</code>・<code>D+</code> のあとは <code>U</code>、<code>D--</code>・<code>D-</code> のあとは <code>U'</code>）。</li>
+          <li><code>U</code>・<code>U'</code>：U 面だけを 1/5 回転。向きは WCA と同じく、すぐ前の D に合わせます（<code>D++</code> のあとは <code>U</code>、<code>D--</code> のあとは <code>U'</code>）。</li>
         </ul>
         <p>1 行は、R と D を交互に 8 手（R から）と、最後に U か U' です。<strong>3・4 手目（R と D）は必ず 1/5 回転</strong>、ほかの 6 手は WCA と同じ 2/5 回転です。R と D の向き（+ か -）はそれぞれランダムに決めます。これを 8 行回します。</p>
         <p class="scr-example">R++ D-- <span class="scramble-q">R+ D-</span> R++ D++ R-- D++ U</p>
@@ -430,8 +434,8 @@
             <table class="table table-sm scr-table scr-fit scr-center1">
               <caption>1 行 10 手＋U で、R・D をすべて WCA 公式と同じ 2/5 にしたものと、すべて 1/5 にしたもの。Roudai 式は下の表</caption>
               <thead>
-                <tr><th class="n" rowspan="2">手数</th><th class="scr-group" colspan="2">2/5 だけ<wbr>（WCA 公式）</th><th class="scr-group" colspan="2">1/5 だけ</th></tr>
-                <tr><th class="n">位置</th><th class="n">向き</th><th class="n">位置</th><th class="n">向き</th></tr>
+                <tr><th class="n" rowspan="2" scope="col">手数</th><th class="scr-group" colspan="2" scope="colgroup">2/5 だけ<wbr>（WCA 公式）</th><th class="scr-group" colspan="2" scope="colgroup">1/5 だけ</th></tr>
+                <tr><th class="n" scope="col">位置</th><th class="n" scope="col">向き</th><th class="n" scope="col">位置</th><th class="n" scope="col">向き</th></tr>
               </thead>
               <tbody>
                 <tr><td class="n">33</td><td class="n">8.5%</td><td class="n">78.7%</td><td class="n">34.6%</td><td class="n">69.6%</td></tr>
@@ -499,7 +503,7 @@
         <details>
           <summary>数値で見る</summary>
           <div class="table-responsive">
-            <table class="table table-sm scr-table scr-fit scr-count">
+            <table class="table table-sm scr-table scr-fit">
               <caption>1/5 にする手の数ごとの、一番よい置き方・真ん中・一番悪い置き方。手の番号は 1 行 8 手の何手目かで、奇数が R、偶数が D。Roudai 式の 3・4 手目は 6.76 で、2 個の一番よい 4・5 手目と誤差くらいの差</caption>
               <thead><tr><th>1/5 に<wbr>する<wbr>手の数</th><th>一番よい<wbr>置き方</th><th class="n">つながり</th><th class="n">真ん中</th><th>一番悪い<wbr>置き方</th><th class="n">つながり</th></tr></thead>
               <tbody>
@@ -556,7 +560,7 @@
         <h2>主な案の比較</h2>
         <div class="table-responsive">
           <table class="table table-sm scr-table scr-fit scr-compare">
-            <caption>それぞれ 2 万回シミュレーションした平均。色のつながり・ペア・塊は少ないほど、エッジの向きは 50% に近いほどよく崩れている</caption>
+            <caption>それぞれ 2 万回シミュレーションした平均。色のつながり・ペア・塊は少ないほど、エッジの向きは 50% に近いほどよく崩れている<span class="scr-narrow-only">。狭い画面では「最大の塊」の列を省いています</span></caption>
             <thead><tr><th>案</th><th class="n">色の<wbr>つながり</th><th class="n">うち<wbr>ペア</th><th class="n">最大の<wbr>塊</th><th class="n">塊<wbr> 4&nbsp;以上</th><th class="n">塊<wbr> 5&nbsp;以上</th><th class="n">エッジ<wbr>の向き</th></tr></thead>
             <tbody>
               <tr class="hl"><td>WCA 公式 7&nbsp;行<wbr>（77&nbsp;手）</td><td class="n">7.47</td><td class="n">1.33</td><td class="n">3.29</td><td class="n">32.7%</td><td class="n">12.0%</td><td class="n">58.1%</td></tr>
@@ -619,7 +623,7 @@
           <li><code>R++</code>: keep the upper-left L face layer and turn everything to its right by 2/5 (<code>R--</code> is the other way).</li>
           <li><code>D++</code>: keep the top (U) layer and turn everything below it by 2/5 around the D face's axis (<code>D--</code> is the other way).</li>
           <li><code>R+</code>, <code>R-</code>, <code>D+</code>, <code>D-</code>: the same turn by <strong>1/5</strong> (half of a 2/5 turn). This is the only new move.</li>
-          <li><code>U</code>, <code>U'</code>: turn only the U face by 1/5. As in WCA, its direction follows the D just before it (<code>U</code> after <code>D++</code> or <code>D+</code>, <code>U'</code> after <code>D--</code> or <code>D-</code>).</li>
+          <li><code>U</code>, <code>U'</code>: turn only the U face by 1/5. As in WCA, its direction follows the D just before it (<code>U</code> after <code>D++</code>, <code>U'</code> after <code>D--</code>).</li>
         </ul>
         <p>Each line is 8 alternating R and D moves (starting with R), then U or U'. <strong>Moves 3 and 4 (R and D) are always 1/5 turns</strong>; the other six are 2/5 turns as in WCA. Each R and D direction (+ or -) is random. There are 8 lines.</p>
         <p class="scr-example">R++ D-- <span class="scramble-q">R+ D-</span> R++ D++ R-- D++ U</p>
@@ -662,7 +666,7 @@
           <li><strong>Pairs</strong>: the corner–edge joins (as in PLL recognition). A random state has 1.0.</li>
           <li><strong>Blocks</strong>: groups of pieces connected by joins (a center counts as a piece). "Largest block" is the number of pieces in the largest one; "Block ≥ 4" is the share of scrambles with a block of 4 or more pieces (likewise "Block ≥ 5").</li>
           <li><strong>Edge position</strong>: how unevenly each edge lands among the 30 positions. If it lands in every position equally often, this is 0%. 8.5%, for example, means 8.5 out of every 100 landings are extra ones in positions it favors.</li>
-          <li><strong>Edge flip</strong>: the share of the more common of the two orientations of an edge in the same position (positions relative to the centers; averaged over positions and edges). 50% is half and half, and 58% means 58 : 42.</li>
+          <li><strong>Edge flip (orientation)</strong>: the share of the more common of the two orientations of an edge in the same position (positions relative to the centers; averaged over positions and edges). 50% is half and half, and 58% means 58 : 42.</li>
         </ul>
         <p>Because of sampling noise, even a random state does not reach exactly 0% for edge position or 50% for flip; with 20,000 scrambles they settle at about 1.5% and 51.6%.</p>
 
@@ -683,8 +687,8 @@
             <table class="table table-sm scr-table scr-fit scr-center1">
               <caption>10 moves + U per line, with all R and D moves 2/5 as in official WCA, or all 1/5. The Roudai-style scramble is in the table below</caption>
               <thead>
-                <tr><th class="n" rowspan="2">Moves</th><th class="scr-group" colspan="2">2/5 only (official WCA)</th><th class="scr-group" colspan="2">1/5 only</th></tr>
-                <tr><th class="n">Position</th><th class="n">Flip</th><th class="n">Position</th><th class="n">Flip</th></tr>
+                <tr><th class="n" rowspan="2" scope="col">Moves</th><th class="scr-group" colspan="2" scope="colgroup">2/5 only (official WCA)</th><th class="scr-group" colspan="2" scope="colgroup">1/5 only</th></tr>
+                <tr><th class="n" scope="col">Position</th><th class="n" scope="col">Flip</th><th class="n" scope="col">Position</th><th class="n" scope="col">Flip</th></tr>
               </thead>
               <tbody>
                 <tr><td class="n">33</td><td class="n">8.5%</td><td class="n">78.7%</td><td class="n">34.6%</td><td class="n">69.6%</td></tr>
@@ -726,7 +730,7 @@
           <summary>Show the numbers</summary>
           <div class="table-responsive">
             <table class="table table-sm scr-table scr-fit">
-              <caption>Moves needed to match official WCA at 7, 8 and 10 lines, which leave 7.5, 7.0 and 6.5 joins. Numbers in brackets after each line are the 1/5 moves. Values are estimated by joining the measured lines with straight lines, so they are not multiples of the line length; even official WCA comes out at 87 and 109</caption>
+              <caption>Moves needed to match official WCA at 7, 8 and 10 lines, which leave 7.5, 7.0 and 6.5 joins. Numbers in parentheses after each line are the 1/5 moves. Values are estimated by joining the measured lines with straight lines, so they are not multiples of the line length; even official WCA comes out at 87 and 109</caption>
               <thead><tr><th>Line</th><th class="n">7.5 joins (as 77 moves)</th><th class="n">7.0 joins (as 88 moves)</th><th class="n">6.5 joins (as 110 moves)</th></tr></thead>
               <tbody>
                 <tr><td>Official WCA (no 1/5 turns)</td><td class="n">77</td><td class="n">87</td><td class="n">109</td></tr>
@@ -752,7 +756,7 @@
         <details>
           <summary>Show the numbers</summary>
           <div class="table-responsive">
-            <table class="table table-sm scr-table scr-fit scr-count">
+            <table class="table table-sm scr-table scr-fit">
               <caption>Best, median and worst placement for each number of 1/5 turns. Move numbers are positions within a line of 8; odd is R and even is D. The Roudai-style moves 3 and 4 give 6.76, within the noise of the best pair, moves 4 and 5</caption>
               <thead><tr><th>1/5 turns</th><th>Best placement</th><th class="n">Joins</th><th class="n">Median</th><th>Worst placement</th><th class="n">Joins</th></tr></thead>
               <tbody>
@@ -809,7 +813,7 @@
         <h2>Comparison</h2>
         <div class="table-responsive">
           <table class="table table-sm scr-table scr-fit scr-compare">
-            <caption>Averages over 20,000 simulated scrambles each. Fewer joins, pairs and smaller blocks, and edge flip closer to 50%, mean a better scramble</caption>
+            <caption>Averages over 20,000 simulated scrambles each. Fewer joins, pairs and smaller blocks, and edge flip closer to 50%, mean a better scramble<span class="scr-narrow-only">. On narrow screens the Largest block column is left out</span></caption>
             <thead><tr><th>Scramble</th><th class="n">Joins</th><th class="n">of which pairs</th><th class="n">Largest block</th><th class="n">Block ≥&nbsp;4</th><th class="n">Block ≥&nbsp;5</th><th class="n">Edge flip</th></tr></thead>
             <tbody>
               <tr class="hl"><td>Official WCA: 7 lines (77 moves)</td><td class="n">7.47</td><td class="n">1.33</td><td class="n">3.29</td><td class="n">32.7%</td><td class="n">12.0%</td><td class="n">58.1%</td></tr>

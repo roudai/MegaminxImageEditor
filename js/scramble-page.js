@@ -67,13 +67,13 @@
       only25: '2/5 だけ（WCA 公式）',
       only25Short: '2/5 だけ',
       only15: '1/5 だけ',
-      randomShort: 'ランダム状態',
+      randomShort: 'ランダムな状態',
       posY: 'エッジの位置（%）',
       oriY: 'エッジの向き：多いほう（%）',
       x: '手数',
       wca: 'WCA',
       neu: 'Roudai 式',
-      random: 'ランダム状態 6.0',
+      random: 'ランダムな状態 6.0',
       moves: (m) => `${m} 手`,
       form: (per) => `${per} 手＋U`,
       others: 'ほかの長さ（6・10・12・14・16 手＋U）',
@@ -85,10 +85,10 @@
       chosenShort: '3・4',
       offScale: (k, lo, hi, n) => `${k} 個：${lo === hi ? lo : `${lo}〜${hi}`}（${n} 通り）`,
       aria: {
-        curve: '手数ごとの色のつながりの数。WCA は 77 手で 7.5、154 手で 6.1。Roudai 式スクランブルは 72 手で 6.8、135 手で 6.0。ランダム状態は 6.0',
-        length: '1 行の長さごとの、手数と色のつながりの数。1/5 回転を混ぜた 6〜16 手＋U の線はほぼ重なり、どれも WCA 公式より少ない手数でランダム状態の 6.0 に近づく',
-        edgePos: '手数ごとのエッジの位置。2/5 だけは 55 手で 2.1% とすぐ均等に近づき、1/5 だけは 77 手でも 12.7%。Roudai 式は 63 手で 1.8%。ランダム状態は 1.5%',
-        edgeOri: '手数ごとのエッジの向き（多いほうの割合）。2/5 だけは 77 手でも 58.0% で、半々に近づくのは 150 手前後。1/5 だけは 77 手で 54.2%。Roudai 式は 72 手で 53.3%。ランダム状態は 51.6%',
+        curve: '手数ごとの色のつながりの数。WCA は 77 手で 7.5、154 手で 6.1。Roudai 式スクランブルは 72 手で 6.8、135 手で 6.0。ランダムな状態は 6.0',
+        length: '1 行の長さごとの、手数と色のつながりの数。1/5 回転を混ぜた 6〜16 手＋U の線はほぼ重なり、どれも WCA 公式より少ない手数でランダムな状態の 6.0 に近づく',
+        edgePos: '手数ごとのエッジの位置。2/5 だけは 55 手で 2.1% とすぐ均等に近づき、1/5 だけは 77 手でも 12.7%。Roudai 式は 63 手で 1.8%。ランダムな状態は 1.5%',
+        edgeOri: '手数ごとのエッジの向き（多いほうの割合）。2/5 だけは 77 手でも 58.0% で、半々に近づくのは 150 手前後。1/5 だけは 77 手で 54.2%。Roudai 式は 72 手で 53.3%。ランダムな状態は 51.6%',
         place: '8 手＋U で 1/5 にする位置の全 256 通りの色のつながりの数。1/5 が 2〜3 個で一番少なく（3・4 手目は 6.76）、4 個から増え、全部 1/5 では 15.4',
       },
     },
@@ -141,6 +141,7 @@
   };
   // なぞる・タップで値を出す。マウスはグラフから出たら消す。指（とペン）は離すと pointerleave が来てすぐ消えてしまうので、
   // 離しても残し、ほかの場所（別のグラフも）をタップしたら消す
+  let clipCount = 0; // 線を枠で切り取る clipPath の id（グラフごと・描き直すごとに別の id）
   let openTip = null; // 指で出しているツールチップ { hit, leave }
   // capture にして、タップしたグラフの pointerdown より先に、前のツールチップを消す
   document.addEventListener(
@@ -210,11 +211,20 @@
     svg.append(svgEl('text', { x: (PAD.l + W - PAD.r) / 2, y: H - 6, class: 'sim-axis', 'text-anchor': 'middle' }, t.x));
     // ランダム状態（目標）の線
     svg.append(svgEl('line', { x1: PAD.l, x2: W - PAD.r, y1: yOf(opt.ref), y2: yOf(opt.ref), class: 'sim-ref' }));
-    // 線と点（見せたい系列が上に来るよう、配列の順に描く）
+    // 線はグラフの枠で切り取る（上限を超える点も捨てずに線を引き、線が枠の上の端から入るように。途中から浮いて始まらない）
+    const clipId = 'sim-clip-' + ++clipCount;
+    const clip = svgEl('clipPath', { id: clipId });
+    clip.append(svgEl('rect', { x: PAD.l, y: PAD.t, width: W - PAD.l - PAD.r, height: H - PAD.t - PAD.b }));
+    const defs = svgEl('defs');
+    defs.append(clip);
+    svg.append(defs);
+    // 線と点（見せたい系列が上に来るよう、配列の順に描く）。点・右端の名前・なぞったときの値は、枠に入る点（shown）だけ
     series.forEach((s) => {
-      s.shown = s.pts.filter(([m, v]) => m >= X_MIN && m <= X_MAX && v <= opt.yMax);
+      const inX = s.pts.filter(([m]) => m >= X_MIN && m <= X_MAX);
+      s.shown = inX.filter(([, v]) => v <= opt.yMax);
+      const linePts = inX.map(([m, v]) => [xOf(m), yOf(v)]);
       const pts = s.shown.map(([m, v]) => [xOf(m), yOf(v)]);
-      svg.append(svgEl('polyline', { points: pts.map((p) => p.join(',')).join(' '), class: 'sim-line ' + s.cls }));
+      svg.append(svgEl('polyline', { points: linePts.map((p) => p.join(',')).join(' '), class: 'sim-line ' + s.cls, 'clip-path': `url(#${clipId})` }));
       if (s.dots !== false) pts.forEach((p) => svg.append(svgEl('circle', { cx: p[0], cy: p[1], r: 3, class: 'sim-dot ' + s.cls })));
       // 線の右端に名前（直接のラベル）
       if (s.end != null && !narrow) {
@@ -431,7 +441,7 @@
     const cells = [htmlEl('div', 'sim-cell'), htmlEl('div', 'sim-cell')];
     wrap.append(...cells);
     box.replaceChildren(legend, wrap);
-    const seriesOf = (k, conv) => [
+    const seriesOf = (conv) => [
       { pts: EDGES.only15.map((p) => [p[0], conv(p)]), cls: 'dark', label: t.only15, dots: false },
       { pts: EDGES.only25.map((p) => [p[0], conv(p)]), cls: 'wca', label: t.only25Short, dots: false },
       { pts: EDGES.roudai.map((p) => [p[0], conv(p)]), cls: 'neu', label: t.neu, dots: false },
@@ -440,13 +450,13 @@
       {
         y: t.posY,
         aria: t.aria.edgePos,
-        series: seriesOf('pos', (p) => p[1] * 100),
+        series: seriesOf((p) => p[1] * 100),
         o: { xMin: 9, xMax: 156, yMin: 0, yMax: 40, yTicks: [0, 10, 20, 30, 40], ref: EDGE_RANDOM.pos, fmt: pct, padR: 14, height: 230 },
       },
       {
         y: t.oriY,
         aria: t.aria.edgeOri,
-        series: seriesOf('ori', (p) => 50 + p[2] * 100),
+        series: seriesOf((p) => 50 + p[2] * 100),
         o: { xMin: 9, xMax: 156, yMin: 50, yMax: 80, yTicks: [50, 60, 70, 80], ref: EDGE_RANDOM.ori, fmt: pct, padR: 14, height: 230 },
       },
     ];
