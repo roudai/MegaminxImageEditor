@@ -243,7 +243,7 @@
     .sim-line.neu { stroke: var(--sim-new); }
     .sim-line.other { stroke: var(--mx-text-400); stroke-width: 1.5; }
     .sim-line.dark { stroke: var(--mx-text-600); }
-    /* 2 つ並べるグラフ（エッジの位置のずれと向き）。狭い画面では縦に積む */
+    /* 2 つ並べるグラフ（エッジの位置と向き）。狭い画面では縦に積む */
     .sim-pair { display: grid; grid-template-columns: 1fr; gap: .5rem 1.25rem; }
     @media (min-width: 576px) { .sim-pair { grid-template-columns: 1fr 1fr; } }
     .sim-cell { position: relative; min-width: 0; }
@@ -336,35 +336,35 @@
         <p>各行は「2/5 を 2 手 → 1/5 を R・D の 2 手 → 2/5 を 4 手 → U」の並びで、どの行も同じです。記号の + / - が 1 つなら 1/5、2 つなら 2/5 なので、覚えなくても書いてあるとおりに回せます。</p>
 
         <h2>崩れ具合の指標</h2>
-        <p>スクランブルでどれだけ崩れたかは、次の指標で比べます（シミュレーションで何万回も回した平均。方法は下の「シミュレーションの方法」）。どれも、ランダムな状態（完全に崩れた状態）の値に近いほどよく崩れています。</p>
+        <p>スクランブルでどれだけ崩れたかは、数万回のシミュレーションを行い、次の指標で比べます。どれも、ランダムな状態（完全に崩れた状態）の値に近いほどよく崩れています。</p>
         <ul>
           <li><strong>色のつながり</strong>：隣り合うピース（コーナーとエッジ、エッジとセンター）が、そろった状態と同じ組み合わせ・向きのまま残り、色がつながっている所の数（それぞれ全 60 か所）。少ないほどよく崩れています。ランダムな状態でも 6.0 か所あります。</li>
-          <li><strong>ペア</strong>：色のつながりのうち、コーナーとエッジのもの（PLL の判断でいうペア）。ランダムな状態は 1.0 か所です。</li>
+          <li><strong>ペア</strong>：色のつながりのうち、コーナーとエッジのもの（PLL の判断でいうペア）。ランダムな状態では 1.0 か所です。</li>
           <li><strong>塊</strong>：色のつながりでつながったピースのかたまり（センターも 1 ピースと数える）。「最大の塊」は一番大きなかたまりのピース数、「塊 4 以上」は 4 ピース以上のかたまりがあるスクランブルの割合です（「塊 5 以上」も同じ）。</li>
-          <li><strong>エッジの位置のずれ</strong>：各エッジが 30 か所の位置にどれだけ均等に散らばっているか。全体のうち多すぎる位置に寄っている割合で、0% が均等で、たとえば 8.5% なら、全体の 8.5% がほかより多く入る位置に寄っています。</li>
+          <li><strong>エッジの位置</strong>：各エッジが 30 か所の位置のどこに来るかの偏り。どの位置にも同じ回数ずつ来れば 0% です。たとえば 8.5% なら、100 回のうち 8.5 回分が、来やすい位置に余分に来ています。</li>
           <li><strong>エッジの向き</strong>：同じ位置に入るときの 2 通りの向きのうち、多いほうの割合（センターから見た位置。位置とエッジで平均）。50% が半々で、58% なら 58 : 42 です。</li>
         </ul>
-        <p>ランダムな状態でも、標本の数による誤差で、位置のずれは 0% に、向きは 50% にはなりません（2 万回で 1.5% と 51.6% くらい）。</p>
+        <p>ランダムな状態でも標本の数による誤差があるので、位置と向きはちょうど 0% と 50% にはならず、2 万回ではそれぞれ約 1.5% と 51.6% に収束します。</p>
 
         <h2>WCA 公式のスクランブルの弱点</h2>
         <p>WCA 公式のメガミンクスのスクランブルは、R と D の 2/5 回転を交互に 10 手と U を 1 行として 7 行、77 手です。人が回しやすい代わりに崩れが足りないという議論があり、シミュレーションで確かめました。</p>
         <ul>
-          <li><strong>エッジの向きが偏る</strong>：エッジがどの位置に来るか、コーナーの位置と向きは、ランダムな状態と同じくらい均等です。ところがエッジの向き（同じ位置に入るときの 2 通りの向きのどちらか）は、多いほうが平均で約 58% に偏ります（半々なら 50%）。どのエッジ・どの位置でも同じように起きます。</li>
-          <li><strong>色のつながりがやや多く残る</strong>：ランダムな状態より約 24% 多く残ります（6.0 か所に対して 7.5 か所）。4 ピース以上つながった塊がある割合も 33%（ランダムな状態は 22%）です。</li>
-          <li><strong>手数を増やせば減るが、時間がかかる</strong>：エッジの向きの偏りが消えるには、約 150 手（今の倍）が必要です。</li>
+          <li><strong>エッジの向きが偏る</strong>：エッジがどの位置に来るかと、コーナーの位置と向きは、ランダムな状態と同じくらい均等です。ところがエッジの向きは、多いほうが平均で約 58% に偏り、半々より 8 ポイント多くなります。どのエッジ・どの位置でも同じように起きます。</li>
+          <li><strong>色のつながりがやや多く残る</strong>：ランダムな状態の 6.0 か所に対して 7.5 か所と、約 24% 多く残ります。4 ピース以上つながった塊がある割合も、ランダムな状態の 22% に対して 33% です。</li>
+          <li><strong>手数を増やせば減るが、時間がかかる</strong>：エッジの向きの偏りが消えるには、今の倍の約 150 手が必要です。</li>
         </ul>
 
         <h2>エッジの向きが偏る理由と 1/5 回転</h2>
-        <p>1 行回すごとに、エッジの位置のずれと向きを測りました（2 万回）。1 つ目のグラフが位置のずれ、2 つ目が向きで、どちらも点線（ランダムな状態）に近いほどよく混ざっています。グラフをなぞると値が出ます。</p>
+        <p>1 行回すごとに、エッジの位置と向きを測りました。1 つ目のグラフが位置、2 つ目が向きで、どちらも点線のランダムな状態に近いほどよく混ざっています。このページのグラフは、どれもなぞると値が出ます。</p>
         <div class="sim-chart" data-chart="edges"></div>
         <details>
           <summary>数値で見る</summary>
           <div class="table-responsive">
             <table class="table table-sm scr-table scr-fit scr-center1">
-              <caption>1 行 10 手＋U。R・D をすべて 2/5（WCA 公式と同じ）にしたものと、すべて 1/5 にしたもの（Roudai 式は下の表）</caption>
+              <caption>1 行 10 手＋U で、R・D をすべて WCA 公式と同じ 2/5 にしたものと、すべて 1/5 にしたもの。Roudai 式は下の表</caption>
               <thead>
                 <tr><th class="n" rowspan="2">手数</th><th class="scr-group" colspan="2">2/5 だけ<wbr>（WCA 公式）</th><th class="scr-group" colspan="2">1/5 だけ</th></tr>
-                <tr><th class="n">位置の<wbr>ずれ</th><th class="n">向き</th><th class="n">位置の<wbr>ずれ</th><th class="n">向き</th></tr>
+                <tr><th class="n">位置</th><th class="n">向き</th><th class="n">位置</th><th class="n">向き</th></tr>
               </thead>
               <tbody>
                 <tr><td class="n">33</td><td class="n">8.5%</td><td class="n">78.7%</td><td class="n">34.6%</td><td class="n">69.6%</td></tr>
@@ -379,8 +379,8 @@
           </div>
           <div class="table-responsive">
             <table class="table table-sm scr-table scr-fit scr-center1 scr-narrow">
-              <caption>Roudai 式スクランブル（1 行 8 手＋U の 9 手。1 行の長さが違うので、上の表とは手数がそろっていません）</caption>
-              <thead><tr><th class="n">手数</th><th class="n">位置の<wbr>ずれ</th><th class="n">向き</th></tr></thead>
+              <caption>Roudai 式スクランブル。1 行は 8 手＋U の 9 手で、上の表とは 1 行の長さが違うので手数がそろっていません</caption>
+              <thead><tr><th class="n">手数</th><th class="n">位置</th><th class="n">向き</th></tr></thead>
               <tbody>
                 <tr><td class="n">27</td><td class="n">12.8%</td><td class="n">73.1%</td></tr>
                 <tr><td class="n">45</td><td class="n">3.7%</td><td class="n">60.1%</td></tr>
@@ -394,13 +394,13 @@
           </div>
         </details>
         <ul>
-          <li><strong>2/5 回転は位置をすぐ混ぜるが、向きはあまり混ぜない</strong>：2/5 回転だけ（WCA 公式）では、エッジの位置は 55 手でほぼ均等になります。ところが向きの半々からのずれは 1 行ごとに約 7 割にしか減らず、77 手でも多いほうが 58% 残り、半々になるのは 150 手前後です。</li>
+          <li><strong>2/5 回転は位置をすぐ混ぜるが、向きはあまり混ぜない</strong>：2/5 回転だけの WCA 公式では、エッジの位置は 55 手でほぼ均等になります。ところが向きの半々からのずれは 1 行ごとに約 7 割にしか減らず、77 手でも多いほうが 58% 残り、半々になるのは 150 手前後です。</li>
           <li><strong>1/5 回転はその逆</strong>：向きは早く均等になりますが、エッジを隣にしか運ばないので、位置がなかなか混ざりません。</li>
-          <li><strong>2/5 に 1/5 を少し混ぜると、両方が同じ速さで混ざる</strong>：Roudai 式スクランブルでは、エッジの位置は 63 手でほぼ均等になり、向きは 72 手で 53.3%、81 手で 52.5%、99 手で 51.7% と、WCA 公式より早く半々に近づきます（WCA 公式は 77 手で 58.0%、110 手で 53.3%）。</li>
+          <li><strong>2/5 に 1/5 を少し混ぜると、両方が同じ速さで混ざる</strong>：Roudai 式スクランブルでは、エッジの位置は 63 手でほぼ均等になり、向きは 72 手で 53.3%、81 手で 52.5%、99 手で 51.7% と、WCA 公式より早く半々に近づきます。WCA 公式は 77 手で 58.0%、110 手で 53.3% です。</li>
         </ul>
 
         <h2>1 行の長さ</h2>
-        <p>1 行の R・D の手数を 6〜16 手に変えて、行数を増やしたときの崩れ方です。1/5 回転は、それぞれの長さで一番よい位置に置きました（8 手＋U での置き方は次の節。5000 回ずつ）。グラフをなぞると値が出ます。</p>
+        <p>1 行の R・D の手数を 6〜16 手に変えて、行数を増やしたときの崩れ方です。1/5 回転は、それぞれの長さで一番よい位置に置きました（8 手＋U での置き方は次の節。5000 回ずつ）。</p>
         <div class="sim-chart" data-chart="length"></div>
         <details>
           <summary>数値で見る</summary>
@@ -427,7 +427,7 @@
         </ul>
 
         <h2>どこに 1/5 を置くか</h2>
-        <p>8 手＋U の 1 行のうち、どの手を必ず 1/5 にするかの 256 通りを、8 行（72 手）で全部調べました。点 1 つが 1 通りで、横は 1 行で 1/5 にする手の数、縦は色のつながりの数です（2 万回ずつ。±0.02 ほどの誤差があります。ランダムな状態は 6.0、低いほどよく崩れている）。グラフをなぞると置き方と値が出ます。</p>
+        <p>8 手＋U の 1 行のうち、どの手を必ず 1/5 にするかの 256 通りを、8 行（72 手）で全部調べました。点 1 つが 1 通りで、横は 1 行で 1/5 にする手の数、縦は色のつながりの数です（2 万回ずつ。±0.02 ほどの誤差があります。ランダムな状態は 6.0、低いほどよく崩れている）。</p>
         <div class="sim-chart" data-chart="place"></div>
         <details>
           <summary>数値で見る</summary>
@@ -457,7 +457,7 @@
         </ul>
 
         <h2>手数ごとの崩れ方</h2>
-        <p>行数を増やしたときの、色のつながりの数です。Roudai 式スクランブルは、同じ手数なら WCA 公式よりランダムな状態（点線）に早く近づきます。グラフをなぞると値が出ます。</p>
+        <p>行数を増やしたときの、色のつながりの数です。Roudai 式スクランブルは、同じ手数なら WCA 公式よりランダムな状態（点線）に早く近づきます。</p>
         <div class="sim-chart" data-chart="curve"></div>
         <details>
           <summary>数値で見る</summary>
@@ -515,7 +515,7 @@
           <li>メガミンクスを正十二面体の形のまま、132 枚のステッカーで再現しました（このサイトの画像の計算と同じ形）。</li>
           <li><code>R++</code> は「左上の L 面の層以外を、L 面の軸のまわりに右から見て時計回りに 2/5」、<code>D++</code> は「U 層以外を、D から見て時計回りに 2/5」、<code>U</code> は U 層だけを 1/5 回します（WCA の定義。+ が 1 つなら 1/5）。行の最後の U / U' の向きは、すぐ前の D に合わせます。</li>
           <li>比べる基準の「ランダムな状態」は、12 面のどれかを 1 面ずつランダムに 800 手回したものです（400 手でも同じ値になるので、十分に混ざっています）。</li>
-          <li>指標（色のつながり・ペア・塊・エッジの位置のずれと向き）は、上の「崩れ具合の指標」のとおりです。</li>
+          <li>指標（色のつながり・ペア・塊・エッジの位置と向き）は、上の「崩れ具合の指標」のとおりです。</li>
           <li>節ごとに別々にシミュレーションしているので、同じ案でも節によって値が少し違うことがあります（例：WCA 公式 77 手の色のつながりは 7.47 と 7.53）。差は誤差の範囲です。</li>
           <li>計算のプログラムは GitHub の <a href="https://github.com/roudai/MegaminxImageEditor/blob/master/tools/scramble-sim.js"><code>tools/scramble-sim.js</code></a> にあります（<code>node tools/scramble-sim.js table</code> で比較の表、<code>search 8 8</code> で 1/5 の置き方 256 通り、<code>reach</code> で 1 行の長さ、<code>curve</code> で手数ごとの値、<code>edges</code> でエッジの位置と向き）。</li>
         </ul>
@@ -566,30 +566,30 @@
           <li><strong>Joins</strong>: neighboring pieces (corner and edge, edge and center; 60 places each) still together in the same combination and orientation as in the solved state, so their colors continue. Fewer is better; even a random state has 6.0.</li>
           <li><strong>Pairs</strong>: the corner–edge joins (as in PLL recognition). A random state has 1.0.</li>
           <li><strong>Blocks</strong>: groups of pieces connected by joins (a center counts as a piece). "Largest block" is the number of pieces in the largest one; "Block ≥ 4" is the share of scrambles with a block of 4 or more pieces (likewise "Block ≥ 5").</li>
-          <li><strong>Edge position gap</strong>: how evenly each edge spreads over the 30 positions — the share of the whole that sits in over-full positions. 0% is even; 8.5%, for example, means 8.5% of the whole sits in positions that get more than their share.</li>
+          <li><strong>Edge position</strong>: how unevenly each edge lands among the 30 positions. If it lands in every position equally often, this is 0%. 8.5%, for example, means 8.5 out of every 100 landings are extra ones in positions it favors.</li>
           <li><strong>Edge flip</strong>: the share of the more common of the two orientations of an edge in the same position (positions relative to the centers; averaged over positions and edges). 50% is half and half, and 58% means 58 : 42.</li>
         </ul>
-        <p>Because of sampling noise, even a random state does not reach a 0% position gap or 50% flip (about 1.5% and 51.6% with 20,000 scrambles).</p>
+        <p>Because of sampling noise, even a random state does not reach exactly 0% for edge position or 50% for flip; with 20,000 scrambles they settle at about 1.5% and 51.6%.</p>
 
         <h2>The weakness of the official WCA scramble</h2>
         <p>The official WCA megaminx scramble is 7 lines of 10 alternating 2/5 turns of R and D plus U: 77 moves. It is quick to apply, but some argue it does not scramble enough. We checked this in simulation.</p>
         <ul>
-          <li><strong>Edge orientation is biased</strong>: edge positions, and corner positions and orientations, are as even as in a random state. But edge orientation (which of the two ways round an edge sits in a position) is not: the more common orientation averages about 58% (50% would be even), for every edge and every position.</li>
-          <li><strong>A few more joins remain</strong>: about 24% more than in a random state (7.5 against 6.0). A block of 4 or more joined pieces appears in 33% of scrambles (22% in a random state).</li>
-          <li><strong>More moves help, but slowly</strong>: about 150 moves (twice the current length) are needed for the edge orientation bias to disappear.</li>
+          <li><strong>Edge orientation is biased</strong>: edge positions, and corner positions and orientations, are as even as in a random state. Edge orientation is not: the more common orientation averages about 58%, 8 points above half, for every edge and every position.</li>
+          <li><strong>A few more joins remain</strong>: 7.5 against 6.0 in a random state, about 24% more. A block of 4 or more joined pieces appears in 33% of scrambles, against 22% in a random state.</li>
+          <li><strong>More moves help, but slowly</strong>: the edge orientation bias only disappears at about 150 moves, twice the current length.</li>
         </ul>
 
         <h2>Why edge orientation is biased, and what 1/5 turns do</h2>
-        <p>We measured the edge position gap and edge flip line by line (20,000 scrambles). The first chart is the position gap and the second is the flip; for both, the closer to the dotted line (random state), the better mixed. Hover or tap the charts to see values.</p>
+        <p>We measured the edge position and edge flip line by line. The first chart is the position and the second is the flip; for both, the closer to the dotted line for a random state, the better mixed. On every chart on this page, hover or tap to see values.</p>
         <div class="sim-chart" data-chart="edges"></div>
         <details>
           <summary>Show the numbers</summary>
           <div class="table-responsive">
             <table class="table table-sm scr-table scr-fit scr-center1">
-              <caption>10 moves + U per line, with all R and D moves 2/5 (as in official WCA) or all 1/5 (Roudai-style in the table below)</caption>
+              <caption>10 moves + U per line, with all R and D moves 2/5 as in official WCA, or all 1/5. The Roudai-style scramble is in the table below</caption>
               <thead>
                 <tr><th class="n" rowspan="2">Moves</th><th class="scr-group" colspan="2">2/5 only (official WCA)</th><th class="scr-group" colspan="2">1/5 only</th></tr>
-                <tr><th class="n">Position gap</th><th class="n">Flip</th><th class="n">Position gap</th><th class="n">Flip</th></tr>
+                <tr><th class="n">Position</th><th class="n">Flip</th><th class="n">Position</th><th class="n">Flip</th></tr>
               </thead>
               <tbody>
                 <tr><td class="n">33</td><td class="n">8.5%</td><td class="n">78.7%</td><td class="n">34.6%</td><td class="n">69.6%</td></tr>
@@ -604,8 +604,8 @@
           </div>
           <div class="table-responsive">
             <table class="table table-sm scr-table scr-fit scr-center1 scr-narrow">
-              <caption>Roudai-style scramble (8 moves + U, 9 per line; the line length differs, so the moves do not line up with the table above)</caption>
-              <thead><tr><th class="n">Moves</th><th class="n">Position gap</th><th class="n">Flip</th></tr></thead>
+              <caption>Roudai-style scramble. A line is 8 moves + U, 9 in all, so the moves do not line up with the table above</caption>
+              <thead><tr><th class="n">Moves</th><th class="n">Position</th><th class="n">Flip</th></tr></thead>
               <tbody>
                 <tr><td class="n">27</td><td class="n">12.8%</td><td class="n">73.1%</td></tr>
                 <tr><td class="n">45</td><td class="n">3.7%</td><td class="n">60.1%</td></tr>
@@ -619,13 +619,13 @@
           </div>
         </details>
         <ul>
-          <li><strong>2/5 turns mix positions fast but orientation slowly</strong>: with 2/5 turns only (official WCA), edge positions are nearly even after 55 moves, but the gap from half and half in orientation only shrinks to about 70% per line. The more common orientation is still 58% at 77 moves, and the bias disappears at around 150.</li>
+          <li><strong>2/5 turns mix positions fast but orientation slowly</strong>: with 2/5 turns only, as in official WCA, edge positions are nearly even after 55 moves, but the gap from half and half in orientation only shrinks to about 70% per line. The more common orientation is still 58% at 77 moves, and the bias disappears at around 150.</li>
           <li><strong>1/5 turns do the opposite</strong>: orientation evens out quickly, but each edge only moves to a neighboring position, so positions mix slowly.</li>
-          <li><strong>A few 1/5 turns among 2/5 turns mix both at the same pace</strong>: in the Roudai-style scramble, edge positions are nearly even at 63 moves, and edge flip is 53.3% at 72 moves, 52.5% at 81 and 51.7% at 99, nearing half and half faster than official WCA (58.0% at 77, 53.3% at 110).</li>
+          <li><strong>A few 1/5 turns among 2/5 turns mix both at the same pace</strong>: in the Roudai-style scramble, edge positions are nearly even at 63 moves, and edge flip is 53.3% at 72 moves, 52.5% at 81 and 51.7% at 99, nearing half and half faster than official WCA, which is 58.0% at 77 moves and 53.3% at 110.</li>
         </ul>
 
         <h2>Line length</h2>
-        <p>How well each line length scrambles as lines are added, for lines of 6 to 16 R and D moves. The 1/5 turns are in the best positions for each length (for 8 moves + U, see the next section; 5,000 scrambles each). Hover or tap the chart to see values.</p>
+        <p>How well each line length scrambles as lines are added, for lines of 6 to 16 R and D moves. The 1/5 turns are in the best positions for each length (for 8 moves + U, see the next section; 5,000 scrambles each).</p>
         <div class="sim-chart" data-chart="length"></div>
         <details>
           <summary>Show the numbers</summary>
@@ -652,7 +652,7 @@
         </ul>
 
         <h2>Where to put the 1/5 turns</h2>
-        <p>Within a line of 8 moves + U, we tried all 256 ways of choosing which moves are always 1/5, at 8 lines (72 moves). Each dot is one placement: across is the number of 1/5 turns per line, up is joins (20,000 scrambles each, about ±0.02 of noise; 6.0 in a random state, lower is better). Hover or tap the chart to see the placement and value.</p>
+        <p>Within a line of 8 moves + U, we tried all 256 ways of choosing which moves are always 1/5, at 8 lines (72 moves). Each dot is one placement: across is the number of 1/5 turns per line, up is joins (20,000 scrambles each, about ±0.02 of noise; 6.0 in a random state, lower is better).</p>
         <div class="sim-chart" data-chart="place"></div>
         <details>
           <summary>Show the numbers</summary>
@@ -682,7 +682,7 @@
         </ul>
 
         <h2>Scrambling by number of moves</h2>
-        <p>Joins remaining as lines are added. For the same number of moves, the Roudai-style scramble gets closer to the random state (dotted line) than official WCA. Hover or tap the chart to see values.</p>
+        <p>Joins remaining as lines are added. For the same number of moves, the Roudai-style scramble gets closer to the random state (dotted line) than official WCA.</p>
         <div class="sim-chart" data-chart="curve"></div>
         <details>
           <summary>Show the numbers</summary>
@@ -740,7 +740,7 @@
           <li>The megaminx is modeled as a dodecahedron with 132 stickers (the same geometry as this site's images).</li>
           <li><code>R++</code> turns everything except the upper-left L face layer by 2/5 clockwise around the L face's axis as seen from the right; <code>D++</code> turns everything except the U layer by 2/5 clockwise as seen from D; <code>U</code> turns only the U layer by 1/5 (as defined by WCA; a single + means 1/5). The U / U' at the end of each line follows the direction of the D before it.</li>
           <li>The "random state" is 800 random single-face turns (400 gives the same values, so it is well mixed).</li>
-          <li>The measures (joins, pairs, blocks, edge position gap and flip) are described in "How we measure scrambling" above.</li>
+          <li>The measures (joins, pairs, blocks, edge position and flip) are described in "How we measure scrambling" above.</li>
           <li>Each section was simulated separately, so the same scramble can show slightly different values in different sections (for example, 7.47 and 7.53 joins for official WCA at 77 moves). The differences are within the noise.</li>
           <li>The code is <a href="https://github.com/roudai/MegaminxImageEditor/blob/master/tools/scramble-sim.js"><code>tools/scramble-sim.js</code></a> on GitHub (<code>node tools/scramble-sim.js table</code> for the comparison, <code>search 8 8</code> for the 256 placements, <code>reach</code> for line lengths, <code>curve</code> for the chart, <code>edges</code> for edge positions and orientations).</li>
         </ul>

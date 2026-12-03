@@ -1,7 +1,7 @@
 // Roudai 式スクランブル（練習の設定では「新方式」）の説明（scramble.html）のグラフを描く。
 //   .sim-chart[data-chart="length"]  1 行の長さごとの、手数と色のつながりの数（tools/scramble-sim.js reach --json。5000 回ずつ）
 //   .sim-chart[data-chart="place"]   8 手＋U で 1/5 にする位置の全 256 通り（tools/scramble-sim.js search 8 8 20000 --json）
-//   .sim-chart[data-chart="edges"]   エッジの位置のずれと向き：2/5 だけ・1/5 だけ・Roudai 式（tools/scramble-sim.js edges。2 万回）
+//   .sim-chart[data-chart="edges"]   エッジの位置と向き：2/5 だけ・1/5 だけ・Roudai 式（tools/scramble-sim.js edges。2 万回）
 //   .sim-chart[data-chart="curve"]   手数ごとの崩れ方：WCA 公式と Roudai 式（tools/scramble-sim.js curve。1 万回ずつ）
 // 値はページの中の表（「数値で見る」）と同じ。
 // 日本語・英語の記事それぞれの .sim-chart に、その言語の文字で描く（言語の切り替えは legal.js が記事ごと出し分ける）
@@ -48,8 +48,8 @@
     35678: 8.07, 135678: 10.23, 235678: 9.22, 1235678: 11.79, 45678: 7.71, 145678: 9.15, 245678: 10.16, 1245678: 11.95,
     345678: 9.22, 1345678: 12.08, 2345678: 12.05, 12345678: 15.41,
   };
-  // エッジの位置のずれと向き（1 行 10 手＋U の 2/5 だけ・1/5 だけ、Roudai 式は 1 行 9 手。tools/scramble-sim.js edges。2 万回）
-  //   位置のずれ・向きの「半々からのずれ」の小数（向きの % は 50 + 100 × 値）。[手数, 位置, 向き]
+  // エッジの位置と向き（1 行 10 手＋U の 2/5 だけ・1/5 だけ、Roudai 式は 1 行 9 手。tools/scramble-sim.js edges。2 万回）
+  //   位置・向きの「半々からのずれ」の小数（向きの % は 50 + 100 × 値）。[手数, 位置, 向き]
   const EDGES = {
     only25: [[11, 0.579, 0.492], [22, 0.214, 0.389], [33, 0.085, 0.287], [44, 0.037, 0.209], [55, 0.021, 0.152], [66, 0.016, 0.11], [77, 0.015, 0.08],
       [88, 0.015, 0.059], [99, 0.015, 0.044], [110, 0.015, 0.033], [121, 0.015, 0.026], [132, 0.015, 0.021], [143, 0.015, 0.019], [154, 0.015, 0.017]],
@@ -68,7 +68,7 @@
       only25Short: '2/5 だけ',
       only15: '1/5 だけ',
       randomShort: 'ランダム状態',
-      posY: 'エッジの位置のずれ（%）',
+      posY: 'エッジの位置（%）',
       oriY: 'エッジの向き：多いほう（%）',
       x: '手数',
       wca: 'WCA',
@@ -88,7 +88,7 @@
       aria: {
         curve: '手数ごとの色のつながりの数。WCA は 77 手で 7.5、154 手で 6.1。Roudai 式スクランブルは 72 手で 6.8、135 手で 6.0。ランダム状態は 6.0',
         length: '1 行の長さごとの、手数と色のつながりの数。1/5 回転を混ぜた 6〜16 手＋U の線はほぼ重なり、どれも WCA 公式より少ない手数でランダム状態の 6.0 に近づく',
-        edgePos: '手数ごとのエッジの位置のずれ。2/5 だけは 55 手で 2.1% とすぐ均等に近づき、1/5 だけは 77 手でも 12.7%。Roudai 式は 63 手で 1.8%。ランダム状態は 1.5%',
+        edgePos: '手数ごとのエッジの位置。2/5 だけは 55 手で 2.1% とすぐ均等に近づき、1/5 だけは 77 手でも 12.7%。Roudai 式は 63 手で 1.8%。ランダム状態は 1.5%',
         edgeOri: '手数ごとのエッジの向き（多いほうの割合）。2/5 だけは 77 手でも 58.0% で、半々に近づくのは 150 手前後。1/5 だけは 77 手で 54.2%。Roudai 式は 72 手で 53.3%。ランダム状態は 51.6%',
         place: '8 手＋U で 1/5 にする位置の全 256 通りの色のつながりの数。1/5 が 2〜3 個で一番少なく（3・4 手目は 6.76）、4 個から増え、全部 1/5 では 15.4',
       },
@@ -99,7 +99,7 @@
       only25Short: '2/5 only',
       only15: '1/5 only',
       randomShort: 'Random state',
-      posY: 'Edge position gap (%)',
+      posY: 'Edge position (%)',
       oriY: 'Edge flip: larger share (%)',
       x: 'Moves',
       wca: 'WCA',
@@ -119,7 +119,7 @@
       aria: {
         curve: 'Joins by number of moves. WCA: 7.5 at 77 moves, 6.1 at 154. Roudai-style scramble: 6.8 at 72 moves, 6.0 at 135. Random state: 6.0',
         length: 'Joins by number of moves for each line length. The lines for 6 to 16 moves + U with 1/5 turns almost overlap, and all reach the random state of 6.0 in fewer moves than official WCA',
-        edgePos: 'Edge position gap by number of moves. 2/5 only reaches 2.1% at 55 moves; 1/5 only is still 12.7% at 77. Roudai-style: 1.8% at 63. Random state: 1.5%',
+        edgePos: 'Edge position by number of moves. 2/5 only reaches 2.1% at 55 moves; 1/5 only is still 12.7% at 77. Roudai-style: 1.8% at 63. Random state: 1.5%',
         edgeOri: 'Edge flip (larger share) by number of moves. 2/5 only is still 58.0% at 77 moves and nears half and half around 150; 1/5 only is 54.2% at 77. Roudai-style: 53.3% at 72. Random state: 51.6%',
         place: 'Joins for all 256 placements of 1/5 turns in a line of 8 moves + U. Fewest with 2 or 3 turns (6.76 for moves 3, 4), more from 4, and 15.4 when all are 1/5',
       },
@@ -405,7 +405,7 @@
     );
   }
 
-  // ---- エッジの位置のずれと向き（2 つのグラフを並べる。狭い画面では縦に積む） ----
+  // ---- エッジの位置と向き（2 つのグラフを並べる。狭い画面では縦に積む） ----
   function drawEdges(box) {
     const t = TEXT[langOf(box)];
     const pct = (v) => v.toFixed(1) + '%';
