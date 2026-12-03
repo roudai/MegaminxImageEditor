@@ -19,7 +19,7 @@
  *   WcaScramble.decode(code)      encode した文字列を元のスクランブルに戻す（長さで形式を見分ける）。形式が違えば null
  *   WcaScramble.textOf(rec)       通しの記録のスクランブル（rec.s を戻したもの。古い記録の rec.scramble もそのまま）
  *   WcaScramble.render(el, text)  （ブラウザ）el の中にスクランブルを1行ずつ div.scramble-line で入れる（1行おきのストライプ用）。
- *     1/5 回転の手（R+ / R- / D+ / D-）は span.scramble-q で囲む（太字にして、回すときに見つけやすく）。文字はそのまま
+ *     1/5 回転の手（R+ / R- / D+ / D-）は span.scramble-q で囲む（青の太字にして、回すときに見つけやすく）。文字はそのまま
  *
  * ブラウザでは window.WcaScramble、node では module.exports として公開する。
  */

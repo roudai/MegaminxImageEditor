@@ -795,8 +795,10 @@ html {
 [data-bs-theme="dark"] .scramble-line:nth-child(odd) {
   background-color: var(--mx-bg-300);
 }
-/* Roudai 式（新方式）の 1/5 回転の手（R+ / R- / D+ / D-）：太字にして見つけやすく（色は変えない。説明のページの例だけ青） */
+/* Roudai 式（新方式）の 1/5 回転の手（R+ / R- / D+ / D-）：青の太字にして見つけやすく（説明のページの例と同じ見た目）。
+   青は 1 行おきの縞の上でも読める濃さ（ライト #0d6efd・ダーク #6ea8fe） */
 .scramble-q {
+  color: var(--mx-primary-text);
   font-weight: 700;
 }
 
