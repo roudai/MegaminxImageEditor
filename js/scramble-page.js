@@ -165,9 +165,11 @@
     );
     const X_MIN = opt.xMin;
     const X_MAX = opt.xMax;
-    const PAD = { l: 44, r: opt.padR, t: 14, b: 40 };
     const size = sizeOf(box);
     const W = size.W;
+    // 狭いとき（スマホ）は線の右端の名前を出さない（注目する点の注記と重なるため。名前は上の凡例にある）。名前のための右の余白も詰める
+    const narrow = W < 480;
+    const PAD = { l: 44, r: narrow ? Math.min(opt.padR, 14) : opt.padR, t: 14, b: 40 };
     const H = opt.height || size.H;
     const xOf = (moves) => PAD.l + ((moves - X_MIN) / (X_MAX - X_MIN)) * (W - PAD.l - PAD.r);
     const yOf = (v) => PAD.t + (1 - (v - opt.yMin) / (opt.yMax - opt.yMin)) * (H - PAD.t - PAD.b);
@@ -191,7 +193,7 @@
       svg.append(svgEl('polyline', { points: pts.map((p) => p.join(',')).join(' '), class: 'sim-line ' + s.cls }));
       if (s.dots !== false) pts.forEach((p) => svg.append(svgEl('circle', { cx: p[0], cy: p[1], r: 3, class: 'sim-dot ' + s.cls })));
       // 線の右端に名前（直接のラベル）
-      if (s.end != null) {
+      if (s.end != null && !narrow) {
         const last = pts[pts.length - 1];
         svg.append(svgEl('text', { x: last[0] + 8, y: last[1] + s.end, class: 'sim-end' }, s.label));
       }

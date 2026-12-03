@@ -70,10 +70,14 @@
       font-size: .875rem;
       font-weight: 600;
     }
+    /* 練習の結果のスクランブル（css/practice.css の .practice-full-scramble）と同じく、縞は文字の幅で止め、
+       1 行（WCA は約 42 文字）がスマホの幅にも収まるよう、狭い画面では幅に合わせて小さくする */
     .scr-lines {
+      width: fit-content;
+      max-width: 100%;
       overflow-x: auto;
       font-family: var(--bs-font-monospace);
-      font-size: .85rem;
+      font-size: min(.85rem, 3.1vw);
       line-height: 1.6;
     }
     .policy p.scr-side-note {
