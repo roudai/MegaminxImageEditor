@@ -139,6 +139,30 @@
     if (text != null) e.textContent = text;
     return e;
   };
+  // なぞる・タップで値を出す。マウスはグラフから出たら消す。指（とペン）は離すと pointerleave が来てすぐ消えてしまうので、
+  // 離しても残し、ほかの場所（別のグラフも）をタップしたら消す
+  let openTip = null; // 指で出しているツールチップ { hit, leave }
+  // capture にして、タップしたグラフの pointerdown より先に、前のツールチップを消す
+  document.addEventListener(
+    'pointerdown',
+    (e) => {
+      if (openTip && e.target !== openTip.hit) {
+        openTip.leave();
+        openTip = null;
+      }
+    },
+    true
+  );
+  const bindTip = (hit, move, leave) => {
+    hit.addEventListener('pointermove', move);
+    hit.addEventListener('pointerdown', (e) => {
+      move(e);
+      if (e.pointerType !== 'mouse') openTip = { hit, leave };
+    });
+    hit.addEventListener('pointerleave', (e) => {
+      if (e.pointerType === 'mouse') leave();
+    });
+  };
   // 凡例（[クラス, 名前]。クラスは .sim-key の種類）
   const legendOf = (items) => {
     const legend = htmlEl('div', 'sim-legend');
@@ -238,9 +262,7 @@
       cross.setAttribute('visibility', 'hidden');
       tip.hidden = true;
     };
-    hit.addEventListener('pointermove', move);
-    hit.addEventListener('pointerdown', move);
-    hit.addEventListener('pointerleave', leave);
+    bindTip(hit, move, leave);
     return { svg, tip };
   }
 
@@ -391,9 +413,7 @@
       ring.setAttribute('visibility', 'hidden');
       tip.hidden = true;
     };
-    hit.addEventListener('pointermove', move);
-    hit.addEventListener('pointerdown', move);
-    hit.addEventListener('pointerleave', leave);
+    bindTip(hit, move, leave);
     box.replaceChildren(
       legendOf([['dot neu', t.chosen], ['dot', t.placeOthers], ['ref', t.random]]),
       htmlEl('div', 'sim-ylabel', t.y),

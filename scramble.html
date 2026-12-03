@@ -303,7 +303,7 @@
       background: var(--mx-bg);
       border: 1px solid var(--mx-line-300);
       border-radius: .375rem;
-      box-shadow: 0 2px 8px var(--mx-popup-line-15);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, .15); /* ほかのポップアップと同じく黒い影（ダークモードでも白くしない） */
       pointer-events: none;
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
@@ -403,7 +403,7 @@
         </div>
 
         <h2>崩れ具合の指標</h2>
-        <p>スクランブルでどれだけ崩れたかは、数万回のシミュレーションを行い、次の指標で比べます。どれも、ランダムな状態（完全に崩れた状態）の値に近いほどよく崩れています。</p>
+        <p>スクランブルでどれだけ崩れたかは、5,000〜2 万回のシミュレーションを行い、次の指標で比べます。どれも、ランダムな状態（完全に崩れた状態）の値に近いほどよく崩れています。</p>
         <ul>
           <li><strong>色のつながり</strong>：隣り合うピース（コーナーとエッジ、エッジとセンター）が、そろった状態と同じ組み合わせ・向きのまま残り、色がつながっている所の数（それぞれ全 60 か所）。少ないほどよく崩れています。ランダムな状態でも 6.0 か所あります。</li>
           <li><strong>ペア</strong>：色のつながりのうち、コーナーとエッジのもの（PLL の判断でいうペア）。ランダムな状態では 1.0 か所です。</li>
@@ -473,7 +473,7 @@
           <summary>数値で見る</summary>
           <div class="table-responsive">
             <table class="table table-sm scr-table scr-fit">
-              <caption>WCA 公式の 7 行・8 行・10 行と同じ崩れ方に届く手数。色のつながりはそれぞれ 7.5 か所・7.0 か所・6.5 か所。1 行の形の括弧の中は 1/5 にする手</caption>
+              <caption>WCA 公式の 7 行・8 行・10 行と同じ崩れ方に届く手数。色のつながりはそれぞれ 7.5 か所・7.0 か所・6.5 か所。1 行の形の括弧の中は 1/5 にする手。測った行と行の間を直線でつないで求めた目安なので、1 行の手数の倍数にならず、WCA 公式でも 87・109 手になる</caption>
               <thead><tr><th>1 行の形</th><th class="n">7.5 か所<wbr>（77 手並み）</th><th class="n">7.0 か所<wbr>（88 手並み）</th><th class="n">6.5 か所<wbr>（110 手並み）</th></tr></thead>
               <tbody>
                 <tr><td>WCA 公式（1/5 なし）</td><td class="n">77</td><td class="n">87</td><td class="n">109</td></tr>
@@ -582,7 +582,7 @@
           <li>比べる基準の「ランダムな状態」は、12 面のどれかを 1 面ずつランダムに 800 手回したものです（400 手でも同じ値になるので、十分に混ざっています）。</li>
           <li>指標（色のつながり・ペア・塊・エッジの位置と向き）は、上の「崩れ具合の指標」のとおりです。</li>
           <li>節ごとに別々にシミュレーションしているので、同じ案でも節によって値が少し違うことがあります（例：WCA 公式 77 手の色のつながりは 7.47 と 7.53）。差は誤差の範囲です。</li>
-          <li>計算のプログラムは GitHub の <a href="https://github.com/roudai/MegaminxImageEditor/blob/master/tools/scramble-sim.js"><code>tools/scramble-sim.js</code></a> にあります（<code>node tools/scramble-sim.js table</code> で比較の表、<code>search 8 8</code> で 1/5 の置き方 256 通り、<code>reach</code> で 1 行の長さ、<code>curve</code> で手数ごとの値、<code>edges</code> でエッジの位置と向き）。</li>
+          <li>計算のプログラムは GitHub の <a href="https://github.com/roudai/MegaminxImageEditor/blob/master/tools/scramble-sim.js"><code>tools/scramble-sim.js</code></a> にあります（<code>node tools/scramble-sim.js table</code> で比較の表、<code>search 8 8 20000</code> で 1/5 の置き方 256 通り、<code>reach</code> で 1 行の長さ、<code>curve</code> で手数ごとの値、<code>edges</code> でエッジの位置と向き）。</li>
         </ul>
 
         <h2>注意点</h2>
@@ -656,7 +656,7 @@
         </div>
 
         <h2>How we measure scrambling</h2>
-        <p>We compare how well a scramble mixes the puzzle with the measures below (averages over tens of thousands of simulated scrambles; see "Method" below). For all of them, the closer to a random state (a fully mixed puzzle), the better.</p>
+        <p>We compare how well a scramble mixes the puzzle with the measures below (averages over 5,000 to 20,000 simulated scrambles; see "Method" below). For all of them, the closer to a random state (a fully mixed puzzle), the better.</p>
         <ul>
           <li><strong>Joins</strong>: neighboring pieces (corner and edge, edge and center; 60 places each) still together in the same combination and orientation as in the solved state, so their colors continue. Fewer is better; even a random state has 6.0.</li>
           <li><strong>Pairs</strong>: the corner–edge joins (as in PLL recognition). A random state has 1.0.</li>
@@ -726,7 +726,7 @@
           <summary>Show the numbers</summary>
           <div class="table-responsive">
             <table class="table table-sm scr-table scr-fit">
-              <caption>Moves needed to match official WCA at 7, 8 and 10 lines, which leave 7.5, 7.0 and 6.5 joins. Numbers in brackets after each line are the 1/5 moves</caption>
+              <caption>Moves needed to match official WCA at 7, 8 and 10 lines, which leave 7.5, 7.0 and 6.5 joins. Numbers in brackets after each line are the 1/5 moves. Values are estimated by joining the measured lines with straight lines, so they are not multiples of the line length; even official WCA comes out at 87 and 109</caption>
               <thead><tr><th>Line</th><th class="n">7.5 joins (as 77 moves)</th><th class="n">7.0 joins (as 88 moves)</th><th class="n">6.5 joins (as 110 moves)</th></tr></thead>
               <tbody>
                 <tr><td>Official WCA (no 1/5 turns)</td><td class="n">77</td><td class="n">87</td><td class="n">109</td></tr>
@@ -835,7 +835,7 @@
           <li>The "random state" is 800 random single-face turns (400 gives the same values, so it is well mixed).</li>
           <li>The measures (joins, pairs, blocks, edge position and flip) are described in "How we measure scrambling" above.</li>
           <li>Each section was simulated separately, so the same scramble can show slightly different values in different sections (for example, 7.47 and 7.53 joins for official WCA at 77 moves). The differences are within the noise.</li>
-          <li>The code is <a href="https://github.com/roudai/MegaminxImageEditor/blob/master/tools/scramble-sim.js"><code>tools/scramble-sim.js</code></a> on GitHub (<code>node tools/scramble-sim.js table</code> for the comparison, <code>search 8 8</code> for the 256 placements, <code>reach</code> for line lengths, <code>curve</code> for the chart, <code>edges</code> for edge positions and orientations).</li>
+          <li>The code is <a href="https://github.com/roudai/MegaminxImageEditor/blob/master/tools/scramble-sim.js"><code>tools/scramble-sim.js</code></a> on GitHub (<code>node tools/scramble-sim.js table</code> for the comparison, <code>search 8 8 20000</code> for the 256 placements, <code>reach</code> for line lengths, <code>curve</code> for the chart, <code>edges</code> for edge positions and orientations).</li>
         </ul>
 
         <h2>Caveats</h2>
