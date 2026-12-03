@@ -791,6 +791,10 @@ html {
 .scramble-line:nth-child(odd) {
   background-color: var(--mx-bg-170);
 }
+/* ダークモードは背景との差が小さくほぼ見えないので、もう一段濃くする */
+[data-bs-theme="dark"] .scramble-line:nth-child(odd) {
+  background-color: var(--mx-bg-300);
+}
 /* Roudai 式（新方式）の 1/5 回転の手（R+ / R- / D+ / D-）：太字にして見つけやすく（色は変えない。説明のページの例だけ青） */
 .scramble-q {
   font-weight: 700;
