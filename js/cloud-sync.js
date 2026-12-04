@@ -244,7 +244,10 @@ async function main() {
       const localChanged = JSON.stringify(merged.data) !== JSON.stringify(local.data);
       if (localChanged) Store.replace(merged);
       const partial = JSON.stringify(merged) !== JSON.stringify(remote) ? await write(merged) : null;
-      writeLocal(SYNCED_KEY, user.uid);
+      // 書いているあいだにログアウトした・別のアカウントになった（user が null になって user.uid でエラーになったり、
+      // ログアウトのあとに 'in' を書いて次のログインを新しいログインと見なさなくなったりしないように）
+      if (user !== me) return false;
+      writeLocal(SYNCED_KEY, me.uid);
       writeLocal(SESSION_KEY, 'in');
       ready = true;
       // 称号とバッジはログイン中だけ（titles.js の signedIn）。ログインした時点の記録で条件を満たしていれば付け、ページに知らせる
@@ -337,6 +340,7 @@ async function main() {
     timer = null;
     if (loginSyncing) {
       message = { key: 'account.signOutFailed' };
+      menuOpen = true; // メニューの項目を押すとメニューが閉じるので、開いて知らせを見せる
       render();
       return;
     }
@@ -359,13 +363,16 @@ async function main() {
     }
     setStatus('syncing');
     try {
-      // 記録を分けて書けないとき（ルールが古い）は本体だけに書けていれば続ける。
-      // オフラインだと Firestore の書き込みは返ってこないので、15 秒で書けなかったことにする
-      await withTimeout(sync());
+      // オフラインだと Firestore の書き込みは返ってこないので、15 秒で書けなかったことにする。
+      // 記録の文書に書けず、本体に最新 2000 件だけを入れた以前の形で書いた（エラーを返した）ときも止める。
+      // 本体が以前の形になると記録の文書を読まなくなるので、ここでブラウザのデータを消すとそれより前の記録を失うため
+      const partial = await withTimeout(sync());
+      if (partial) throw partial;
     } catch (e) {
       signingOut = false;
       fail(e);
       message = { key: 'account.signOutFailed' };
+      menuOpen = true; // メニューの項目を押すとメニューが閉じるので、開いて知らせを見せる
       render();
       return;
     }
@@ -773,6 +780,8 @@ async function main() {
     ready = false; // 削除中・削除後にクラウドへ書き戻さない
     clearTimeout(timer);
     timer = null;
+    // すでに走っている同期（書く前に読んで書く）が終わるのを待つ。待たずに消すと、そのあとに同期が書いて文書がよみがえる
+    await queue;
     // 同じアカウントで使っているアプリ（VisualCube Editor など）の保存先（users/{uid}/apps の下）をすべて消す
     const docs = await dbSdk.getDocs(dbSdk.collection(db, 'users', current.uid, 'apps'));
     await Promise.all(docs.docs.map((d) => dbSdk.deleteDoc(d.ref)));
