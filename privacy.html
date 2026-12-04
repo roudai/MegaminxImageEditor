@@ -39,6 +39,7 @@
     .delete-msg-error { color: var(--mx-danger-text); }
     .delete-msg-ok { color: var(--mx-success-text); }
     .delete-msg-info { color: var(--mx-text-600); }
+    #deleteMessage:focus { outline: none; } /* 削除のあとに読み上げのためフォーカスを移す先（押せるものではない） */
     .delete-card {
       border: 1px solid var(--mx-line-300);
       border-radius: .75rem;
@@ -110,7 +111,8 @@
         <p>受け取った情報は、ログインの状態の表示（名前・メールアドレス・写真・ログイン方法）、同じメールアドレスで別のサービスからログインしたときに同じアカウントにつなぐための確認、上の内容の保存・読み込みのためだけに使います。広告や分析には使いません。</p>
 
         <h2>4. 保存先と第三者への提供</h2>
-        <p>情報は Google が提供する Firebase（Authentication・Cloud Firestore）に保存します。法令に基づく場合を除き、第三者に提供・販売することはありません。保存した内容は本人だけが読み書きできるように設定しています。</p>
+        <p>情報は Google が提供する Firebase（Authentication・Cloud Firestore）に保存します。法令に基づく場合を除き、第三者に提供・販売することはありません。保存した内容は、ほかの利用者からは読み書きできないように設定しています。運営者は、削除の依頼に応じるときなど、必要な場合にだけ扱います。</p>
+        <p>ページを表示するため、お使いのブラウザは GitHub（GitHub Pages。ページの配信）・jsDelivr（Bootstrap の読み込み）・Google（Firebase の読み込み）に接続します。ログイン中は、ログインに使ったサービス（Google・Facebook・GitHub）の画像のサーバからプロフィール写真を読み込みます。このとき、それぞれに IP アドレスやブラウザの種類などが送られ、各サービスのプライバシーポリシーに従って扱われます。これらのサービスや Firebase のサーバは日本の国外にあることがあります。</p>
         <p>ログインのアカウントは、運営者の別のツール（VisualCube Editor）と共通です。同じアカウントでログインすると、どちらのツールでも使えます。</p>
 
         <h2>5. ブラウザへの保存</h2>
@@ -163,7 +165,8 @@
         <p>We use this information only to show your sign-in status (name, email address, picture and sign-in method), to check that it is you when you sign in with another service using the same email address so that both lead to the same account, and to save and load the items above. We do not use it for advertising or analytics.</p>
 
         <h2>4. Where it is stored and sharing</h2>
-        <p>The information is stored in Firebase (Authentication and Cloud Firestore), provided by Google. We do not share or sell it to third parties except as required by law. Your saved data can be read and written only by you.</p>
+        <p>The information is stored in Firebase (Authentication and Cloud Firestore), provided by Google. We do not share or sell it to third parties except as required by law. Your saved data is set up so that other users cannot read or write it. We handle it only when needed, such as when responding to a deletion request.</p>
+        <p>To show the pages, your browser connects to GitHub (GitHub Pages, which serves the pages), jsDelivr (to load Bootstrap) and Google (to load Firebase). While you are signed in, your profile picture is loaded from the image servers of the service you signed in with (Google, Facebook or GitHub). Your IP address, browser type and similar information are sent to each of them and handled under their own privacy policies. The servers of these services and of Firebase may be located outside Japan.</p>
         <p>Your sign-in account is shared with our other tool, VisualCube Editor. Signing in with the same account works in both tools.</p>
 
         <h2>5. Storage in your browser</h2>
@@ -183,11 +186,11 @@
       </article>
 
       <!-- データの削除（js/privacy.js） -->
-      <section id="delete" class="delete-card p-3 mt-4">
-        <h2 class="mt-0" data-i18n="privacy.deleteTitle">Delete my account data</h2>
-        <p id="deleteStatus" class="mb-2"></p>
+      <section id="delete" class="delete-card p-3 mt-4" aria-labelledby="deleteTitle">
+        <h2 id="deleteTitle" class="mt-0" data-i18n="privacy.deleteTitle">Delete my account data</h2>
+        <p id="deleteStatus" class="mb-2" aria-live="polite"></p>
         <div id="deleteActions" class="d-flex flex-wrap gap-2"></div>
-        <div id="deleteMessage" class="small mt-2" aria-live="polite"></div>
+        <div id="deleteMessage" class="small mt-2" aria-live="polite" tabindex="-1"></div>
       </section>
     </main>
   </div>

@@ -753,6 +753,13 @@ async function main() {
     const clearLocal = !!(options && options.clearLocal);
     const current = auth && auth.currentUser;
     if (!current) throw new Error('not signed in');
+    // ページを開いた直後のログインの同期の途中なら削除しない（同期がクラウドを読んだあとに消すと、同期の書き込みで消したデータが戻り、
+    // 同期のあとの読み直しで削除が途中で止まることがあるため。ログアウトと同じ）
+    if (loginSyncing) {
+      const e = new Error('syncing');
+      e.code = 'syncing';
+      throw e;
+    }
     // もう一度ログインしてもらう（ログインしたときと同じサービスで）
     const reauth = () => {
       const p = (current.providerData || []).map((d) => PROVIDER_KEYS[d.providerId]).find(Boolean);
@@ -792,6 +799,7 @@ async function main() {
     if (clearLocal) {
       const lang = Store.get('lang');
       Store.replace(lang === null ? { data: {}, updated: {} } : { data: { lang: lang }, updated: { lang: Date.now() } });
+      writeLocal(LOGOUT_KEY, String(Date.now())); // ほかのタブに伝えて読み直させる（画面に残ったデータを書き戻さないように。ログアウトと同じ）
     }
   }
   window.CloudSync = {
