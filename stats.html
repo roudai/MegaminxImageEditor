@@ -52,6 +52,8 @@
         </div>
       </div>
     </nav>
+    <!-- 本文（読み上げで「本文へ移動」できるように） -->
+    <main>
 
     <div class="page-head stats-head mt-3 mb-3">
       <!-- 練習と記録の切り替え（見出し）。今のページは h1、もう一方は薄い字のリンク（両ページとも「練習 → 記録」の順。css/common.css）。
@@ -59,7 +61,7 @@
            リンクには今の種類（?set=）を js/{practice,stats}.js が入れる -->
       <div class="page-switch">
         <a href="practice" id="pageSwitchLink" class="h4 m-0 page-switch-link" data-i18n="practice.heading">Practice</a>
-        <h1 class="h4 m-0" data-i18n="stats.heading" aria-current="page">Stats</h1>
+        <h1 class="h4 m-0" data-i18n="stats.heading">Stats</h1>
       </div>
       <!-- 種類：PLL / OLL / LL / ソルブ（js/stats.js が作る。練習ページの種類と同じ場所）。期間は称号とバッジの下 -->
       <div id="statsControls" class="stats-controls"></div>
@@ -115,6 +117,7 @@
         </table>
       </div>
     </section>
+    </main>
   </div>
   <script type="text/javascript" src="js/store.js"></script>
   <script type="text/javascript" src="js/i18n.js"></script>

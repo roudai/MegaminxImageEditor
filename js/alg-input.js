@@ -250,7 +250,8 @@
       kind = 'error';
     }
     myAlgMessage.replaceChildren();
-    myAlgMessage.className = `small d-flex align-items-center gap-2 ${kind === 'error' ? 'text-danger' : 'text-success'}`;
+    // 色は共通の変数（ダークモードでも読める明るさ。Bootstrap の text-danger・text-success はダークでも暗いまま）
+    myAlgMessage.className = `small d-flex align-items-center gap-2 ${kind === 'error' ? 'my-alg-error' : 'my-alg-ok'}`;
     const span = document.createElement('span');
     span.className = 'text-truncate';
     myAlgMessage.append(span);

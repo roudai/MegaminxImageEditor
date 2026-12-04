@@ -1267,6 +1267,7 @@
 
     const display = P.displaySettings(set);
     const canvas = el('canvas');
+    canvas.setAttribute('aria-hidden', 'true'); // 隣にケース名があるので、画像は読み上げない
     const ratio = window.devicePixelRatio || 1;
     canvas.width = canvas.height = Math.round(96 * ratio);
     canvas.style.width = canvas.style.height = '96px';
@@ -1436,6 +1437,7 @@
   function caseCanvas(set, c, size) {
     const display = P.displaySettings(set);
     const canvas = el('canvas');
+    canvas.setAttribute('aria-hidden', 'true'); // 隣にケース名があるので、画像は読み上げない
     const ratio = window.devicePixelRatio || 1;
     canvas.width = canvas.height = Math.round(size * ratio);
     canvas.style.width = canvas.style.height = size + 'px';

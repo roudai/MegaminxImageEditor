@@ -864,6 +864,7 @@
         const tr = el('tr');
         const imgTd = el('td', 'stats-img');
         const canvas = el('canvas');
+        canvas.setAttribute('aria-hidden', 'true'); // 隣の列にケース名があるので、画像は読み上げない
         canvas.width = canvas.height = Math.round(40 * ratio);
         canvas.style.width = canvas.style.height = '40px';
         const colors = P.caseColors(r.c, display.scheme);

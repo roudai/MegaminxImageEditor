@@ -63,6 +63,13 @@
     .case-alg-bar {
       min-height: 31px;
     }
+    /* 手順の欄の下の文（エラー・保存。js/alg-input.js の setMyAlgMessage） */
+    .my-alg-error {
+      color: var(--mx-danger-text);
+    }
+    .my-alg-ok {
+      color: var(--mx-success-text);
+    }
     .case-alg-bar .flex-none {
       flex: none;
     }
@@ -127,10 +134,13 @@
         </div>
       </div>
     </nav>
+    <!-- 本文（読み上げで「本文へ移動」できるように） -->
+    <main>
+    <h1 class="visually-hidden">Megaminx Image Editor 2.0</h1>
     <div class="d-flex justify-content-end text-muted small">presented by&nbsp;<a href="https://roudai.net" style="text-decoration: none">roudai.net</a></div>
     <!-- 画像：下にスクロールしても画面の上に残す（設定を変えながら見られるように。css/common.css の .editor-preview） -->
     <div id="editorPreview" class="editor-preview sticky-top text-center mt-3">
-      <canvas id="canvas" width="200" height="200" ucolor="uuuuuuuuuuu" scolor="pppcccaaaooolll"></canvas>
+      <canvas id="canvas" width="200" height="200" ucolor="uuuuuuuuuuu" scolor="pppcccaaaooolll" role="img" aria-label="Megaminx image" data-i18n-aria-label="editor.previewAria"></canvas>
     </div>
     <!-- ファイル名の横にダウンロード（設定を決めてから押す並び）。広い画面ではファイル名と画像サイズを横に並べる -->
     <div class="row g-2 mt-2">
@@ -145,7 +155,7 @@
         <label class="form-label" for="imageSize" data-i18n="editor.imageSize">Image size (px)</label>
         <div class="input-group">
           <input onchange="imageChange();" id="imageSize" class="form-control" name="size" type="number" value="200" min="100" max="1000" step="1"><!-- max は js/megaminx.js が画面の幅で決め直す -->
-          <button id="imageSizeReset" class="btn btn-outline-secondary" type="button" data-i18n="common.reset">Reset</button>
+          <button id="imageSizeReset" class="btn btn-outline-secondary" type="button" data-i18n="common.reset" aria-label="Reset image size" data-i18n-aria-label="editor.resetImageSize">Reset</button>
         </div>
       </div>
     </div>
@@ -236,7 +246,7 @@
 
       <div class="mt-2">
         <label class="form-label" data-i18n="editor.faceColors">Face colors</label>
-        <button id="faceColorsReset" class="btn btn-outline-secondary btn-sm ms-2" type="button" data-i18n="common.reset">Reset</button>
+        <button id="faceColorsReset" class="btn btn-outline-secondary btn-sm ms-2" type="button" data-i18n="common.reset" aria-label="Reset face colors" data-i18n-aria-label="editor.resetFaceColors">Reset</button>
         <button id="faceColorsRotate" class="btn btn-outline-secondary btn-sm ms-1" type="button" title="Rotate face colors like U (y)" data-i18n-title="editor.rotateTitle">U &#8635;</button>
         <button id="faceColorsFlip" class="btn btn-outline-secondary btn-sm ms-1" type="button" title="Flip the puzzle upside down (U and D swap places)" data-i18n-title="editor.flipTitle" data-i18n="editor.flip">Flip</button>
       </div>
@@ -252,7 +262,7 @@
         <label class="form-label" for="border" data-i18n="editor.bodyColor">Body color</label>
         <div class="input-group">
           <input id="border" class="form-control" type="color" value="#000000" oninput="imageChange();">
-          <button class="btn btn-outline-secondary" type="button" onclick="document.getElementById('border').value = '#000000'; imageChange();" data-i18n="common.reset">Reset</button>
+          <button class="btn btn-outline-secondary" type="button" onclick="document.getElementById('border').value = '#000000'; imageChange();" data-i18n="common.reset" aria-label="Reset body color" data-i18n-aria-label="editor.resetBodyColor">Reset</button>
         </div>
       </div>
       <!-- 背景：透明 / 色を指定 の 1 つにまとめ、色を指定のときだけ色とリセットを出す（js/megaminx.js の render）。
@@ -266,11 +276,12 @@
           </select>
           <div id="bgColorBox" class="input-group" hidden>
             <input id="bgColor" class="form-control" type="color" value="#ffffff" oninput="imageChange();" data-i18n-aria-label="editor.bgColor" aria-label="Background color">
-            <button class="btn btn-outline-secondary" type="button" onclick="document.getElementById('bgColor').value = '#ffffff'; imageChange();" data-i18n="common.reset">Reset</button>
+            <button class="btn btn-outline-secondary" type="button" onclick="document.getElementById('bgColor').value = '#ffffff'; imageChange();" data-i18n="common.reset" aria-label="Reset background color" data-i18n-aria-label="editor.resetBgColor">Reset</button>
           </div>
         </div>
       </div>
     </div>
+    </main>
   </div>
   <script type="text/javascript" src="js/store.js"></script>
   <script type="text/javascript" src="js/i18n.js"></script>

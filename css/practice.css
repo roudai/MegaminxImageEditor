@@ -409,7 +409,10 @@
   color: var(--mx-success-text);
 }
 .practice-timer:focus-visible {
-  outline: none;
+  /* Tab で来たときだけ枠を出す（マウス・タッチで押したときは出ない） */
+  outline: 2px solid var(--mx-primary-text);
+  outline-offset: 4px;
+  border-radius: .5rem;
 }
 .practice-hint {
   color: var(--mx-text-600);

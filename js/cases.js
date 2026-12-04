@@ -90,6 +90,7 @@
 
     // 描く解像度は IMAGE_SIZE × devicePixelRatio。表示の大きさは CSS（.case-image：カードの幅に合わせて縮み、最大 IMAGE_SIZE）
     const canvas = el('canvas', 'case-image mx-auto mt-2 d-block');
+    canvas.setAttribute('aria-hidden', 'true'); // すぐ下にケース名があるので、画像は読み上げない
     const ratio = window.devicePixelRatio || 1;
     canvas.width = Math.round(IMAGE_SIZE * ratio);
     canvas.height = canvas.width;
