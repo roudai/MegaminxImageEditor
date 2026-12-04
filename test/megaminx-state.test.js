@@ -85,6 +85,20 @@ test('記法：不正な入力はエラー', () => {
   ['R X', 'x', 'z2', '(R U', 'R U)', "R2'2"].forEach((alg) => assert.throws(() => M.parseAlg(alg), SyntaxError, alg));
 });
 
+test('記法：回数は 99 まで、括弧を展開して 10000 手まで（大きな回数でタブが固まらないように）', () => {
+  assert.equal(M.parseAlg('(R)99').length, 99);
+  assert.equal(M.parseAlg("R99'").length, 1);
+  ['R100', '(R)100', "(R U)100'", '(R)99999999', 'R' + '9'.repeat(400)].forEach((alg) =>
+    assert.throws(() => M.parseAlg(alg), /Too many repetitions/, alg.slice(0, 20))
+  );
+  // 入れ子の括弧や長い列でも、上限を超えたところで止める（展開し終えるまで待たない）
+  assert.equal(M.parseAlg('((R U)50)99').length, 9900);
+  ['((R U)51)99', '(((R)99)99)99', 'R '.repeat(10001)].forEach((alg) =>
+    assert.throws(() => M.parseAlg(alg), /Algorithm is too long/, alg.slice(0, 20))
+  );
+  assert.equal(M.parseAlg('R '.repeat(10000)).length, 10000);
+});
+
 test("全体回転 y：y R y' = BR、y U y' = U", () => {
   assert.deepEqual(M.applyAlg("y R y'"), M.applyAlg('BR'));
   assert.deepEqual(M.applyAlg("y U y'"), M.applyAlg('U'));

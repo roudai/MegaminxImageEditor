@@ -44,6 +44,10 @@
       'editor.typeCase': 'Solve with algorithm',
       'editor.typeState': 'Set colors',
       'editor.typeAria': 'How to use the algorithm',
+      'editor.buttonsAria': 'Insert moves',
+      'editor.btnPrime': "Counterclockwise (')",
+      'editor.btnOpen': 'Open parenthesis',
+      'editor.btnClose': 'Close parenthesis',
       'editor.clear': 'Clear',
       'editor.colorPreset': 'Color preset',
       'editor.presetStandard': 'Standard',
@@ -93,6 +97,8 @@
       'parse.invalid': 'Invalid move: {move}',
       'parse.missing': 'Missing closing parenthesis',
       'parse.unmatched': 'Unmatched ")"',
+      'parse.tooMany': 'Too many repetitions (up to 99): {move}',
+      'parse.tooLong': 'The algorithm is too long (up to 10,000 moves after expanding parentheses)',
       // 一覧ページ
       'title.pllList': 'PLL - Megaminx Image Editor 2.0',
       'title.ollList': 'OLL - Megaminx Image Editor 2.0',
@@ -551,6 +557,10 @@
       'editor.typeCase': 'この手順で揃う状態',
       'editor.typeState': '色を直接指定',
       'editor.typeAria': '手順の扱い',
+      'editor.buttonsAria': '手順の記号を入れる',
+      'editor.btnPrime': "反時計回り（'）",
+      'editor.btnOpen': '括弧を開く',
+      'editor.btnClose': '括弧を閉じる',
       'editor.clear': 'クリア',
       'editor.colorPreset': '配色プリセット',
       'editor.presetStandard': '標準',
@@ -593,6 +603,8 @@
       'parse.invalid': '読めない記号があります：{move}',
       'parse.missing': '閉じ括弧 ) が足りません',
       'parse.unmatched': '対応する ( の無い ) があります',
+      'parse.tooMany': '回数が多すぎます（99 回まで）：{move}',
+      'parse.tooLong': '手順が長すぎます（括弧を展開して 10,000 手まで）',
       'title.pllList': 'PLL - Megaminx Image Editor 2.0',
       'title.ollList': 'OLL - Megaminx Image Editor 2.0',
       'list.pllHeading': 'PLL',
@@ -1096,6 +1108,9 @@
     if (m) return t('parse.invalid', { move: m[1] });
     if (message === 'Missing closing parenthesis') return t('parse.missing');
     if (message === 'Unmatched ")"') return t('parse.unmatched');
+    const many = /^Too many repetitions: (.*)$/.exec(message);
+    if (many) return t('parse.tooMany', { move: many[1] });
+    if (message === 'Algorithm is too long') return t('parse.tooLong');
     return message;
   }
 

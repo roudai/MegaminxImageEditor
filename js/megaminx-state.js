@@ -12,6 +12,7 @@
  *   y   = 全体をU軸まわりに回転（Uと同じ向き）。y' y2 y2' も可
  *   ( ... )  = グループ。直後に回数（例: (R U R' U')2）や ' （逆手順）を付けられる
  *   全角アポストロフィ ’ や全角括弧（）も可
+ *   回数は 99 まで、括弧を展開したあとの手数は 10000 手まで（超えたら SyntaxError。大きな回数でタブが固まらないように）
  *   大文字・小文字は区別しない（br = BR、Y = y）。DFR・DFL は DR・DL の別名（Dfr のような表記も読める）
  *   canonicalAlg(alg) で、記号を正しい表記（BR・DR・y など）に書き直した文字列にできる
  *   simplifyAlg(alg) で、続けて並んだ同じ面をまとめた手順にできる（R R' は消し、R R は R2 に。自分の手順を保存するとき）
@@ -130,6 +131,10 @@
     return normalize(alg).replace(new RegExp(FACE_PATTERN, 'gi'), canonicalFace);
   }
   const AMOUNT_RE = /(\d*)(')?(\d*)/y;
+  // 回数と、括弧を展開したあとの手数の上限。上限が無いと (R)99999999 のような入力（URL の ?alg= でも）で
+  // 配列を何億回もつなぎ、タブが固まる・落ちる（例外ではないので止められない）。ふつうの手順は数十手
+  const MAX_AMOUNT = 99;
+  const MAX_MOVES = 10000;
 
   function normalize(alg) {
     return String(alg)
@@ -152,13 +157,16 @@
     const m = AMOUNT_RE.exec(src);
     if (m[1] && m[3]) throw new SyntaxError('Invalid move: ' + JSON.stringify(src.slice(start, pos + m[0].length)));
     const digits = m[1] || m[3];
-    return { n: digits ? parseInt(digits, 10) : 1, prime: !!m[2], end: pos + m[0].length };
+    const n = digits ? parseInt(digits, 10) : 1;
+    if (n > MAX_AMOUNT) throw new SyntaxError('Too many repetitions: ' + JSON.stringify(src.slice(start, pos + m[0].length)));
+    return { n: n, prime: !!m[2], end: pos + m[0].length };
   }
 
   /** 手順文字列を [{face, turns}] に変換する（turns は時計回り72°単位で 0..4） */
   function parseAlg(alg) {
     const src = normalize(alg);
     let pos = 0;
+    const tooLong = () => new SyntaxError('Algorithm is too long');
 
     function seq(depth) {
       let out = [];
@@ -180,6 +188,7 @@
           const inner = seq(depth + 1);
           const a = readAmount(src, pos, start);
           pos = a.end;
+          if (out.length + inner.length * a.n > MAX_MOVES) throw tooLong();
           let group = [];
           for (let i = 0; i < a.n; i++) group = group.concat(inner);
           out = out.concat(a.prime ? invertMoves(group) : group);
@@ -194,6 +203,7 @@
         const a = readAmount(src, pos + fm[0].length, pos);
         pos = a.end;
         const n = a.prime ? -a.n : a.n;
+        if (out.length >= MAX_MOVES) throw tooLong();
         out.push({ face: canonicalFace(fm[0]), turns: ((n % 5) + 5) % 5 });
       }
     }

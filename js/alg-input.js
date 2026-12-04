@@ -20,6 +20,8 @@
 
   const BUTTONS = ['U', 'F', 'R', 'L', 'BR', 'BL', 'DR', 'DL', 'DBR', 'DBL', 'B', 'D', 'y', "'", '2', '(', ')'];
   const SUFFIXES = ["'", '2', ')'];
+  // 記号だけのボタンの読み上げの名前（読み上げの設定によっては記号を読まないため）
+  const BUTTON_LABELS = { "'": 'editor.btnPrime', '(': 'editor.btnOpen', ')': 'editor.btnClose' };
 
   const input = $('alg');
   const preset = $('algPreset');
@@ -56,6 +58,7 @@
       button.type = 'button';
       button.className = 'btn btn-outline-secondary btn-sm me-1 mb-1';
       button.textContent = token;
+      if (BUTTON_LABELS[token]) I.set(button, BUTTON_LABELS[token], null, 'aria-label');
       button.addEventListener('click', () => addToken(token));
       container.append(button);
     });
@@ -173,7 +176,9 @@
     });
   }
 
-  function selectCase(set, c) {
+  // options.keepScheme：配色を変えない（再読み込みで戻すとき。配色は設定として保存してあり、もう戻っているため。
+  // 変えると、OLL を選んだまま Custom にした・PLL を選んだまま OLL 配色にした配色が上書きされる）
+  function selectCase(set, c, options) {
     const keepType = selected() !== null;
     showSet(set.key);
     Object.values(SETS).forEach((other) => {
@@ -183,7 +188,7 @@
     fillCases(set, c.group);
     set.case.value = c.name;
     $('fname').value = `${set.key}-${c.name}.png`;
-    applySetScheme(set);
+    if (!(options && options.keepScheme)) applySetScheme(set);
     if (keepType) onTypeChange(); // 手順を入れて再描画する（編集中の内容は捨てる）
     else setAlgType('case');
     setMyAlgMessage('');
@@ -436,6 +441,14 @@
   function showParseError(make) {
     const was = parseError;
     parseError = make;
+    // 読み上げで、入力欄がエラーであることと、その文（#myAlgMessage）を伝える
+    if (make) {
+      input.setAttribute('aria-invalid', 'true');
+      input.setAttribute('aria-describedby', 'myAlgMessage');
+    } else {
+      input.removeAttribute('aria-invalid');
+      input.removeAttribute('aria-describedby');
+    }
     if (make) setMyAlgMessage(make, 'error');
     else if (was) setMyAlgMessage(''); // 読めるようになったらエラーを消す（保存のメッセージなどは消さない）
   }
@@ -497,6 +510,7 @@
   ['input', 'keyup', 'mouseup', 'touchend', 'select', 'focus', 'blur'].forEach((type) => input.addEventListener(type, rememberCaret));
   document.addEventListener('selectionchange', rememberCaret);
   input.addEventListener('keydown', (e) => {
+    if (e.isComposing || e.keyCode === 229) return; // 日本語入力の変換を確定する Enter では保存しない
     if (e.key === 'Enter' && !$('myAlgSave').disabled) saveMyAlg();
   });
   typeRadios.forEach((r) => r.addEventListener('change', onTypeChange));
@@ -656,7 +670,7 @@
   function restoreSession(s) {
     const set = SETS[s.set];
     const c = set && typeof s.name === 'string' ? findCase(set, s.name) : null;
-    if (c) selectCase(set, c); // ケース・グループ・PLL / OLL の配色（ファイル名もここで入る）
+    if (c) selectCase(set, c, { keepScheme: true }); // ケース・グループ（ファイル名もここで入る）。配色は保存した設定のまま
     else if (SETS[s.shownSet]) showSet(s.shownSet);
     setAlgType(s.type); // 手順・種類をそろえる（ケースの手順が入るので、このあと覚えた手順で上書きする）
     input.value = s.alg;
