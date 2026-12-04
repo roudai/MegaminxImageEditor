@@ -116,10 +116,16 @@
   }
   // 選んでいるグループ（覚える順なら段階の key "s9" など）。保存は prefs.groups[set]（段階は prefs.groups[set + '-stage'] に番号で）
   const groupsKey = (set) => (byStage(set) ? set + '-stage' : set);
+  // 今の範囲（OLL の No Dot・Dot・すべて）に無いグループは使わない（保存した選択は残すので、範囲を戻せばまた効く）。
+  // 範囲を切り替えて、選んだグループが画面に出ないまま絞り込みに残り「出せるケースがありません」にならないように。
+  // 今の範囲に選んだグループが 1 つも無ければ、選んでいない（すべて）とみなす
   const chosenGroups = (set) => {
     const list = prefs.groups && Array.isArray(prefs.groups[groupsKey(set)]) ? prefs.groups[groupsKey(set)] : [];
     if (!list.length) return null;
-    return new Set(byStage(set) ? list.map((n) => 's' + n) : list);
+    const stage = byStage(set);
+    const keys = new Set(inScope(set).map((c) => CS.keyOf(c, stage)));
+    const chosen = new Set((stage ? list.map((n) => 's' + n) : list).filter((k) => keys.has(k)));
+    return chosen.size ? chosen : null;
   };
   const inSelection = (set) => {
     const chosen = chosenGroups(set);
@@ -854,12 +860,24 @@
   let holdTimer = null;
   let ignoreRelease = false;
 
+  let holdPointer = null; // 長押しを始めた指（pointerId）。ほかの指を離してもスタートしないように
   function clearHold() {
     clearTimeout(holdTimer);
     holding = false;
     ready = false;
+    holdPointer = null;
     timerEl.classList.remove('holding', 'ready');
   }
+  // 押したまま別のタブ・ウィンドウに移ると離したこと（keyup・pointerup）が届かないので、長押しの状態を消す
+  // （残ると緑の「準備完了」のままになり、戻って 1 回押しただけで長押しなしにスタートする）
+  function abandonHold() {
+    ignoreRelease = false;
+    if (holding) clearHold();
+  }
+  window.addEventListener('blur', abandonHold);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') abandonHold();
+  });
 
   function fullDown() {
     if (!current) return;
@@ -1315,7 +1333,7 @@
   const showAvg = (a) => (a === undefined ? '–' : a === null ? 'DNF' : format(a));
 
   function recordFull(sec, pen) {
-    // スクランブルは短い形（wca-scramble.js の encode。WCA は 13 文字、新方式は 11 文字）で記録する。形式が違うときだけ全文
+    // スクランブルは短い形（wca-scramble.js の encode。WCA は 13 文字、新方式は 12 文字）で記録する。形式が違うときだけ全文
     const code = window.WcaScramble.encode(current.scramble);
     const rec = code
       ? { at: Date.now(), sec: sec, penalty: pen || '', s: code }
@@ -1350,6 +1368,8 @@
     head.append(el('span', 'practice-result-time', showTime(rec)));
     // ペナルティの切り替え（OK / +2 / DNF）。あとから変えられる
     const seg = el('div', 'practice-segment');
+    seg.setAttribute('role', 'group'); // ほかの切り替え（segment）と同じく、まとまりと選んでいるものを読み上げで伝える
+    I.set(seg, 'practice.penalty', null, 'aria-label');
     [
       ['', 'practice.penaltyOk'],
       ['+2', null],
@@ -1360,6 +1380,7 @@
       if (key) I.set(b, key);
       else b.textContent = value;
       b.classList.toggle('active', rec.penalty === value);
+      b.setAttribute('aria-pressed', String(rec.penalty === value));
       b.addEventListener('click', () => {
         const updated = updateFull(rec, { penalty: value });
         recheckBadges();
@@ -1710,14 +1731,22 @@
     } catch (err) {
       // 取れなくても動作は続ける
     }
-    if (isFull()) fullDown();
-    else press();
+    if (isFull()) {
+      if (holding && holdPointer !== null && holdPointer !== e.pointerId) return; // 長押し中に別の指で触れた
+      fullDown();
+      if (holding && holdPointer === null) holdPointer = e.pointerId;
+    } else press();
   });
-  stageEl.addEventListener('pointerup', () => {
-    if (isFull()) fullUp();
+  // 長押しを始めた指を離したときだけスタートする（2 本目の指を離しただけで始めないように）。
+  // インスペクションを始めた押し下げ（ignoreRelease）の指を離したときは、fullUp がそれを消す
+  const ownPointer = (e) => holdPointer === null || holdPointer === e.pointerId;
+  stageEl.addEventListener('pointerup', (e) => {
+    if (isFull() && ownPointer(e)) fullUp();
   });
-  stageEl.addEventListener('pointercancel', () => {
-    if (isFull()) clearHold();
+  stageEl.addEventListener('pointercancel', (e) => {
+    if (!isFull() || !ownPointer(e)) return;
+    ignoreRelease = false; // インスペクションを始めた押し下げが中断されたとき、次の長押しを離してもスタートしない、にならないように
+    clearHold();
   });
   timerEl.addEventListener('keydown', (e) => {
     if (e.key === 'Enter') e.preventDefault(); // ボタンの Enter で押した扱いにしない

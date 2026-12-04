@@ -134,6 +134,11 @@
       confirmingAll = false;
       deleteMessage = null;
     }
+    // 期間を変えたら、削除の確認は取り消す（押していない確認が、切り替えた先で出たままにならないように）
+    if (next.period && next.period !== view.period) {
+      confirmingDelete = false;
+      confirmingAll = false;
+    }
     // 種類・期間・表を変えたら 1 ページ目に戻す
     if (['set', 'period', 'tab'].some((k) => k in next && next[k] !== view[k])) page = 1;
     if (['set', 'period'].some((k) => k in next && next[k] !== view[k])) trendEnd = 0; // 推移のグラフは最新に戻す
@@ -835,7 +840,12 @@
         I.set(label, col.label);
         if (col.title) I.set(b, col.title, { n: RECENT }, 'title');
         b.append(label);
-        if (view.sort === col.key) b.append(el('span', 'stats-sort-mark', view.desc ? ' ▼' : ' ▲'));
+        if (view.sort === col.key) {
+          const mark = el('span', 'stats-sort-mark', view.desc ? ' ▼' : ' ▲');
+          mark.setAttribute('aria-hidden', 'true'); // 並びの向きは th の aria-sort で伝える
+          b.append(mark);
+          th.setAttribute('aria-sort', view.desc ? 'descending' : 'ascending');
+        }
         b.addEventListener('click', () => change(view.sort === col.key ? { desc: !view.desc } : { sort: col.key, desc: col.num }));
         th.append(b);
       }
@@ -846,6 +856,7 @@
     const list = sortRows(rows(log));
     // 期間内に記録が無ければ表のパネルごと隠す（「まだ記録がありません。」はグラフの側だけに出す）
     $('statsTablePanel').hidden = !list.length;
+    $('statsTable').closest('.table-responsive').hidden = false; // 記録の一覧で 0 件にして隠した表を戻す（showTablePanel）
     const display = P.displaySettings(view.set);
     const ratio = window.devicePixelRatio || 1;
     $('statsBody').replaceChildren(
@@ -936,7 +947,8 @@
   };
   const showAvg = (a) => (a === undefined ? '–' : a === null ? 'DNF' : fmt(a));
 
-  function renderFullCards(recs) {
+  // recs：期間内の記録、all：すべての記録（「現在の aoN」はグラフ・一覧と同じく、期間より前の記録も使う）
+  function renderFullCards(recs, all) {
     const card = (labelKey, value, sub) => {
       const c = el('div', 'stats-card');
       const label = el('div', 'stats-card-label');
@@ -948,7 +960,7 @@
     const best = P.bestSingle(recs);
     const mean = P.meanTime(recs);
     const dnf = recs.filter((r) => P.effectiveTime(r) === null).length;
-    const ao = (n) => card('practice.bestAo' + n, showAvg(P.bestAverage(recs, n)), I.t('stats.current', { t: showAvg(P.average(recs, n)) }));
+    const ao = (n) => card('practice.bestAo' + n, showAvg(P.bestAverage(recs, n)), I.t('stats.current', { t: showAvg(P.average(all, n)) }));
     // 6 枚（広い画面は 3 列 × 2 段。css の .stats-cards.full）
     $('statsCards').replaceChildren(
       card('stats.count', String(recs.length), dnf ? I.t('stats.dnfCount', { n: dnf }) : ''),
@@ -1125,11 +1137,32 @@
     renderTitles();
   }
 
+  // 記録の一覧の表のパネル：期間内に記録が無ければパネルごと隠す。ただし削除の知らせがあるあいだは、表だけを隠してパネルは残す
+  // （すべて削除した・期間内の最後の 1 件を消したときに、知らせと「元に戻す」が見えるように）
+  function showTablePanel(recs) {
+    $('statsTablePanel').hidden = !recs.length && !deleteMessage;
+    $('statsTable').closest('.table-responsive').hidden = !recs.length;
+  }
+
   // recs：期間内の記録すべて、shown：今のページに出している記録
   function renderDeleteBar(recs, shown) {
     const bar = $('statsDeleteBar');
     bar.hidden = false;
     bar.replaceChildren();
+    // 削除の知らせを読み上げで伝える（バーは描くたびに作り直すので、残しておく別の欄に同じ文を入れる）
+    const live = $('statsDeleteLive');
+    if (live) {
+      if (deleteMessage) I.set(live, deleteMessage.key, deleteMessage.params);
+      else {
+        delete live.dataset.i18n;
+        live.textContent = '';
+      }
+    }
+    // 記録が 0 件になった（すべて削除した など）：知らせと「元に戻す」だけを出す
+    if (!recs.length) {
+      appendDeleteMessage(bar);
+      return;
+    }
     // 期間を変えて見えなくなった記録は選択から外す
     const visible = new Set(recs.map((r) => r.at));
     [...selected].forEach((at) => {
@@ -1173,6 +1206,7 @@
         render();
       });
       bar.append(text, yes, no);
+      setTimeout(() => no.focus()); // 間違って消さないよう、最初のフォーカスはキャンセル（すべて削除と同じ）
       return;
     }
     // スマホでは記録の一覧（ソルブ・PLL・OLL）の見出しを隠すので、「すべて選ぶ」をここに出す
@@ -1214,6 +1248,11 @@
       });
       bar.append(all);
     }
+    appendDeleteMessage(bar);
+  }
+
+  // 削除の知らせ（外したバッジ）と「元に戻す」
+  function appendDeleteMessage(bar) {
     if (deleteMessage) {
       const msg = el('span', 'stats-delete-message');
       I.set(msg, deleteMessage.key, deleteMessage.params);
@@ -1268,7 +1307,7 @@
     });
     head.append(el('th', 'stats-shrink'));
     $('statsHead').replaceChildren(head);
-    $('statsTablePanel').hidden = !recs.length; // 期間内に記録が無ければ表のパネルごと隠す（削除のバーも出さない）
+    showTablePanel(recs);
     renderDeleteBar(recs, shown);
     renderPager(recs);
     // その時点の平均は期間に関係なく、それまでの記録から出す
@@ -1362,7 +1401,7 @@
     });
     head.append(el('th'));
     $('statsHead').replaceChildren(head);
-    $('statsTablePanel').hidden = !recs.length; // 期間内に記録が無ければ表のパネルごと隠す（削除のバーも出さない）
+    showTablePanel(recs);
     renderDeleteBar(recs, shown);
     renderPager(recs);
     $('statsBody').replaceChildren(
@@ -1448,7 +1487,7 @@
     if (full) {
       const all = ownLog(); // 読むたびに別のオブジェクトになるので1回だけ読む
       const recs = all.filter((r) => r.at >= from());
-      renderFullCards(recs);
+      renderFullCards(recs, all);
       renderChart(all);
       renderFullTable(recs, all);
       return;
@@ -1684,6 +1723,11 @@
   // ログインしてクラウドの記録が入ったとき（ページの読み直し）以外にも、別タブで練習したら反映する
   window.addEventListener('storage', (e) => {
     if (!e.key || e.key.indexOf('megaminx-image-editor:') !== 0) return;
+    // 削除の確認中に記録が変わったら、確認を取り消す（確認したあとに増えた記録まで消さないように）
+    if (e.key === 'megaminx-image-editor:practice') {
+      confirmingDelete = false;
+      confirmingAll = false;
+    }
     render();
     if (T) T.update();
     renderTitles();
