@@ -774,8 +774,13 @@ async function main() {
       await authSdk.deleteUser(current);
     } catch (e) {
       if (!e || e.code !== 'auth/requires-recent-login') throw e;
-      await reauth();
-      await authSdk.deleteUser(current);
+      try {
+        await reauth();
+        await authSdk.deleteUser(current);
+      } catch (e2) {
+        if (e2) e2.dataDeleted = true; // データはもう消えている（削除の欄で「削除していません」と出さないように）
+        throw e2;
+      }
     }
     try {
       localStorage.removeItem(SYNCED_KEY);
@@ -797,6 +802,7 @@ async function main() {
       name: user ? user.displayName || user.email || '' : '',
     }),
     deleteAccount: deleteAccount,
+    inAppErrors: IN_APP_ERRORS, // ポップアップを開けないエラー（削除の欄でも同じ案内を出す。js/privacy.js）
   };
 
   render(); // 前回ログインしていたならアイコンを先に出す

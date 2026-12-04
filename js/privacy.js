@@ -27,7 +27,7 @@
       delete m.dataset.i18n;
       return;
     }
-    m.className = `small mt-2 ${kind === 'error' ? 'text-danger' : 'text-success'}`;
+    m.className = `small mt-2 delete-msg-${kind || 'ok'}`; // error・ok・info（privacy.html の CSS）
     I.set(m, key, params);
   }
 
@@ -86,17 +86,26 @@
     );
   }
 
+  // もう一度のログイン（データを消す前）で失敗したときの文。このときは何も消えていない
+  function failureKey(code) {
+    if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') return 'privacy.reauthCancelled';
+    // ポップアップを開けない（アプリの中のブラウザなど）。ログインのボタンと同じエラー（js/cloud-sync.js の IN_APP_ERRORS）
+    if ((window.CloudSync.inAppErrors || []).includes(code)) return 'privacy.reauthInApp';
+    if (code === 'auth/user-mismatch') return 'privacy.reauthMismatch';
+    return 'privacy.failed';
+  }
+
   async function deleteNow() {
     busy = true;
     renderDelete();
-    setMessage('privacy.deleting');
+    setMessage('privacy.deleting', 'info');
     try {
       await window.CloudSync.deleteAccount({ clearLocal: clearLocal });
       confirming = false;
       setMessage(clearLocal ? 'privacy.deletedAll' : 'privacy.deletedKeepLocal');
     } catch (e) {
       const code = (e && (e.code || e.message)) || 'unknown';
-      setMessage(code === 'auth/popup-closed-by-user' ? 'privacy.reauthCancelled' : 'privacy.failed', 'error', { code: code });
+      setMessage(e && e.dataDeleted ? 'privacy.failed' : failureKey(code), 'error', { code: code });
     } finally {
       busy = false;
       renderDelete();

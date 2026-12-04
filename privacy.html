@@ -35,6 +35,10 @@
       font-size: .925rem;
       line-height: 1.75;
     }
+    /* 削除の欄の知らせ：ダークモードでも読める色（共通の変数。Bootstrap の text-danger / text-success はダークでも暗いまま） */
+    .delete-msg-error { color: var(--mx-danger-text); }
+    .delete-msg-ok { color: var(--mx-success-text); }
+    .delete-msg-info { color: var(--mx-text-600); }
     .delete-card {
       border: 1px solid var(--mx-line-300);
       border-radius: .75rem;
@@ -85,7 +89,9 @@
           <li>メールアドレス</li>
           <li>プロフィール写真</li>
           <li>アカウントを見分けるための ID</li>
+          <li>ログインに使ったサービス（Google・Facebook・GitHub のどれか）</li>
         </ul>
+        <p>Facebook でログインしたときは、写真を表示するために、Facebook から一時的に受け取る許可（アクセストークン）で写真の URL を取得します。この許可は保存しません。</p>
 
         <h2>2. 保存する情報</h2>
         <p>ログインしている間、どの端末でも同じ状態で使えるように、次の内容をアカウントに保存します。</p>
@@ -94,12 +100,14 @@
           <li>PLL・OLL の習得状況と一覧の絞り込み</li>
           <li>保存した自分の手順</li>
           <li>表示する言語</li>
-          <li>練習の記録（解いたタイム・日時・ケース・判定、ソルブのスクランブルとペナルティ）と練習の設定</li>
-          <li>称号とバッジ（取ったバッジと日時、称号の代わりに表示するバッジ、練習した回数・日数の累計）</li>
+          <li>練習の記録（PLL・OLL・LL・ソルブ。解いたタイム・日時・ケース・判定・ヒントを見たか、ソルブのスクランブルとペナルティ）と、練習や記録のページの設定</li>
+          <li>称号とバッジ（取ったバッジと日時、称号の代わりに表示するバッジ、練習した回数・日数・続けて練習した日数、出会ったケース）</li>
+          <li>端末の間で合わせるため、それぞれを変えた日時</li>
         </ul>
+        <p>保存した内容は、ご自身で削除するまで保存します。練習の記録には件数の上限があり、超えると古いものから削除されます（<a href="terms">利用規約</a>）。</p>
 
         <h2>3. 使い方</h2>
-        <p>受け取った情報は、ログインの状態の表示（名前・写真・ログイン方法）と、上の内容の保存・読み込みのためだけに使います。広告や分析には使いません。</p>
+        <p>受け取った情報は、ログインの状態の表示（名前・メールアドレス・写真・ログイン方法）、同じメールアドレスで別のサービスからログインしたときに同じアカウントにつなぐための確認、上の内容の保存・読み込みのためだけに使います。広告や分析には使いません。</p>
 
         <h2>4. 保存先と第三者への提供</h2>
         <p>情報は Google が提供する Firebase（Authentication・Cloud Firestore）に保存します。法令に基づく場合を除き、第三者に提供・販売することはありません。保存した内容は本人だけが読み書きできるように設定しています。</p>
@@ -111,7 +119,7 @@
 
         <h2 id="delete-ja">6. データの削除</h2>
         <p>下の「アカウントのデータを削除」から、いつでもご自身で削除できます。アカウントに保存した内容と、ログインに使うアカウントの情報（名前・メールアドレス・写真・ID）がすべて削除され、元に戻すことはできません。アカウントは VisualCube Editor と共通なので、VisualCube Editor に保存した内容とそのログインも一緒に削除されます。お使いのブラウザに保存された内容（習得状況・練習の記録・バッジ・設定）も一緒に削除するかを選べます（言語とテーマの設定は残ります）。残した場合は、そのブラウザでログインせずに使い続けられ、もう一度ログインするとその内容が新しいアカウントに保存されます。</p>
-        <p>削除できない場合は、<a href="https://forms.gle/MCbWH7WiTSkLho618">データの削除・個人情報のお問い合わせフォーム</a>からご連絡ください。確認のうえ削除します。Facebook の設定画面から本サイトとの連携を解除することもできます。</p>
+        <p>削除できない場合は、<a href="https://forms.gle/MCbWH7WiTSkLho618">データの削除・個人情報のお問い合わせフォーム</a>からご連絡ください。確認のうえ削除します。各サービス（Google・Facebook・GitHub）の設定画面で本サイトとの連携を解除しても、本サイトに保存した内容は削除されません。削除するには下の「アカウントのデータを削除」をお使いください。</p>
 
         <h2>7. お問い合わせ</h2>
         <p>データの削除や個人情報については、<a href="https://forms.gle/MCbWH7WiTSkLho618">お問い合わせフォーム</a>からご連絡ください（返事はフォームに入力されたメールアドレスに送ります）。不具合や要望は <a href="https://github.com/roudai/MegaminxImageEditor/issues">GitHub の Issues</a> にお寄せください。Issues は公開されるので、メールアドレスなどの個人情報は書かないでください。</p>
@@ -134,7 +142,9 @@
           <li>Your email address</li>
           <li>Your profile picture</li>
           <li>An ID that identifies your account</li>
+          <li>The service you signed in with (Google, Facebook or GitHub)</li>
         </ul>
+        <p>When you sign in with Facebook, we use a temporary permission (an access token) from Facebook to get the URL of your picture so we can show it. We do not store this permission.</p>
 
         <h2>2. Information we store</h2>
         <p>While you are signed in, we save the following to your account so you can use the same settings on any device:</p>
@@ -143,12 +153,14 @@
           <li>Your PLL / OLL learning progress and list filters</li>
           <li>Algorithms you saved as your own</li>
           <li>Your display language</li>
-          <li>Your practice records (solve times, dates, cases and results, plus full-solve scrambles and penalties) and practice settings</li>
-          <li>Titles and badges (the badges you earned and when, the badge you show instead of your title, and your total practice count and days)</li>
+          <li>Your practice records (PLL, OLL, LL and full solves: solve times, dates and times, cases, results and whether you used the hint, plus full-solve scrambles and penalties) and the settings of the Practice and Stats pages</li>
+          <li>Titles and badges (the badges you earned and when, the badge you show instead of your title, your practice count, days and streak, and the cases you have met)</li>
+          <li>When each of these was last changed, to keep your devices in sync</li>
         </ul>
+        <p>We keep what you save until you delete it. Practice records have a limit on how many are kept; beyond it, the oldest are removed first (see the <a href="terms">Terms of Use</a>).</p>
 
         <h2>3. How we use it</h2>
-        <p>We use this information only to show your sign-in status (name, picture and sign-in method) and to save and load the items above. We do not use it for advertising or analytics.</p>
+        <p>We use this information only to show your sign-in status (name, email address, picture and sign-in method), to check that it is you when you sign in with another service using the same email address so that both lead to the same account, and to save and load the items above. We do not use it for advertising or analytics.</p>
 
         <h2>4. Where it is stored and sharing</h2>
         <p>The information is stored in Firebase (Authentication and Cloud Firestore), provided by Google. We do not share or sell it to third parties except as required by law. Your saved data can be read and written only by you.</p>
@@ -160,7 +172,7 @@
 
         <h2 id="delete-en">6. Deleting your data</h2>
         <p>You can delete your data at any time with "Delete my account data" below. Everything saved to your account and your sign-in account information (name, email address, picture and ID) will be permanently deleted. Since the account is shared with VisualCube Editor, what you saved in VisualCube Editor and your sign-in there are deleted too. You can choose whether to also delete what is stored in your browser (progress, practice records, badges and settings; your language and theme settings stay). If you keep it, you can go on using the site in that browser without signing in, and signing in again will save it to a new account.</p>
-        <p>If you cannot delete it yourself, please use the <a href="https://forms.gle/MCbWH7WiTSkLho618">data deletion and privacy request form</a> and we will delete it after confirmation. You can also remove the site from the apps connected to your Facebook account in Facebook's settings.</p>
+        <p>If you cannot delete it yourself, please use the <a href="https://forms.gle/MCbWH7WiTSkLho618">data deletion and privacy request form</a> and we will delete it after confirmation. Removing the site from the connected apps in your Google, Facebook or GitHub settings does not delete what you saved on the site; to delete it, use "Delete my account data" below.</p>
 
         <h2>7. Contact</h2>
         <p>For data deletion or privacy questions, please use the <a href="https://forms.gle/MCbWH7WiTSkLho618">request form</a> (we reply to the email address you enter there). For bugs and requests, please use <a href="https://github.com/roudai/MegaminxImageEditor/issues">GitHub Issues</a>. Issues are public, so please do not include your email address or other personal information.</p>
