@@ -748,23 +748,33 @@ async function main() {
 
   // ---- アカウントのデータの削除（privacy.html から使う）----
   const PROVIDER_KEYS = { 'google.com': 'google', 'github.com': 'github', 'facebook.com': 'facebook' };
+  const RECENT_LOGIN_MS = 4 * 60 * 1000; // これより前のログインなら、削除の前にもう一度ログインしてもらう（Firebase の求める 5 分より少し短く）
   async function deleteAccount(options) {
     const clearLocal = !!(options && options.clearLocal);
     const current = auth && auth.currentUser;
     if (!current) throw new Error('not signed in');
+    // もう一度ログインしてもらう（ログインしたときと同じサービスで）
+    const reauth = () => {
+      const p = (current.providerData || []).map((d) => PROVIDER_KEYS[d.providerId]).find(Boolean);
+      return authSdk.reauthenticateWithPopup(current, providers[p || 'google']());
+    };
+    // Firebase はアカウントの削除に直近（約 5 分以内）のログインを求める。しばらく前にログインしたなら、データを消す前に
+    // もう一度ログインしてもらう（データを消したあとでアカウントを消せず、データだけ消えて「中止しました」と出ないように）。
+    // ここで閉じられたら何も消さずに中止になる
+    const token = await current.getIdTokenResult();
+    if (Date.now() - Date.parse(token.authTime) > RECENT_LOGIN_MS) await reauth();
     ready = false; // 削除中・削除後にクラウドへ書き戻さない
     clearTimeout(timer);
     timer = null;
-    // 同じアカウントで使っているアプリの保存先（users/{uid}/apps の下）をすべて消す
+    // 同じアカウントで使っているアプリ（VisualCube Editor など）の保存先（users/{uid}/apps の下）をすべて消す
     const docs = await dbSdk.getDocs(dbSdk.collection(db, 'users', current.uid, 'apps'));
     await Promise.all(docs.docs.map((d) => dbSdk.deleteDoc(d.ref)));
-    // ログインのアカウントを消す（しばらく前にログインした場合は、もう一度ログインしてもらってから）
+    // ログインのアカウントを消す（上で確かめたあとに時間がたって、それでも求められたときは、もう一度ログインしてもらってから）
     try {
       await authSdk.deleteUser(current);
     } catch (e) {
       if (!e || e.code !== 'auth/requires-recent-login') throw e;
-      const p = (current.providerData || []).map((d) => PROVIDER_KEYS[d.providerId]).find(Boolean);
-      await authSdk.reauthenticateWithPopup(current, providers[p || 'google']());
+      await reauth();
       await authSdk.deleteUser(current);
     }
     try {
@@ -820,4 +830,8 @@ async function main() {
 main().catch(() => {
   // 読み込めなければ（オフラインなど）ログインのボタンを出さずに今までどおり動く
   if (box) box.replaceChildren();
+  // CloudSync は読み込む前に作っているので消して知らせる（プライバシーポリシーの削除の欄が「確認しています…」のまま止まらず、
+  // 「今はログインの機能を使えません」になるように。js/privacy.js）
+  delete window.CloudSync;
+  window.dispatchEvent(new CustomEvent('cloud-sync-change'));
 });
