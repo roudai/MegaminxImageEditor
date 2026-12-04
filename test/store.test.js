@@ -137,6 +137,53 @@ test('merge：外したバッジ（titles.revoked）は、それより前に取�
   assert.deepEqual(t.revoked, { fullSub60: 40, fullSub30: 30 });
 });
 
+test('merge：練習の累計（titles.stats）は、最後に練習した日が同じなら連続の日数は大きい方。違えば新しい日の方', () => {
+  const stats = (lastDay, run) => ({ titles: { earned: {}, stats: { reps: 1, days: 1, lastDay: lastDay, run: run, bestRun: run } } });
+  // 2 台とも合わせる前に同じ日に練習した：10 日連続が片方の 1 日目で減らない（どちらが新しくても）
+  assert.equal(Store.merge({ data: stats('2026-12-04', 1), updated: { titles: 20 } }, { data: stats('2026-12-04', 10), updated: { titles: 10 } }).data.titles.stats.run, 10);
+  assert.equal(Store.merge({ data: stats('2026-12-04', 10), updated: { titles: 20 } }, { data: stats('2026-12-04', 1), updated: { titles: 10 } }).data.titles.stats.run, 10);
+  // 日が違えば新しい日の方（途切れたあとの 1 日目）
+  const t = Store.merge({ data: stats('2026-12-04', 1), updated: { titles: 20 } }, { data: stats('2026-12-01', 10), updated: { titles: 10 } }).data.titles.stats;
+  assert.equal(t.run, 1);
+  assert.equal(t.lastDay, '2026-12-04');
+});
+
+test('set / replace：書けなかったとき（容量の超過）は時刻も store-change も変えず、store-error を出す', () => {
+  const events = [];
+  global.window = { dispatchEvent: (e) => events.push(e.type) };
+  global.CustomEvent = class {
+    constructor(type, init) {
+      this.type = type;
+      this.detail = init && init.detail;
+    }
+  };
+  try {
+    withStorage({ 'megaminx-image-editor:updated': JSON.stringify({ practice: 5, settings: 7 }) }, (ls) => {
+      const setItem = ls.setItem;
+      // practice だけ書けない（大きな値で容量を超えた）
+      ls.setItem = (k, v) => {
+        if (k === 'megaminx-image-editor:practice') throw new Error('QuotaExceededError');
+        setItem(k, v);
+      };
+      Store.set('practice', { log: [] });
+      assert.equal(Store.get('practice'), null); // 中身は前のまま
+      assert.equal(JSON.parse(ls.getItem('megaminx-image-editor:updated')).practice, 5); // 時刻も前のまま
+      assert.deepEqual(events, ['store-error']);
+      // ほかの名前はふつうに書ける
+      Store.set('settings', { preset: 'oll' });
+      assert.deepEqual(events, ['store-error', 'store-change']);
+      // replace：書けなかった名前は前の時刻のまま、書けた名前は snapshot の時刻
+      Store.replace({ data: { practice: { log: [] }, settings: { preset: 'standard' } }, updated: { practice: 100, settings: 100 } });
+      assert.deepEqual(JSON.parse(ls.getItem('megaminx-image-editor:updated')), { practice: 5, settings: 100 });
+      assert.deepEqual(Store.get('settings'), { preset: 'standard' });
+      assert.equal(events.filter((t) => t === 'store-error').length, 2);
+    });
+  } finally {
+    delete global.window;
+    delete global.CustomEvent;
+  }
+});
+
 test('toCloud / fromCloud：PLL・OLL・ソルブの記録を種類ごとの短い形に分け、読んだら元に戻す', () => {
   const log = [
     { at: 5, set: 'oll', name: '16B+', sec: 12.34, status: 'learned', hint: false },

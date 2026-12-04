@@ -294,31 +294,8 @@ async function main() {
     if (key !== 'account.localReplaced' && key !== 'account.signedOutCleared') return;
     toast(key);
   }
-  // 画面の下の知らせ（練習ページのバッジの知らせと同じ形。css/common.css の .site-toast）。× か 10 秒で閉じる
-  function toast(key) {
-    let box = document.getElementById('siteToast');
-    if (!box) {
-      box = el('div', 'site-toast');
-      box.id = 'siteToast';
-      box.setAttribute('role', 'status');
-      document.body.append(box);
-    }
-    const text = el('div', 'site-toast-text');
-    I.set(text, key);
-    const close = el('button', 'site-toast-close');
-    close.type = 'button';
-    close.textContent = '×';
-    I.set(close, 'practice.toastClose', null, 'aria-label');
-    const hide = () => {
-      box.classList.remove('show');
-      if (box.contains(document.activeElement)) document.activeElement.blur();
-    };
-    close.addEventListener('click', hide);
-    box.replaceChildren(close, text);
-    requestAnimationFrame(() => box.classList.add('show'));
-    clearTimeout(box.hideTimer);
-    box.hideTimer = setTimeout(hide, 10000);
-  }
+  // 画面の下の知らせ（js/navbar.js の SiteToast。× か 10 秒で閉じる）
+  const toast = (key) => window.SiteToast && window.SiteToast.show(key);
 
   function fail(e) {
     errorCode = (e && (e.code || e.message)) || 'unknown';

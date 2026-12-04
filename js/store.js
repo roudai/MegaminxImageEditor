@@ -4,6 +4,9 @@
  *
  *   Store.get(name)              値を読む（JSON として読めなければ文字列のまま。無ければ null）
  *   Store.set(name, value)       値を書く（前と同じなら何もしない）。更新時刻を記録し、window に 'store-change' を通知する。
+ *                                  書けなかったとき（容量の超過など）は時刻も通知も変えず、window に 'store-error' を出す
+ *                                  （中身は古いまま時刻だけ新しくなり、端末の間で合わせるときに別の端末の新しい変更より優先されないように。
+ *                                  知らせは navbar.js の SiteToast）
  *                                  practice では、消した記録の印（practice.removed・practice.cleared）を前の値との違いから付ける（withTombstones）
  *                                  progress・custom-algs では、値が変わったケースに変えた時刻（_at）を付ける（withCaseStamps）
  *   Store.withTombstones(prev, next)
@@ -21,6 +24,7 @@
  *                                  - 取ったバッジ（titles.earned）はいつも両方を合わせる（日時は早い方。shown は新しい方）。
  *                                    外したバッジ（titles.revoked）は遅い方で、それより前の取得は合わせない。
  *                                    練習の累計（titles.stats）は回数・日数・最長の連続は大きい方、最後に練習した日と連続の日数は新しい日の方
+ *                                    （同じ日なら連続の日数は大きい方）
  *                                  - union: true（今はログインのときに使っていない。resolveLogin は合算しない）は、習得状況（progress）と
  *                                    自分の手順（custom-algs）をケースごとに合わせる（両方にあれば新しい方、片方だけなら残す）
  *
@@ -76,12 +80,20 @@
       return null;
     }
   }
+  // 書けたら true。書けなくても（容量の超過・プライベートモードなど）例外は出さず false
   function writeRaw(key, raw) {
     try {
       if (raw === null) storage().removeItem(key);
       else storage().setItem(key, raw);
+      return true;
     } catch (e) {
-      // 保存できなくても動作は続ける
+      return false; // 保存できなくても動作は続ける
+    }
+  }
+  // 書けなかったことをページに知らせる（ブラウザだけ）
+  function reportWriteError(name) {
+    if (typeof window !== 'undefined' && typeof CustomEvent === 'function') {
+      window.dispatchEvent(new CustomEvent('store-error', { detail: { name: name } }));
     }
   }
   const encode = (value) => (typeof value === 'string' ? value : JSON.stringify(value));
@@ -105,7 +117,10 @@
     if (PER_CASE.includes(name) && isObject(value)) value = withCaseStamps(get(name), value, Date.now());
     const raw = value === null || value === undefined ? null : encode(value);
     if (readRaw(PREFIX + name) === raw) return; // 変わっていなければ時刻も通知も変えない
-    writeRaw(PREFIX + name, raw);
+    if (!writeRaw(PREFIX + name, raw)) {
+      reportWriteError(name);
+      return;
+    }
     const updated = readUpdated();
     updated[name] = Date.now();
     writeRaw(UPDATED, JSON.stringify(updated));
@@ -127,10 +142,16 @@
   }
 
   function replace(snap) {
+    const before = readUpdated();
     const updated = {};
     NAMES.forEach((name) => {
       const has = snap && snap.data && Object.prototype.hasOwnProperty.call(snap.data, name);
-      writeRaw(PREFIX + name, has ? encode(snap.data[name]) : null);
+      if (!writeRaw(PREFIX + name, has ? encode(snap.data[name]) : null)) {
+        // 書けなかった名前は中身も時刻も前のまま
+        reportWriteError(name);
+        if (typeof before[name] === 'number') updated[name] = before[name];
+        return;
+      }
       if (has) updated[name] = (snap.updated && snap.updated[name]) || 0;
     });
     writeRaw(UPDATED, JSON.stringify(updated));
@@ -362,7 +383,7 @@
     // バッジの一覧を見た日時（NEW の印）は遅い方
     const seen = Math.max(Number(isObject(older) && older.seenAt) || 0, Number(isObject(newer) && newer.seenAt) || 0);
     if (seen) out.seenAt = seen;
-    // 練習の累計（titles.js の track）：回数・日数・最長の連続は大きい方、最後に練習した日と連続の日数は新しい日の方
+    // 練習の累計（titles.js の track）：回数・日数・最長の連続は大きい方、最後に練習した日と連続の日数は新しい日の方（同じ日なら連続は大きい方）
     const a = isObject(older) && isObject(older.stats) ? older.stats : null;
     const b = isObject(newer) && isObject(newer.stats) ? newer.stats : null;
     if (a && b) {
@@ -374,7 +395,9 @@
         const list = (s) => (isObject(s.met) && Array.isArray(s.met[set]) ? s.met[set] : []);
         met[set] = [...new Set(list(a).concat(list(b)))];
       });
-      out.stats = { reps: max('reps'), days: max('days'), lastDay: later.lastDay || null, run: Number(later.run) || 0, bestRun: max('bestRun'), met };
+      // 最後に練習した日が同じ（2 台とも合わせる前に同じ日に練習した）なら、連続の日数は大きい方（片方の 1 日目で減らないように）
+      const run = String(a.lastDay || '') === String(b.lastDay || '') ? max('run') : Number(later.run) || 0;
+      out.stats = { reps: max('reps'), days: max('days'), lastDay: later.lastDay || null, run: run, bestRun: max('bestRun'), met };
     }
     return out;
   }
