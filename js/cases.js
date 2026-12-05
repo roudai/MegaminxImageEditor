@@ -37,7 +37,7 @@
   const P = window.Progress; // 習得状況・画像の色（progress.js。練習ページと共通）
   // エディタで保存した設定から、画像の配色・線の色・背景・サイズを決める
   const savedSettings = () => P.displaySettings(SET);
-  let zipConfirming = false; // ZIP でダウンロードの確認を出しているか（renderZipConfirm）
+  let confirming = null; // ダウンロードの確認を出しているボタン：null / 'zip' / 'pdf'（renderDownloadConfirm）
 
   const el = (tag, className, text) => {
     const e = document.createElement(tag);
@@ -446,7 +446,6 @@
     if (!zip.disabled) {
       I.set(zip, 'list.download');
     }
-    if (zipConfirming) renderZipConfirm(); // 範囲（OLL の No Dot / Dot）を変えたら件数を直す
     zip.title = I.t('list.downloadTitle', { n: scoped().length }); // ZIP は選んでいる範囲だけなので、範囲の数
     document.querySelectorAll('#progressBox [data-filter]').forEach((b) => {
       const on = b.dataset.filter === filter;
@@ -469,6 +468,7 @@
     });
     $('emptyMessage').hidden = !!document.querySelector('#caseList section:not([hidden])');
     updatePdfButton();
+    if (confirming) renderDownloadConfirm(); // 範囲・状態・グループを変えたら確認の件数を直す（PDF が 0 件なら閉じる）
   }
 
   const BY_NAME = {};
@@ -638,7 +638,6 @@
     button.disabled = !n;
     I.set(button, 'list.pdfTitle', { n: n }, 'title');
   }
-  $('downloadPdf').addEventListener('click', downloadPdf);
 
   render();
   // 言語を切り替えたら、その場で作る文（件数・バッジの説明など）を作り直す
@@ -647,45 +646,57 @@
     updateSummary();
     applyFilter();
   });
-  // ZIP でダウンロード：押したら確認の行を出す（もう一度押すと閉じる）
-  function renderZipConfirm() {
-    const box = $('zipConfirm');
-    const button = $('downloadZip');
+  // ZIP でダウンロード・手順表 PDF：押したら確認の行を出す（共通の 1 行。もう一方を押すとそちらの確認に替わり、同じボタンをもう一度押すと閉じる）。
+  // focus：開いたときだけ「ダウンロード」にフォーカスを移す（絞り込みを変えて件数を直すときは移さない）
+  const CONFIRM_BUTTONS = { zip: 'downloadZip', pdf: 'downloadPdf' };
+  function renderDownloadConfirm(focus) {
+    if (confirming === 'pdf' && !shownCount()) confirming = null; // 絞り込みで 0 件になったら閉じる
+    const box = $('downloadConfirm');
     box.replaceChildren();
-    box.hidden = !zipConfirming;
-    button.setAttribute('aria-expanded', String(zipConfirming));
-    if (!zipConfirming) return;
-    const settings = savedSettings(); // 今の設定（ダウンロードのときにも読み直す）
-    const text = el('span', 'zip-confirm-text');
-    I.set(text, settings.background ? 'list.downloadConfirmBg' : 'list.downloadConfirm', {
-      set: SET.toUpperCase(),
-      n: scoped().length,
-      size: settings.size,
-      bg: settings.background || '',
-    });
+    box.hidden = !confirming;
+    Object.keys(CONFIRM_BUTTONS).forEach((kind) => $(CONFIRM_BUTTONS[kind]).setAttribute('aria-expanded', String(confirming === kind)));
+    if (!confirming) return;
+    const kind = confirming;
+    const button = $(CONFIRM_BUTTONS[kind]);
+    const text = el('span', 'download-confirm-text');
+    const note = el('span', 'download-confirm-note');
+    if (kind === 'zip') {
+      const settings = savedSettings(); // 今の設定（ダウンロードのときにも読み直す）
+      I.set(text, settings.background ? 'list.downloadConfirmBg' : 'list.downloadConfirm', {
+        set: SET.toUpperCase(),
+        n: scoped().length,
+        size: settings.size,
+        bg: settings.background || '',
+      });
+      I.set(note, 'list.downloadNote');
+    } else {
+      I.set(text, 'list.pdfConfirm', { n: shownCount() });
+      I.set(note, 'list.pdfNote');
+    }
     const yes = el('button', 'btn btn-primary btn-sm');
     yes.type = 'button';
     I.set(yes, 'list.downloadYes');
     yes.addEventListener('click', () => {
-      zipConfirming = false;
-      renderZipConfirm();
-      downloadAll(button);
+      confirming = null;
+      renderDownloadConfirm();
+      if (kind === 'zip') downloadAll(button);
+      else downloadPdf();
     });
     const no = el('button', 'btn btn-outline-secondary btn-sm');
     no.type = 'button';
     I.set(no, 'stats.cancel');
     no.addEventListener('click', () => {
-      zipConfirming = false;
-      renderZipConfirm();
+      confirming = null;
+      renderDownloadConfirm();
       button.focus();
     });
-    const note = el('span', 'zip-confirm-note');
-    I.set(note, 'list.downloadNote');
     box.append(text, yes, no, note);
-    yes.focus();
+    if (focus) yes.focus();
   }
-  $('downloadZip').addEventListener('click', () => {
-    zipConfirming = !zipConfirming;
-    renderZipConfirm();
+  Object.keys(CONFIRM_BUTTONS).forEach((kind) => {
+    $(CONFIRM_BUTTONS[kind]).addEventListener('click', () => {
+      confirming = confirming === kind ? null : kind;
+      renderDownloadConfirm(true);
+    });
   });
 })();
