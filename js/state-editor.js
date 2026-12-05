@@ -1,6 +1,7 @@
 // Defines the puzzle state：各ステッカーの色を指定する入力欄を生成する。
 // - 色は hidden input（uface0..10 / sface1..15）に持つ。imageChange()（megaminx.js）がこの値を読む
-// - 色は既定14色のカラーパレットから選ぶ
+// - 色は既定14色のカラーパレットから選ぶ。面の色を 14 色にない色にしたときは、その色（と画像に使っている 14 色にない色）を
+//   パレットの後ろに足す（開くたびに作り直す）
 // - 初期値は canvas の ucolor / scolor 属性
 // - 上の画像（#canvas）のステッカーをクリックしても、そのステッカーのパレットを開く（どの種類でも。
 //   手順の種類で色を変えたら色を直接指定に切り替え、そのときの画像の色から始める）
@@ -104,18 +105,47 @@
   const palette = document.createElement('div');
   palette.className = 'sticker-palette';
   palette.hidden = true;
-  COLORS.forEach((color) => {
+  function colorButton(value, name) {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'sticker-palette-color';
-    button.style.background = color_convert(color.value);
-    button.title = color.name;
-    button.setAttribute('aria-label', color.name);
-    button.dataset.value = color.value;
-    button.addEventListener('click', () => choose(color.value));
-    palette.append(button);
-  });
+    button.style.background = color_convert(value);
+    button.title = name;
+    button.setAttribute('aria-label', name);
+    button.dataset.value = value;
+    button.addEventListener('click', () => choose(value));
+    return button;
+  }
+  COLORS.forEach((color) => palette.append(colorButton(color.value, color.name)));
   document.body.append(palette);
+
+  // 14 色にない色（#rrggbb）：今の配色の面の色（alg-input.js が作る #facecolor-*）と、ステッカーに入っている色。
+  // 同じ色は 1 つにまとめ、14 色と同じ色は出さない。名前は色の値と、その色を使っている面（例：#123456 (F, R)）
+  const rgbKey = (color) => window.MegaminxDraw.rgb(color).join(',');
+  const BASE_KEYS = new Set(COLORS.map((c) => rgbKey(c.value)));
+  function extraColors() {
+    const found = new Map(); // 色の値 → 面の一覧
+    const add = (value, face) => {
+      value = value.toLowerCase();
+      if (!/^#[0-9a-f]{6}$/.test(value) || BASE_KEYS.has(rgbKey(value))) return;
+      if (!found.has(value)) found.set(value, []);
+      if (face) found.get(value).push(face);
+    };
+    M.FACES.forEach((face) => {
+      const picker = $('facecolor-' + face);
+      if (picker) add(picker.value, face);
+    });
+    items.forEach((item) => add(item.input.value));
+    return [...found].map(([value, faces]) => ({ value: value, name: faces.length ? `${value} (${faces.join(', ')})` : value }));
+  }
+  function fillExtraColors() {
+    palette.querySelectorAll('.sticker-palette-extra').forEach((b) => b.remove());
+    extraColors().forEach((color) => {
+      const button = colorButton(color.value, color.name);
+      button.classList.add('sticker-palette-extra');
+      palette.append(button);
+    });
+  }
 
   let fromImage = false; // 画像のクリックで開いたか
 
@@ -127,6 +157,7 @@
     }
     current = item;
     fromImage = !!anchor;
+    fillExtraColors();
     palette.querySelectorAll('.sticker-palette-color').forEach((b) => {
       b.classList.toggle('selected', b.dataset.value === item.input.value);
     });
