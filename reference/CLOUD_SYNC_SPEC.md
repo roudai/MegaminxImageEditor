@@ -129,7 +129,7 @@
 5. Firestore Database を作成し、「ルール」にリポジトリの `firestore.rules` の内容を貼って公開する
 
 ## 公開するときにやること
-GitHub Pages（master）に公開するときに、あわせて次を行う。Facebook のアプリは今は開発モードなので、このままでは管理者・テスター以外は Facebook でログインできない。
+GitHub Pages（main）に公開するときに、あわせて次を行う。Facebook のアプリは今は開発モードなので、このままでは管理者・テスター以外は Facebook でログインできない。
 1. Facebook アプリ → 「アプリの設定」→「ベーシック」
    - アプリドメイン：`megaminx.roudai.net`
    - プライバシーポリシーの URL：`https://megaminx.roudai.net/privacy`

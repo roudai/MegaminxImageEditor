@@ -1,7 +1,7 @@
 # サイト全体（URL・公開・ローカルでの確認）
 
 ## URL（.html を付けない）
-- 公開は GitHub Pages（master の `/`）で、独自ドメイン `https://megaminx.roudai.net/`（2026-12 に移した）。GitHub Pages は `/pll` で `pll.html` を返すので、ページへのリンクには `.html` を付けない
+- 公開は GitHub Pages（main の `/`。2026-12 に master から名前を変えた）で、独自ドメイン `https://megaminx.roudai.net/`（2026-12 に移した）。GitHub Pages は `/pll` で `pll.html` を返すので、ページへのリンクには `.html` を付けない
   - ドメインはリポジトリ直下の `CNAME`（中身は `megaminx.roudai.net` の 1 行）で決まる。消すと独自ドメインが外れるので消さない。DNS は roudai.net の `megaminx` の CNAME レコードを `roudai.github.io.` に向けている
   - 以前の URL `https://roudai.github.io/MegaminxImageEditor/…` は、GitHub が同じパスの `https://megaminx.roudai.net/…` へリダイレクトする
   - トップ（エディタ）：`./`（`index.html` とは書かない）。ケースを指定するときは `./?pll=<名前>`
