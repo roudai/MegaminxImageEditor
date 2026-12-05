@@ -2,7 +2,8 @@
 // - 色は hidden input（uface0..10 / sface1..15）に持つ。imageChange()（megaminx.js）がこの値を読む
 // - 色は既定14色のカラーパレットから選ぶ
 // - 初期値は canvas の ucolor / scolor 属性
-// - 上の画像（#canvas）のステッカーをクリックしても、そのステッカーのパレットを開く（色を直接指定のときだけ）
+// - 上の画像（#canvas）のステッカーをクリックしても、そのステッカーのパレットを開く（どの種類でも。
+//   手順の種類で色を変えたら色を直接指定に切り替え、そのときの画像の色から始める）
 // - 見出し・ラベルは i18n.js で日本語・英語を切り替える（ステッカーの def は key と params を持つ）
 // megaminx-state.js と megaminx.js（color_convert）の後、alg-input.js の前に読み込む。
 (function () {
@@ -88,6 +89,11 @@
   }
 
   const editor = $('stateEditor');
+  // 画像のクリックでも色を変えられることの案内
+  const hint = document.createElement('div');
+  hint.className = 'small text-body-secondary mb-2';
+  I.set(hint, 'state.hint');
+  editor.append(hint);
   const center = sticker({ id: 'uface0', key: 'state.center' });
   // U 面：スマホは 2 列（1 行に 1 面ぶんの辺と角）、広い画面は 5 列。
   // 側面：スマホは 3 列（1 行に 1 面ぶんの左・中・右。配色の設定と同じ 3 列）、広い画面は 6 列（2 面ぶん）
@@ -148,6 +154,17 @@
 
   function choose(value) {
     const item = current;
+    if (item.input.value === value) {
+      close(true); // 同じ色：何も変えない（種類も変えない）
+      return;
+    }
+    // 手順の種類のときは、先に色を直接指定に切り替える（alg-input.js の onTypeChange。
+    // ステッカーの値は手順から計算した今の画像の色のまま残るので、そこから 1 枚だけ変える）
+    if (!isState()) {
+      const radio = $('algTypeState');
+      radio.checked = true;
+      radio.dispatchEvent(new Event('change', { bubbles: true }));
+    }
     item.input.value = value;
     close(true);
     paint(item);
@@ -171,17 +188,15 @@
   document.addEventListener('stickers-change', paintAll);
 
   // ---- 画像のクリック ----
-  // 色を直接指定のときだけ、クリックした位置のステッカーのパレットを開く。
+  // どの種類でも、クリックした位置のステッカーのパレットを開く（色を変えたら choose で色を直接指定に切り替える）。
   // 表示は CSS で縮む（画面の高さの 35% まで）ので、表示の座標を canvas の座標に直す
   const isState = () => {
     const checked = document.querySelector('input[name="algType"]:checked');
     return !!checked && checked.value === 'state';
   };
-  // カーソル（.pickable）は種類を変えたときに alg-input.js の onTypeChange が付け外しする。ここでは初期値だけ
-  canvas.classList.toggle('pickable', isState());
+  canvas.classList.add('pickable'); // クリックで色を選べることをカーソルで示す
 
   canvas.addEventListener('click', (e) => {
-    if (!isState()) return;
     const rect = canvas.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
     const x = ((e.clientX - rect.left) * canvas.width) / rect.width;

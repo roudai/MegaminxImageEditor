@@ -8,7 +8,7 @@
 //   MegaminxDraw.rgb(color)          … 色コード・#rrggbb → [r, g, b]（0〜1。PDF 用）
 //   MegaminxDraw.colorConvert(color) … 色コード（d u p …）または #rrggbb → CSS の色
 //   MegaminxDraw.hitTest(size, x, y) … 画像サイズ size の画像の座標 (x, y) にあるステッカーの id
-//     （uface0..10 / sface1..15。エディタの「色を直接指定」で画像をクリックしたとき）。無ければ null
+//     （uface0..10 / sface1..15。エディタで画像をクリックして色を変えるとき）。無ければ null
 //
 // 描画の座標：頂点 k（0..4）は上から反時計回り、辺 k は頂点 k と k+1 の間（辺2が下＝F）。
 //   ucolor[0]        U中心

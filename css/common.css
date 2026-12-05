@@ -767,7 +767,7 @@ html {
   height: auto;
   margin: 0 auto;
 }
-/* 色を直接指定のときは画像のステッカーをクリックして色を選べる（js/state-editor.js） */
+/* 画像のステッカーをクリックして色を選べる（どの種類でも。手順の種類で色を変えたら色を直接指定に切り替わる。js/state-editor.js） */
 .editor-preview canvas.pickable {
   cursor: pointer;
 }

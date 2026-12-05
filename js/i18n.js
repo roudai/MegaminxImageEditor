@@ -91,6 +91,7 @@
       'myAlg.err.solvesOther': 'This algorithm does not solve {name} (it solves {other}).',
       // 状態の手入力（state-editor.js）
       'state.center': 'Center color',
+      'state.hint': 'You can also click a sticker in the image above to change its color.',
       'state.uFace': 'U face color',
       'state.sideFace': 'Side face color',
       'state.edge': '{face} edge',
@@ -609,6 +610,7 @@
       'myAlg.err.notSolved': 'この手順では {name} が揃いません。',
       'myAlg.err.solvesOther': 'この手順では {name} が揃いません（{other} が揃います）。',
       'state.center': '中心の色',
+      'state.hint': '上の画像のステッカーをクリックしても色を変えられます。',
       'state.uFace': 'U面の色',
       'state.sideFace': '側面の色',
       // 各ステッカーのラベル（F edge・F-R corner など）は訳さない（英語のまま）
