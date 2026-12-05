@@ -52,3 +52,12 @@
 - 絵は、標準の配色で `R2 F' U2 R U F2` を回したメガミンクスの上面（エディタと同じ描画）。小さくても見分けやすいよう、上面にいろいろな色が出る手順にしている
 - どのページも `<head>` で 3 つを読む（相対パス `img/…`）
 - 作り直すとき：`node tools/serve.js` → `http://localhost:8765/tools/favicon.html` で画像を出し、「保存」で `img/` に置き換える（手順・大きさはこのページの中で変える）
+
+## リンクのカード（OGP）
+- note・X・Facebook などにリンクを貼ったときにサムネイル付きのカードを出すため、どのページも `<head>` の `<title>` のすぐ後に `description`・`og:type`・`og:site_name`・`og:title`・`og:description`・`og:url`・`og:image`（と大きさ）・`og:locale`・`twitter:card`（`summary_large_image`）を書く
+  - カードを作る側は JS を実行しないので、ページの言語の切り替えは効かない。日本語で書く（`og:title` は `js/i18n.js` の日本語の `title.*` と同じ）
+  - タイトル・説明・`og:url` はページごと、画像は全ページ共通の `img/ogp.png`
+  - `og:url`・`og:image` は完全な URL が要るので、独自ドメイン `https://megaminx.roudai.net/` で書いている（ページは `https://megaminx.roudai.net/pll` のように `.html` なし）。ドメインを移すまでは、カードの画像は出ない
+- 画像 `img/ogp.png`：1200×630。ファビコンと同じ手順の上面とサイト名。サービスによっては真ん中の正方形だけに切り抜くので、絵と文字は真ん中の 630×630 に収める
+  - 作り直すとき：`node tools/serve.js` → `tools/ogp.html` を開いて「保存」で `img/ogp.png` に置き換える。ヘッドレスの Chrome で作るコマンドはこのページの頭のコメントにある
+- カードはリンクを貼ったときに作られ、サービスが覚えておく。画像・文を変えたあと、すでに貼ったリンクは貼り直さないと変わらない
