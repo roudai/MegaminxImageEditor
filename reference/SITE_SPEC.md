@@ -63,3 +63,11 @@
 - 画像 `img/ogp.png`：1200×630。ファビコンと同じ手順の上面とサイト名。サービスによっては真ん中の正方形だけに切り抜くので、絵と文字は真ん中の 630×630 に収める
   - 作り直すとき：`node tools/serve.js` → `tools/ogp.html` を開いて「保存」で `img/ogp.png` に置き換える。ヘッドレスの Chrome で作るコマンドはこのページの頭のコメントにある
 - カードはリンクを貼ったときに作られ、サービスが覚えておく。画像・文を変えたあと、すでに貼ったリンクは貼り直さないと変わらない
+
+## アクセス解析
+- Google Analytics（GA4）を使う。測定 ID は `G-X2HPSP7N9N`（Megaminx Image Editor 用。VisualCube Editor は別の ID `G-2LP5F7RVYQ` なので混ぜない）
+- サイトの全 9 ページ（`index`・`pll`・`oll`・`practice`・`stats`・`guide`・`scramble`・`privacy`・`terms`）の `<head>` の、OGP の `twitter:card` のすぐ後に、gtag.js のタグ（VisualCube Editor と同じ書き方）を直接書く。共通の JS にはしていないので、ID を変えるときやページを足すときは全ページを直す
+- `tools/` の下の道具のページ（`favicon.html`・`ogp.html` など）には入れない
+- 送るのは gtag の既定の内容（ページの表示など）だけ。ログインの情報（名前・メールアドレス・uid）やアカウントに保存した内容は送らない（`user_id` なども設定しない）
+- プライバシーポリシーの「6. アクセス解析」に書いている（`reference/CLOUD_SYNC_SPEC.md`）。送る内容を変えたら、そこも直す
+- Content-Security-Policy の meta はどのページにも無い。足すときは `googletagmanager.com`・`google-analytics.com` を許可する

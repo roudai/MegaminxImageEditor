@@ -20,6 +20,16 @@
   <meta property="og:image:height" content="630">
   <meta property="og:locale" content="ja_JP">
   <meta name="twitter:card" content="summary_large_image">
+  <!-- Global site tag (gtag.js) - Google Analytics -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-X2HPSP7N9N"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag() {
+      dataLayer.push(arguments);
+    }
+    gtag('js', new Date());
+    gtag('config', 'G-X2HPSP7N9N');
+  </script>
   <script>
     // JS で中身を作り終えるまで見せない（英語の仮の文字・空の一覧が一瞬出てちらつくのを防ぐ。css/common.css の html.booting）。
     // body の最後のスクリプトを全部実行したあと（DOMContentLoaded）に見せる。極端に遅いときも 3 秒で見せる
@@ -92,7 +102,7 @@
       <article lang="ja" data-lang-block="ja">
         <h1 class="h4 mt-4">プライバシーポリシー</h1>
         <p class="text-muted small">制定日：2026年12月6日　運営：roudai.net</p>
-        <p>Megaminx Image Editor（以下「本サイト」）は、ログインして設定や練習の記録などを保存する機能で扱う情報について、次のとおり取り扱います。ログインしなくても本サイトは使え、その場合の設定や記録はお使いのブラウザの中だけに保存され、運営者に送られることはありません。</p>
+        <p>Megaminx Image Editor（以下「本サイト」）は、ログインして設定や練習の記録などを保存する機能で扱う情報と、アクセス解析で扱う情報について、次のとおり取り扱います。ログインしなくても本サイトは使え、その場合の設定や記録はお使いのブラウザの中だけに保存され、運営者に送られることはありません。</p>
 
         <h2>1. ログインで受け取る情報</h2>
         <p>Google・Facebook・GitHub のいずれかでログインすると、そのサービスから次の情報を受け取ります。</p>
@@ -119,7 +129,7 @@
         <p>保存した内容は、ご自身で削除するまで保存します。練習の記録には件数の上限があり、超えると古いものから削除されます（<a href="terms">利用規約</a>）。</p>
 
         <h2>3. 使い方</h2>
-        <p>受け取った情報は、ログインの状態の表示（名前・メールアドレス・写真・ログイン方法）、同じメールアドレスで別のサービスからログインしたときに同じアカウントにつなぐための確認、「2. 保存する情報」の内容の保存・読み込みのためだけに使います。広告や分析には使いません。</p>
+        <p>受け取った情報は、ログインの状態の表示（名前・メールアドレス・写真・ログイン方法）、同じメールアドレスで別のサービスからログインしたときに同じアカウントにつなぐための確認、「2. 保存する情報」の内容の保存・読み込みのためだけに使います。広告や分析には使いません。（アクセス解析で扱う情報は「6. アクセス解析」のとおりで、ログインで受け取る情報やアカウントに保存した内容とは別です）</p>
 
         <h2>4. 保存先と第三者への提供</h2>
         <p>情報は Google が提供する Firebase（Authentication・Cloud Firestore）に保存します。法令に基づく場合を除き、第三者に提供・販売することはありません。保存した内容は、ほかの利用者からは読み書きできないように設定しています。運営者は、削除の依頼に応じるときなど、必要な場合にだけ扱います。</p>
@@ -130,14 +140,18 @@
         <p>設定・習得状況・練習の記録などはお使いのブラウザ（localStorage など）にも保存します。ブラウザのサイトデータを消すと削除されます。ログイン中にログアウトすると、このブラウザに保存した内容は削除されます（アカウントには残ります）。ただし、言語とテーマ（ライト・ダーク）の設定と、次にログインしたときに同じアカウントかを見分けるためのアカウントの ID は残ります。アカウントに最新の内容を保存できなかったときは、データを失わないよう、ブラウザに残したままログアウトします（同じアカウントでもう一度ログインすると、アカウントの内容と合わせます）。</p>
         <p>ログイン中は、ページを開いたときの表示をすばやく出すため、ログインしているアカウントの名前・メールアドレス・プロフィール写真の URL・ログイン方法もブラウザに保存します。これはログアウトすると削除されます。</p>
 
-        <h2 id="delete-ja">6. データの削除</h2>
+        <h2>6. アクセス解析</h2>
+        <p>本サイトは、利用状況を知るために、すべてのページで Google が提供する Google Analytics を使っています。Google Analytics は Cookie などを使い、開いたページの URL、ブラウザや端末の種類、おおよその地域などの情報を集めて Google に送ります。IP アドレスはおおよその地域を推定するためだけに使われ、Google Analytics には保存されません。ログインしていない場合も対象です。集めた情報は <a href="https://policies.google.com/privacy?hl=ja">Google のプライバシーポリシー</a>に従って扱われます。Google がこの情報をどう使うかは「<a href="https://policies.google.com/technologies/partner-sites?hl=ja">Google のサービスを使用するサイトやアプリから収集した情報の Google による使用</a>」をご覧ください。</p>
+        <p>ログインで受け取る情報（名前・メールアドレスなど）と、アカウントに保存した内容を、運営者が Google Analytics に送ることはありません。Google Analytics による収集を止めたい場合は、<a href="https://tools.google.com/dlpage/gaoptout?hl=ja">Google アナリティクス オプトアウト アドオン</a>を使うか、ブラウザの設定で Cookie を無効にしてください。</p>
+
+        <h2 id="delete-ja">7. データの削除</h2>
         <p>このページの一番下の「<a href="#delete">アカウントのデータを削除</a>」から、いつでもご自身で削除できます。アカウントに保存した内容と、ログインに使うアカウントの情報（名前・メールアドレス・写真・ID）がすべて削除され、元に戻すことはできません。アカウントは VisualCube Editor と共通なので、VisualCube Editor に保存した内容とそのログインも一緒に削除されます。お使いのブラウザに保存された内容（習得状況・練習の記録・バッジ・設定）も一緒に削除するかを選べます（言語とテーマの設定は残ります）。残した場合は、そのブラウザでログインせずに使い続けられ、もう一度ログインするとその内容が新しいアカウントに保存されます。</p>
         <p>削除できない場合は、<a href="https://forms.gle/MCbWH7WiTSkLho618">データの削除・個人情報のお問い合わせフォーム</a>からご連絡ください。確認のうえ削除します。各サービス（Google・Facebook・GitHub）の設定画面で本サイトとの連携を解除しても、本サイトに保存した内容は削除されません。削除するには、このページの一番下の「<a href="#delete">アカウントのデータを削除</a>」をお使いください。</p>
 
-        <h2>7. お問い合わせ</h2>
+        <h2>8. お問い合わせ</h2>
         <p>データの削除や個人情報については、<a href="https://forms.gle/MCbWH7WiTSkLho618">お問い合わせフォーム</a>からご連絡ください（返事はフォームに入力されたメールアドレスに送ります）。不具合や要望は <a href="https://github.com/roudai/MegaminxImageEditor/issues">GitHub の Issues</a> にお寄せください。Issues は公開されるので、メールアドレスなどの個人情報は書かないでください。</p>
 
-        <h2>8. 改定</h2>
+        <h2>9. 改定</h2>
         <p>内容を変更するときは、このページでお知らせします。</p>
         <p class="mt-4"><a href="terms">利用規約</a></p>
       </article>
@@ -146,7 +160,7 @@
       <article lang="en" data-lang-block="en" hidden>
         <h1 class="h4 mt-4">Privacy Policy</h1>
         <p class="text-muted small">Effective: December 6, 2026 · Operated by roudai.net</p>
-        <p>This policy explains how Megaminx Image Editor (the "site") handles your information when you sign in to save your settings, practice records and more. You can use the site without signing in; in that case everything is stored only in your browser and is never sent to us.</p>
+        <p>This policy explains how Megaminx Image Editor (the "site") handles your information when you sign in to save your settings, practice records and more, and the information handled by access analytics. You can use the site without signing in; in that case everything is stored only in your browser and is never sent to us.</p>
 
         <h2>1. Information we receive when you sign in</h2>
         <p>When you sign in with Google, Facebook or GitHub, we receive the following from that service:</p>
@@ -173,7 +187,7 @@
         <p>We keep what you save until you delete it. Practice records have a limit on how many are kept; beyond it, the oldest are removed first (see the <a href="terms">Terms of Use</a>).</p>
 
         <h2>3. How we use it</h2>
-        <p>We use this information only to show your sign-in status (name, email address, picture and sign-in method), to check that it is you when you sign in with another service using the same email address so that both lead to the same account, and to save and load the information listed in "2. Information we store". We do not use it for advertising or analytics.</p>
+        <p>We use this information only to show your sign-in status (name, email address, picture and sign-in method), to check that it is you when you sign in with another service using the same email address so that both lead to the same account, and to save and load the information listed in "2. Information we store". We do not use it for advertising or analytics. (The information handled by access analytics is described in "6. Access analytics" and is separate from the information we receive when you sign in and the data saved to your account.)</p>
 
         <h2>4. Where it is stored and sharing</h2>
         <p>The information is stored in Firebase (Authentication and Cloud Firestore), provided by Google. We do not share or sell it to third parties except as required by law. Your saved data is set up so that other users cannot read or write it. We handle it only when needed, such as when responding to a deletion request.</p>
@@ -184,14 +198,18 @@
         <p>Your settings, progress, practice records and so on are also stored in your browser (localStorage and similar storage). They are removed when you clear this site's data in your browser. When you sign out, what is stored in your browser is removed (it is still kept in your account). Your language and theme (light / dark) settings stay, and so does your account ID, which tells whether you sign in with the same account next time. If your latest changes cannot be saved to your account, you are signed out with the data kept in your browser so that nothing is lost (signing in again with the same account combines it with your account).</p>
         <p>While you are signed in, the name, email address, profile picture URL and sign-in method of your account are also stored in your browser so that pages can show your sign-in status quickly. They are removed when you sign out.</p>
 
-        <h2 id="delete-en">6. Deleting your data</h2>
+        <h2>6. Access analytics</h2>
+        <p>To understand how the site is used, every page of the site uses Google Analytics, provided by Google. Google Analytics uses cookies and similar technologies to collect information such as the URL of the pages you open, your browser and device type, and your approximate location, and sends it to Google. Your IP address is used only to estimate your approximate location and is not stored by Google Analytics. This applies even when you are not signed in. The collected information is handled according to <a href="https://policies.google.com/privacy?hl=en">Google's Privacy Policy</a>. For how Google uses this information, see <a href="https://policies.google.com/technologies/partner-sites?hl=en">How Google uses information from sites or apps that use our services</a>.</p>
+        <p>We do not send the information we receive when you sign in (such as your name and email address) or the data saved to your account to Google Analytics. To stop collection by Google Analytics, use the <a href="https://tools.google.com/dlpage/gaoptout?hl=en">Google Analytics Opt-out Browser Add-on</a> or disable cookies in your browser settings.</p>
+
+        <h2 id="delete-en">7. Deleting your data</h2>
         <p>You can delete your data at any time with "<a href="#delete">Delete my account data</a>" at the bottom of this page. Everything saved to your account and your sign-in account information (name, email address, picture and ID) will be permanently deleted. Since the account is shared with VisualCube Editor, what you saved in VisualCube Editor and your sign-in there are deleted too. You can choose whether to also delete what is stored in your browser (progress, practice records, badges and settings; your language and theme settings stay). If you keep it, you can go on using the site in that browser without signing in, and signing in again will save it to a new account.</p>
         <p>If you cannot delete it yourself, please use the <a href="https://forms.gle/MCbWH7WiTSkLho618">data deletion and privacy request form</a> and we will delete it after confirmation. Removing the site from the connected apps in your Google, Facebook or GitHub settings does not delete what you saved on the site; to delete it, use "<a href="#delete">Delete my account data</a>" at the bottom of this page.</p>
 
-        <h2>7. Contact</h2>
+        <h2>8. Contact</h2>
         <p>For data deletion or privacy questions, please use the <a href="https://forms.gle/MCbWH7WiTSkLho618">request form</a> (we reply to the email address you enter there). For bugs and requests, please use <a href="https://github.com/roudai/MegaminxImageEditor/issues">GitHub Issues</a>. Issues are public, so please do not include your email address or other personal information.</p>
 
-        <h2>8. Changes</h2>
+        <h2>9. Changes</h2>
         <p>If we change this policy, we will announce it on this page.</p>
         <p class="mt-4"><a href="terms">Terms of Use</a></p>
       </article>
