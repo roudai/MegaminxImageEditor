@@ -622,7 +622,7 @@
       subtitle: parts.join(' · '),
       colorsOf: (c) => caseColors(c, settings),
       border: settings.border,
-      footer: 'https://roudai.github.io/MegaminxImageEditor/',
+      footer: 'https://megaminx.roudai.net/',
     });
     const link = document.createElement('a');
     link.href = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));

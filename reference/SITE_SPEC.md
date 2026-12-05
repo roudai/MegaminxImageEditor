@@ -1,7 +1,9 @@
 # サイト全体（URL・公開・ローカルでの確認）
 
 ## URL（.html を付けない）
-- 公開は GitHub Pages（`https://roudai.github.io/MegaminxImageEditor/`）。GitHub Pages は `/pll` で `pll.html` を返すので、ページへのリンクには `.html` を付けない
+- 公開は GitHub Pages（master の `/`）で、独自ドメイン `https://megaminx.roudai.net/`（2026-12 に移した）。GitHub Pages は `/pll` で `pll.html` を返すので、ページへのリンクには `.html` を付けない
+  - ドメインはリポジトリ直下の `CNAME`（中身は `megaminx.roudai.net` の 1 行）で決まる。消すと独自ドメインが外れるので消さない。DNS は roudai.net の `megaminx` の CNAME レコードを `roudai.github.io.` に向けている
+  - 以前の URL `https://roudai.github.io/MegaminxImageEditor/…` は、GitHub が同じパスの `https://megaminx.roudai.net/…` へリダイレクトする
   - トップ（エディタ）：`./`（`index.html` とは書かない）。ケースを指定するときは `./?pll=<名前>`
   - ほかのページ：`pll`・`oll`・`practice`・`stats`・`guide`・`scramble`（新方式のスクランブルの説明。ページでは「Roudai 式スクランブル」（英語 Roudai-style scramble）と呼ぶ。練習のソルブの設定・使い方からリンク。ナビバーには出さない）・`privacy`・`terms`（クエリ・`#` はそのまま。例：`practice?set=oll`、`privacy#delete`）
   - ページはすべてルート直下に置く（相対パスの `css/`・`js/` がどの URL でもそのまま使えるように）
@@ -57,7 +59,7 @@
 - note・X・Facebook などにリンクを貼ったときにサムネイル付きのカードを出すため、どのページも `<head>` の `<title>` のすぐ後に `description`・`og:type`・`og:site_name`・`og:title`・`og:description`・`og:url`・`og:image`（と大きさ）・`og:locale`・`twitter:card`（`summary_large_image`）を書く
   - カードを作る側は JS を実行しないので、ページの言語の切り替えは効かない。日本語で書く（`og:title` は `js/i18n.js` の日本語の `title.*` と同じ）
   - タイトル・説明・`og:url` はページごと、画像は全ページ共通の `img/ogp.png`
-  - `og:url`・`og:image` は完全な URL が要るので、独自ドメイン `https://megaminx.roudai.net/` で書いている（ページは `https://megaminx.roudai.net/pll` のように `.html` なし）。ドメインを移すまでは、カードの画像は出ない
+  - `og:url`・`og:image` は完全な URL が要るので、独自ドメイン `https://megaminx.roudai.net/` で書く（ページは `https://megaminx.roudai.net/pll` のように `.html` なし）
 - 画像 `img/ogp.png`：1200×630。ファビコンと同じ手順の上面とサイト名。サービスによっては真ん中の正方形だけに切り抜くので、絵と文字は真ん中の 630×630 に収める
   - 作り直すとき：`node tools/serve.js` → `tools/ogp.html` を開いて「保存」で `img/ogp.png` に置き換える。ヘッドレスの Chrome で作るコマンドはこのページの頭のコメントにある
 - カードはリンクを貼ったときに作られ、サービスが覚えておく。画像・文を変えたあと、すでに貼ったリンクは貼り直さないと変わらない

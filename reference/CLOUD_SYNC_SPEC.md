@@ -18,7 +18,7 @@
     - 種類ごとの文書に書けなかったとき（Firebase コンソールのルールが古いなど）は、記録を本体に入れた以前の形（PLL・OLL は合わせて、ソルブはそれぞれ最新 2000 件）で本体だけ書き、保存の状態はエラーにする（ほかの変更は失わない）
 - 同じ Firebase プロジェクトで、ほかのアプリ（別リポジトリの VisualCube Editor など）も同じアカウントで使う。各アプリは `users/{uid}/apps/<アプリ名>` に保存し、互いの保存先はぶつからない
   - ほかのアプリも同じ形（`{ json, savedAt }`）で保存すれば、`firestore.rules` は変えなくてよい
-  - GitHub Pages の同じドメイン（`roudai.github.io`）に置くアプリは localStorage を共有するので、ほかのアプリは別のキーの頭（`megaminx-image-editor:` 以外）を使う
+  - 同じドメインに置くアプリは localStorage を共有するので、ほかのアプリは別のキーの頭（`megaminx-image-editor:` 以外）を使う（`roudai.github.io` に置いていたころは VisualCube Editor と共有していた。今は `megaminx.roudai.net` なので共有しない）
 - `firestore.rules`：本人の `users/{uid}/apps/{アプリ名}` だけ読み書きでき、中身は `json`（50万文字未満の文字列）と `savedAt` だけ（プロジェクト共通のルール）。作る・書き換えるのはルールの `appIds()` に書いたアプリ名（`megaminx-image-editor`・`visualcube-editor`）と、その練習の記録の文書 `<アプリ名>-log-<種類>`（`logDoc()`）だけ。Megaminx Image Editor の種類は `pll`・`oll`・`full`・`ll` だけを許す（`js/store.js` の `LOG_SETS`。名前を決めておかないと、自分のアカウントの下に 50 万文字未満の文書をいくらでも作れて、保存量と料金がかさむため）。種類を増やしたら `logDoc()` にも足して Firebase コンソールに貼り直す。VisualCube Editor の種類は `pll`・`oll`・`coll`・`zbll`・`full`・`ll` だけ。このファイルは VisualCubeEditor2 のリポジトリにも同じ内容で置いている（片方を変えたらもう片方も変える）。アプリを増やしたら `appIds()` と `logDoc()` の両方に名前を足して貼り直す
 
 ## 保存の窓口（`js/store.js`）
@@ -46,7 +46,7 @@
 
 ## 合わせ方（`Store.merge`）
 ログインしたままページを開いたときと、クラウドに書く前に同じアカウントの別の端末が書いていたと分かったときに使う（ログインしたときの上書きとは別）。
-- ブラウザに書けなかったとき（容量の超過など。今は VisualCube Editor と同じ `roudai.github.io` で容量を分け合う）は、`Store.set`・`Store.replace` はその名前の時刻を変えず、`store-change` も出さず、`store-error` を出す（中身は古いまま時刻だけ新しくなり、合わせるときに別の端末の新しい変更より優先されないように）。`js/navbar.js` がページを開いているあいだに 1 回だけ、画面の下に「ブラウザの保存の容量がいっぱいで、保存できませんでした。…記録のページで古い記録を削除して…」と出す（`SiteToast`。ログインの知らせと共通）
+- ブラウザに書けなかったとき（容量の超過など）は、`Store.set`・`Store.replace` はその名前の時刻を変えず、`store-change` も出さず、`store-error` を出す（中身は古いまま時刻だけ新しくなり、合わせるときに別の端末の新しい変更より優先されないように）。`js/navbar.js` がページを開いているあいだに 1 回だけ、画面の下に「ブラウザの保存の容量がいっぱいで、保存できませんでした。…記録のページで古い記録を削除して…」と出す（`SiteToast`。ログインの知らせと共通）
 - 名前ごとに更新時刻の新しい方を使う（片方にしか無い名前は残す）
 - `practice` は、両方にあれば練習の記録を合わせる（`mergePractice`。2 台で練習したときや、古いデータのままの端末で開いたときに、もう片方の記録を消さないように）
   - PLL・OLL の記録（`practice.log`）とソルブ・LL の記録（`practice.full.log`・`practice.ll.log`）：両方の記録を日時で 1 つにする（同じ日時は新しい方のもの）。消した記録の印（`removed`：種類ごとの日時の一覧、`cleared`：種類の記録をすべて消し、消した記録が `removed` に入りきらない（1000 件より多い）ときの日時。それ以前の記録はすべて消したもの。入りきるときは 1 件ずつ `removed` に入れるので、この端末に無かった別の端末の記録は消えない）があるものは除き、種類ごとの上限（PLL・OLL 各 10000 件、ソルブ・LL 各 5000 件。利用規約と同じ）で切る
@@ -87,7 +87,7 @@
 - 文は `js/i18n.js`（`account.*`）、見た目は `css/common.css`
 
 ## プライバシーポリシーとデータの削除（`privacy.html`・`js/privacy.js`）
-- 保存する情報には、練習の記録（タイム・日時・ケース・判定、ソルブのスクランブルとペナルティ）と練習の設定、称号とバッジ（取ったバッジと日時、練習の回数・日数の累計）も含める。冒頭の文も「設定や練習の記録など」にする。制定日は公開日の 2026年12月8日（英語は December 8, 2026）。公開前に直した分は改定として残さず、改定日は公開後に直したときから書く。ブラウザへの保存の項には、ログイン中にアカウントの名前・メールアドレス・写真の URL・ログイン方法をブラウザに覚えること（ログアウトで消す）を書く
+- 保存する情報には、練習の記録（タイム・日時・ケース・判定、ソルブのスクランブルとペナルティ）と練習の設定、称号とバッジ（取ったバッジと日時、練習の回数・日数の累計）も含める。冒頭の文も「設定や練習の記録など」にする。制定日は公開日の 2026年12月6日（英語は December 6, 2026）。公開前に直した分は改定として残さず、改定日は公開後に直したときから書く。ブラウザへの保存の項には、ログイン中にアカウントの名前・メールアドレス・写真の URL・ログイン方法をブラウザに覚えること（ログアウトで消す）を書く
 - 本文は日本語・英語の両方を HTML に書き、言語の切り替えに合わせて片方を出す（ログインで受け取る情報・保存する情報・使い方・保存先・削除の方法・問い合わせ先。運営は roudai.net）
 - 保存先の項には、保存した内容はほかの利用者から読み書きできないこと（運営者は削除の依頼などで必要なときだけ扱う。「本人だけ」とは書かない）と、ページの表示で接続する先（GitHub Pages・jsDelivr の Bootstrap・gstatic の Firebase、ログイン中は各サービスの画像のサーバ）に IP アドレスなどが送られること、サーバが日本の国外にあることを書く。接続する先を増やしたら（CDN・解析など）ここも直す
 - 問い合わせ先：データの削除・個人情報は Google フォーム（https://forms.gle/MCbWH7WiTSkLho618。返事は入力されたメールアドレスに送り、そこからの返信で本人を確かめる。削除は Firebase のコンソールで Authentication のユーザーと Firestore の `users/{uid}/apps` の下の文書を消す）。不具合や要望は GitHub の Issues（公開なので個人情報を書かないよう添える）。フォームは VisualCube Editor と共通
@@ -125,19 +125,20 @@
    - GitHub を有効にする：GitHub の Settings → Developer settings → OAuth Apps で新しいアプリを作り、Authorization callback URL に Firebase の画面に出る URL（`https://<project-id>.firebaseapp.com/__/auth/handler`）を入れる。発行された Client ID / Client Secret を Firebase に登録する
    - 「設定」→「ユーザー アカウントのリンク」は **同じメールアドレスを使用するアカウントをリンク**（既定）のままにする（上の「ログイン方法をつなげる」はこの設定が前提）
    - Facebook を有効にする：https://developers.facebook.com/ でアプリを作り（ユースケースは「Facebook ログインでユーザーを認証」）、アプリ ID / app secret を Firebase に登録する。Facebook ログインの設定の「有効な OAuth リダイレクト URI」に Firebase の画面に出る URL（`https://<project-id>.firebaseapp.com/__/auth/handler`）を入れる。一般の人がログインできるようにするにはアプリを「ライブ」にする（プライバシーポリシーの URL などが必要）
-4. Authentication → 設定 → 承認済みドメインに `roudai.github.io` を追加（`localhost` は最初から入っている）
+4. Authentication → 設定 → 承認済みドメインに `megaminx.roudai.net` を追加（`localhost` は最初から入っている。プレビューの URL は公開のときに自動で足される）
 5. Firestore Database を作成し、「ルール」にリポジトリの `firestore.rules` の内容を貼って公開する
 
-## 公開するときにやること（未対応）
+## 公開するときにやること
 GitHub Pages（master）に公開するときに、あわせて次を行う。Facebook のアプリは今は開発モードなので、このままでは管理者・テスター以外は Facebook でログインできない。
 1. Facebook アプリ → 「アプリの設定」→「ベーシック」
-   - アプリドメイン：`roudai.github.io`
-   - プライバシーポリシーの URL：`https://roudai.github.io/MegaminxImageEditor/privacy`
-   - ユーザーデータの削除：「データ削除の手順の URL」に `https://roudai.github.io/MegaminxImageEditor/privacy#delete`
-   - 利用規約の URL（任意）：`https://roudai.github.io/MegaminxImageEditor/terms`
-   - アプリアイコン（1024×1024）・カテゴリ・連絡先メールアドレス
-   - 「プラットフォームを追加」→ ウェブサイト：`https://roudai.github.io/MegaminxImageEditor/`
+   - アプリドメイン：`megaminx.roudai.net`
+   - プライバシーポリシーの URL：`https://megaminx.roudai.net/privacy`
+   - ユーザーデータの削除：「データ削除の手順の URL」に `https://megaminx.roudai.net/privacy#delete`
+   - 利用規約の URL（任意）：`https://megaminx.roudai.net/terms`
+   - URL は保存のときに Facebook が開いて確かめるので、新しいドメインでページが開けるようになってから保存する
+   - アプリアイコン（1024×1024・背景は透明。`tools/favicon.html` と同じ手順の上面）・カテゴリ・連絡先メールアドレス
+   - 「プラットフォームを追加」→ ウェブサイト：`https://megaminx.roudai.net/`
 2. 左のメニューの「公開」から、アプリをライブにする（`public_profile`・`email` だけなので、ふつうはアプリレビューは不要）
 3. 管理者ではない Facebook アカウントで、公開中のサイトからログインできるか確かめる
-4. Firebase の承認済みドメインに `roudai.github.io` があるか、Firestore のルールが最新か確かめる
+4. Firebase の承認済みドメインに `megaminx.roudai.net` があるか、Firestore のルールが最新か確かめる
 
