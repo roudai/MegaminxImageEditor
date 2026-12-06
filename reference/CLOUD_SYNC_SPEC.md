@@ -6,7 +6,9 @@
 
 ## 構成
 - サイトは GitHub Pages（静的ページ）のまま。Firebase（Authentication + Firestore）をブラウザの JS から直接使う（SDK は gstatic の CDN から ES モジュールで読み込む。バージョン固定）
-- ログイン：Google / Facebook / GitHub（ポップアップ。メニューもこの順）
+- ログイン：Google / GitHub（ポップアップ。メニューもこの順）
+  - Facebook でのログインは、2026-12 からメニューに出さない（`js/cloud-sync.js` の `FACEBOOK_SIGN_IN = false`）。Meta はアプリを公開（ライブ）にするのにビジネス認証とデータの取り扱いに関する質問を求め（標準アクセスの `public_profile`・`email` だけでも）、公開していないアプリでは管理者・テスター以外がログインできないため
+  - ログインの処理・写真の取得・削除の前の再ログイン・ログイン中のロゴは残してある。ほかの方法でログインしようとして「前の方法でログインしてください」と出たとき（ログインの方法をつなげる）だけは、前の方法が Facebook のこともあるので Facebook のボタンも出す（ほかのボタンと同じく、今つなげようとしている方法は出さない）。ビジネス認証を済ませてアプリを公開できたら、`FACEBOOK_SIGN_IN` を `true` にし（メニューは Google / Facebook / GitHub の順に戻る）、規約・プライバシーポリシー（受け取る情報・Facebook の写真の取得・画像のサーバ・連携の解除）・使い方の「Google・GitHub」を「Google・Facebook・GitHub」に戻す（このときは改定日を書く）
   - ポップアップが開けない・この環境ではログインできない（`auth/popup-blocked`・`auth/operation-not-supported-in-this-environment`・`auth/web-storage-unsupported`）ときは、「ログインできませんでした」の代わりに「アプリの中のブラウザではログインできないことがあります。Chrome や Safari で開いてください。」と「ページの URL をコピー」のボタンをメニューに出す（独自の WebView のアプリ内ブラウザ向け。コピーできない環境では URL を選んだ状態の欄を出す）。端末の判定で最初から案内することはしない（Android の X のアプリの中のブラウザは中身が Chrome で、Google でもログインでき、Chrome と同じアカウント・保存になるため）
 - 保存先：Firestore の `users/{uid}/apps/megaminx-image-editor` の1文書 `{ json, savedAt }`。`json` は下の snapshot を JSON にした文字列
   - PLL・OLL の練習の記録（`practice.log`。各最大 10000 件、約 90 万文字ずつ）は 1 文書（50 万文字未満）に入らないので、種類ごとの文書 `users/{uid}/apps/megaminx-image-editor-log-pll`・`-log-oll`（同じ `{ json, savedAt }`）に分ける（`Store.toCloud`・`fromCloud`）
@@ -129,7 +131,7 @@
 5. Firestore Database を作成し、「ルール」にリポジトリの `firestore.rules` の内容を貼って公開する
 
 ## 公開するときにやること
-GitHub Pages（main）に公開するときに、あわせて次を行う。Facebook のアプリは今は開発モードなので、このままでは管理者・テスター以外は Facebook でログインできない。
+GitHub Pages（main）に公開するときに、あわせて次を行う。Facebook のアプリは今は開発モードで、ライブにするにはビジネス認証が要るため、Facebook でのログインはメニューに出していない（上の「ログイン」）。以下の 2・3 は、ログインを戻すときに行う。
 1. Facebook アプリ → 「アプリの設定」→「ベーシック」
    - アプリドメイン：`megaminx.roudai.net`
    - プライバシーポリシーの URL：`https://megaminx.roudai.net/privacy`
