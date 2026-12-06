@@ -72,6 +72,10 @@ async function main() {
   let auth = null;
   let db = null;
   let authKnown = false; // ログイン状態が分かったか（分かるまではログインボタンを出さない）
+  // Facebook でのログインはメニューに出さない（2026-12）。Meta はアプリを公開（ライブ）にするのにビジネス認証を求め、
+  // 公開していないアプリでは管理者・テスター以外がログインできないため。前の方法でログインしてもらうとき（linkPending）だけは出す。
+  // ログインの処理・写真の取得・削除の前の再ログインは残すので、公開できたら true にすれば戻る（規約・プライバシーポリシー・使い方の文も戻す。reference/CLOUD_SYNC_SPEC.md）
+  const FACEBOOK_SIGN_IN = false;
   const providers = {
     google: () => new authSdk.GoogleAuthProvider(),
     github: () => new authSdk.GithubAuthProvider(),
@@ -642,6 +646,8 @@ async function main() {
         ['facebook', ICON_FACEBOOK, 'account.withFacebook'],
         ['github', ICON_GITHUB, 'account.withGithub'],
       ]
+        // ほかの方法でログインしようとして「前の方法でログインしてください」と出たときは、前の方法が Facebook のこともあるので出す
+        .filter(([key]) => FACEBOOK_SIGN_IN || linkPending || key !== 'facebook')
         .filter(([key]) => !linkPending || key !== linkPending.key)
         .forEach(([key, icon, label]) => menu.append(menuItem(icon, label, () => signIn(key))));
       menu.append(
