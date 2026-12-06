@@ -133,7 +133,9 @@ GitHub Pages（main）に公開するときに、あわせて次を行う。Face
 1. Facebook アプリ → 「アプリの設定」→「ベーシック」
    - アプリドメイン：`megaminx.roudai.net`
    - プライバシーポリシーの URL：`https://megaminx.roudai.net/privacy`
-   - ユーザーデータの削除：「データ削除の手順の URL」に `https://megaminx.roudai.net/privacy#delete`
+   - ユーザーデータの削除：「データ削除の手順の URL」に `https://roudai.github.io/MegaminxImageEditor/privacy#delete`（以前の URL。開くと GitHub が `https://megaminx.roudai.net/privacy#delete` へリダイレクトする）
+     - 新しい URL `https://megaminx.roudai.net/privacy#delete` は「Data deletion instructions URL should represent a valid URL」と弾かれるため（2026-12）。Facebook のシェアデバッガーでも、新しい URL は再スクレイピングで 403 になる（サーバーは Facebook のクローラーにも 200 を返し、以前の URL からリダイレクトでたどると取れる）。IPv6 を疑って DNS を A レコードにしても直らなかったので CNAME に戻した。ほかのホスティングでも同じ報告があり、Facebook 側の問題と見ている
+     - シェアデバッガーで新しい URL が何度スクレイピングしても 200・206 になるようになったら、新しい URL に差し替えてよい
    - 利用規約の URL（任意）：`https://megaminx.roudai.net/terms`
    - URL は保存のときに Facebook が開いて確かめるので、新しいドメインでページが開けるようになってから保存する
    - アプリアイコン（1024×1024・背景は透明。`tools/favicon.html` と同じ手順の上面）・カテゴリ・連絡先メールアドレス
