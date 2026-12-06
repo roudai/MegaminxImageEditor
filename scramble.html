@@ -608,6 +608,7 @@
           <li>指標（色のつながり・ペア・塊・エッジの位置と向き）は、上の「崩れ具合の指標」のとおりです。</li>
           <li>節ごとに別々にシミュレーションしているので、同じ案でも節によって値が少し違うことがあります（例：WCA 公式 77 手の色のつながりは 7.47 と 7.53）。差は誤差の範囲です。</li>
           <li>計算のプログラムは GitHub の <a href="https://github.com/roudai/MegaminxImageEditor/blob/main/tools/scramble-sim.js"><code>tools/scramble-sim.js</code></a> にあります（<code>node tools/scramble-sim.js table</code> で比較の表、<code>search 8 8 20000</code> で 1/5 の置き方 256 通り、<code>reach</code> で 1 行の長さ、<code>curve</code> で手数ごとの値、<code>edges</code> でエッジの位置と向き）。</li>
+          <li>Roudai 式スクランブルを自分のプログラムで作るには、npm のパッケージ <a href="https://www.npmjs.com/package/megaminx-scramble">megaminx-scramble</a> を使えます（WCA 公式も作れます。同じ乱数からは、このサイトと同じスクランブルになります）。</li>
         </ul>
 
         <h2>注意点</h2>
@@ -861,6 +862,7 @@
           <li>The measures (joins, pairs, blocks, edge position and flip) are described in "How we measure scrambling" above.</li>
           <li>Each section was simulated separately, so the same scramble can show slightly different values in different sections (for example, 7.47 and 7.53 joins for official WCA at 77 moves). The differences are within the noise.</li>
           <li>The code is <a href="https://github.com/roudai/MegaminxImageEditor/blob/main/tools/scramble-sim.js"><code>tools/scramble-sim.js</code></a> on GitHub (<code>node tools/scramble-sim.js table</code> for the comparison, <code>search 8 8 20000</code> for the 256 placements, <code>reach</code> for line lengths, <code>curve</code> for the chart, <code>edges</code> for edge positions and orientations).</li>
+          <li>To create Roudai-style scrambles in your own code, use the npm package <a href="https://www.npmjs.com/package/megaminx-scramble">megaminx-scramble</a> (it also creates official WCA scrambles; the same random numbers give the same scramble as this site).</li>
         </ul>
 
         <h2>Caveats</h2>
