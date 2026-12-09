@@ -152,3 +152,20 @@ test('状態の画像：SVG の色はその位置のステッカーの色。読�
   assert.notEqual(Net.svg(M.applyScramble('R++')), solved);
   assert.match(Net.svg(SOLVED), /aria-hidden="true"/);
 });
+
+test('orient：全体を持ち替えて、白（U）のセンターが上・緑（F）のセンターが正面になる。ステッカーの並びは保つ', () => {
+  const S = require('../js/megaminx-state.js');
+  const list = S.stickers();
+  const center = (st, face) => st[list.findIndex((x) => x.face === face && x.key === 'c')];
+  ["R++ D-- R++ D++ R-- D-- R++ D++ R-- D-- U'", 'R++', 'D-- R+', 'flip'].forEach((text) => {
+    const st = S.applyScramble(text);
+    const o = S.orient(st);
+    assert.equal(center(o, 'U'), 'U');
+    assert.equal(center(o, 'F'), 'F');
+    S.FACES.forEach((f) => assert.equal(center(o, f), f));
+    assert.deepEqual([...o].sort(), [...st].sort());
+  });
+  // センターが動かない手順はそのまま
+  const r = S.applyScramble("U R' F2");
+  assert.deepEqual(S.orient(r), r);
+});

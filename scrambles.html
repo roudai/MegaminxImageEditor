@@ -163,7 +163,7 @@
         <section class="scr-summary">
           <ul>
             <li><strong>WCA</strong>：WCA 公式と同じ形式（77 手）。既定です。</li>
-            <li><strong>新方式</strong>（Roudai 式スクランブル）：1/5 回転を混ぜ、WCA 公式より少ない 72 手でよく崩れるようにしたもの。</li>
+            <li><strong>Roudai 式</strong>（Roudai 式スクランブル）：1/5 回転を混ぜ、WCA 公式より少ない 72 手でよく崩れるようにしたもの。</li>
             <li><strong>F/BL</strong>（F/BL 方式）：WCA 公式の各行の最後の U を、F と BL の 1/5 回転に置き換えたもの（84 手）。WCA のフォーラムで提案されている改善案です。</li>
             <li><strong>ランダム</strong>（ランダムステート）：すべての状態から同じ確率で選んだ状態を、ソルバーで解いた手順（約 73 手）。</li>
           </ul>
@@ -185,14 +185,14 @@
             </thead>
             <tbody>
               <tr><td>WCA</td><td class="n">77</td><td class="n">7.50</td><td class="n">1.32</td><td class="n">33.3%</td><td class="n">58.1%</td></tr>
-              <tr><td>新方式（Roudai 式）</td><td class="n">72</td><td class="n">6.75</td><td class="n">1.28</td><td class="n">27.1%</td><td class="n">53.2%</td></tr>
+              <tr><td>Roudai 式</td><td class="n">72</td><td class="n">6.75</td><td class="n">1.28</td><td class="n">27.1%</td><td class="n">53.2%</td></tr>
               <tr><td>F/BL</td><td class="n">84</td><td class="n">6.18</td><td class="n">1.03</td><td class="n">23.3%</td><td class="n">51.9%</td></tr>
               <tr><td>ランダム</td><td class="n">約 73</td><td class="n">6.01</td><td class="n">1.00</td><td class="n">22.3%</td><td class="n">51.5%</td></tr>
               <tr class="scr-ref"><td>ランダムな状態（目標）</td><td class="n">–</td><td class="n">6.01</td><td class="n">1.00</td><td class="n">22.3%</td><td class="n">51.5%</td></tr>
             </tbody>
           </table>
         </div>
-        <p>ランダムステートは、ランダムな状態そのものを作るので、目標と同じ値です。F/BL は WCA 公式を 154 手（14 行）回したのとほぼ同じくらい崩れます。新方式は色のつながり全体ではよく崩れますが、ペアは WCA とあまり変わりません。計算は <a href="https://github.com/roudai/MegaminxImageEditor/blob/main/tools/scramble-sim.js"><code>tools/scramble-sim.js</code></a> の <code>table</code> です。</p>
+        <p>ランダムステートは、ランダムな状態そのものを作るので、目標と同じ値です。F/BL は WCA 公式を 154 手（14 行）回したのとほぼ同じくらい崩れます。Roudai 式は色のつながり全体ではよく崩れますが、ペアは WCA とあまり変わりません。計算は <a href="https://github.com/roudai/MegaminxImageEditor/blob/main/tools/scramble-sim.js"><code>tools/scramble-sim.js</code></a> の <code>table</code> です。</p>
         <p>よく崩れる形式ほど、回すのに手間がかかります。1 つのスクランブルの手の内訳です（崩れ具合ではありません）。</p>
         <div class="table-responsive">
           <table class="table table-sm scr-table">
@@ -201,7 +201,7 @@
             </thead>
             <tbody>
               <tr><td>WCA</td><td class="n">70</td><td class="n">0</td><td class="n">7（U）</td><td class="n">0</td></tr>
-              <tr><td>新方式（Roudai 式）</td><td class="n">48</td><td class="n">16</td><td class="n">8（U）</td><td class="n">0</td></tr>
+              <tr><td>Roudai 式</td><td class="n">48</td><td class="n">16</td><td class="n">8（U）</td><td class="n">0</td></tr>
               <tr><td>F/BL</td><td class="n">70</td><td class="n">0</td><td class="n">14（F・BL）</td><td class="n">0</td></tr>
               <tr><td>ランダム</td><td class="n">0</td><td class="n">0</td><td class="n">約 73（6 面）</td><td class="n">2</td></tr>
             </tbody>
@@ -219,7 +219,7 @@
         </ul>
         <p>人が回しやすい代わりに、エッジの向きが偏り、色のつながりが多めに残ります（<a href="scramble">Roudai 式スクランブルの説明</a>の「WCA 公式のスクランブルの弱点」）。</p>
 
-        <h2>新方式（Roudai 式スクランブル）</h2>
+        <h2>Roudai 式</h2>
         <p>1 行は R と D を交互に 8 手と U で、8 行（72 手）。各行の 3・4 手目の R と D だけを 1/5 回転にし、ほかは WCA と同じです。2/5 回転だけでは混ざりにくいエッジの向きを、1/5 回転で混ぜます。</p>
         <p class="scr-example">R++ D-- <span class="scramble-q">R+ D-</span> R++ D++ R-- D++ U</p>
         <p>決まりと、シミュレーションで調べた結果は <a href="scramble">Roudai 式スクランブル</a>のページにあります。</p>
@@ -248,7 +248,7 @@
         </ul>
 
         <h2 id="image">状態の画像</h2>
-        <p>スクランブルのあとの状態を、WCA の持ち方（白が上・緑が正面）で見た図です。正面の緑の面と、そのまわりの 5 面が見えています。</p>
+        <p>スクランブルのあとの状態を、正面から見た図です。正面の面と、そのまわりの 5 面が見えています。下の例は、白のセンターが上・緑のセンターが正面になるように持ち替えて描いています。</p>
         <figure class="scr-net">
           <div class="scr-net-image" data-scramble="R++ D-- R++ D++ R-- D-- R++ D++ R-- D-- U'"></div>
           <figcaption>WCA の 1 行（<code>R++ D-- R++ D++ R-- D-- R++ D++ R-- D-- U'</code>）を回したあと。</figcaption>
@@ -257,6 +257,7 @@
           <li>まわりに浮かせて描いたステッカーは、見えない裏側の面のものです。見えている面のふちのピース（エッジ・コーナー）の、裏側のステッカーだけを、その面の方向にずらして描いています。</li>
           <li>色は標準の配色（白の反対が灰、緑の反対が黄緑、赤の反対がオレンジ、紫の反対がピンク、黄の反対がクリーム、青の反対が水色）です。</li>
           <li>練習の設定の「状態の画像」を「あり」にしたときだけ出ます。計測中は隠します。記録のページでスクランブルを開いたときにも出ます。</li>
+          <li>練習・記録の画像は、白が上・緑が正面に持ってスクランブルを回したままの向きです。WCA・Roudai 式・F/BL の R・D はセンターも動かすので、白が上になるとは限りません（ランダムは元の向きに戻ります）。</li>
         </ul>
       </article>
 
@@ -267,7 +268,7 @@
         <section class="scr-summary">
           <ul>
             <li><strong>WCA</strong>: the official WCA format (77 moves). The default.</li>
-            <li><strong>New style</strong> (the Roudai-style scramble): mixes in 1/5 turns to scramble better than the official format in fewer moves (72).</li>
+            <li><strong>Roudai</strong> (the Roudai-style scramble): mixes in 1/5 turns to scramble better than the official format in fewer moves (72).</li>
             <li><strong>F/BL</strong>: the official format with F and BL 1/5 turns instead of the U at the end of each line (84 moves). A proposal on the WCA forum.</li>
             <li><strong>Random</strong> (random state): a state picked uniformly from all states, solved by a solver (about 73 moves).</li>
           </ul>
@@ -289,14 +290,14 @@
             </thead>
             <tbody>
               <tr><td>WCA</td><td class="n">77</td><td class="n">7.50</td><td class="n">1.32</td><td class="n">33.3%</td><td class="n">58.1%</td></tr>
-              <tr><td>New style (Roudai)</td><td class="n">72</td><td class="n">6.75</td><td class="n">1.28</td><td class="n">27.1%</td><td class="n">53.2%</td></tr>
+              <tr><td>Roudai</td><td class="n">72</td><td class="n">6.75</td><td class="n">1.28</td><td class="n">27.1%</td><td class="n">53.2%</td></tr>
               <tr><td>F/BL</td><td class="n">84</td><td class="n">6.18</td><td class="n">1.03</td><td class="n">23.3%</td><td class="n">51.9%</td></tr>
               <tr><td>Random</td><td class="n">about 73</td><td class="n">6.01</td><td class="n">1.00</td><td class="n">22.3%</td><td class="n">51.5%</td></tr>
               <tr class="scr-ref"><td>Random state (target)</td><td class="n">–</td><td class="n">6.01</td><td class="n">1.00</td><td class="n">22.3%</td><td class="n">51.5%</td></tr>
             </tbody>
           </table>
         </div>
-        <p>A random-state scramble produces a truly random state, so it matches the target. F/BL scrambles about as well as 154 official moves (14 lines). The new style does well on joins overall, but its pairs are close to WCA. The code is <code>table</code> in <a href="https://github.com/roudai/MegaminxImageEditor/blob/main/tools/scramble-sim.js"><code>tools/scramble-sim.js</code></a>.</p>
+        <p>A random-state scramble produces a truly random state, so it matches the target. F/BL scrambles about as well as 154 official moves (14 lines). The Roudai-style scramble does well on joins overall, but its pairs are close to WCA. The code is <code>table</code> in <a href="https://github.com/roudai/MegaminxImageEditor/blob/main/tools/scramble-sim.js"><code>tools/scramble-sim.js</code></a>.</p>
         <p>The better a format scrambles, the more work it takes to apply. Here are the moves in one scramble (this is not about how well it scrambles).</p>
         <div class="table-responsive">
           <table class="table table-sm scr-table">
@@ -305,7 +306,7 @@
             </thead>
             <tbody>
               <tr><td>WCA</td><td class="n">70</td><td class="n">0</td><td class="n">7 (U)</td><td class="n">0</td></tr>
-              <tr><td>New style (Roudai)</td><td class="n">48</td><td class="n">16</td><td class="n">8 (U)</td><td class="n">0</td></tr>
+              <tr><td>Roudai</td><td class="n">48</td><td class="n">16</td><td class="n">8 (U)</td><td class="n">0</td></tr>
               <tr><td>F/BL</td><td class="n">70</td><td class="n">0</td><td class="n">14 (F, BL)</td><td class="n">0</td></tr>
               <tr><td>Random</td><td class="n">0</td><td class="n">0</td><td class="n">about 73 (6 faces)</td><td class="n">2</td></tr>
             </tbody>
@@ -323,7 +324,7 @@
         </ul>
         <p>It is easy to apply by hand, but edge orientation is biased and more joins remain (see "The weakness of the official WCA scramble" on the <a href="scramble">Roudai-style scramble</a> page).</p>
 
-        <h2>New style (the Roudai-style scramble)</h2>
+        <h2>Roudai</h2>
         <p>Each line is 8 alternating R and D moves then U, and there are 8 lines (72 moves). Only moves 3 and 4 of each line, an R and a D, are 1/5 turns; everything else is the same as WCA. The 1/5 turns mix edge orientation, which 2/5 turns alone mix slowly.</p>
         <p class="scr-example">R++ D-- <span class="scramble-q">R+ D-</span> R++ D++ R-- D++ U</p>
         <p>The rules and the simulation results are on the <a href="scramble">Roudai-style scramble</a> page.</p>
@@ -352,7 +353,7 @@
         </ul>
 
         <h2 id="image-en">State image</h2>
-        <p>The puzzle after the scramble, held the WCA way (white on top, green in front). You see the green front face and the five faces around it.</p>
+        <p>The puzzle after the scramble, seen from the front. You see the front face and the five faces around it. The example below is turned so the white center is on top and the green center is in front.</p>
         <figure class="scr-net">
           <div class="scr-net-image" data-scramble="R++ D-- R++ D++ R-- D-- R++ D++ R-- D-- U'"></div>
           <figcaption>After one WCA line (<code>R++ D-- R++ D++ R-- D-- R++ D++ R-- D-- U'</code>).</figcaption>
@@ -361,6 +362,7 @@
           <li>The stickers floating around the outline are on the hidden back faces. Only the back stickers of pieces along the outline of the visible faces (edges and corners) are drawn, moved out in the direction of their face.</li>
           <li>The colors are the standard scheme (white opposite gray, green opposite lime, red opposite orange, purple opposite pink, yellow opposite cream, blue opposite light blue).</li>
           <li>It appears only when "State image" is "On" in the practice settings, and is hidden while timing. It also appears when you open a scramble on the Stats page.</li>
+          <li>In Practice and Stats, the image shows the puzzle as it is after applying the scramble from white on top, green in front. The R and D moves of WCA, Roudai and F/BL also move the centers, so white may not end up on top (random-state scrambles return to the starting orientation).</li>
         </ul>
       </article>
     </main>

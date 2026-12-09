@@ -1,4 +1,4 @@
-// Roudai 式スクランブル（練習の設定では「新方式」）の説明（scramble.html）のグラフを描く。
+// Roudai 式スクランブルの説明（scramble.html）のグラフを描く。
 //   .sim-chart[data-chart="length"]  1 行の長さごとの、手数と色のつながりの数（tools/scramble-sim.js reach --json。5000 回ずつ）
 //   .sim-chart[data-chart="place"]   8 手＋U で 1/5 にする位置の全 256 通り（tools/scramble-sim.js search 8 8 20000 --json）
 //   .sim-chart[data-chart="edges"]   エッジの位置と向き：2/5 だけ・1/5 だけ・Roudai 式（tools/scramble-sim.js edges。2 万回）

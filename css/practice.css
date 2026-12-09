@@ -1303,12 +1303,12 @@ body.practice-focus.practice-full .practice-stage-top {
   }
 }
 
-/* ソルブの設定「スクランブル」の横の ⓘ（新方式の説明 scramble.html へのリンク）。控えめな灰色（欄の見出しと同じ）のアイコンだけ */
+/* ソルブの設定「スクランブル」の横の ⓘ（Roudai 式の説明 scramble.html へのリンク）。控えめな灰色（欄の見出しと同じ）のアイコンだけ */
 .practice-field-info {
   display: inline-flex;
   align-items: center;
   color: var(--mx-text-600);
-  margin-left: -.4rem; /* 欄の隙間（.5rem）を詰めて、WCA / 新方式のボタンに寄せる */
+  margin-left: -.4rem; /* 欄の隙間（.5rem）を詰めて、WCA / Roudai 式のボタンに寄せる */
   padding: .15rem;
   border-radius: 50%;
 }

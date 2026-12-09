@@ -62,7 +62,7 @@ test('encode / decode：形式が違えば null。textOf は短い形も古い�
   assert.equal(W.textOf({}), '');
 });
 
-test('新方式：8 行。各行は R・D を交互に 8 手（3・4 手目は R±・D± の 1/5 回転、残りは ±2/5）＋ U か U\'', () => {
+test('Roudai 式：8 行。各行は R・D を交互に 8 手（3・4 手目は R±・D± の 1/5 回転、残りは ±2/5）＋ U か U\'', () => {
   for (let k = 0; k < 50; k++) {
     const lines = W.megaminx(undefined, 'new').split('\n');
     assert.equal(lines.length, 8);
@@ -98,7 +98,7 @@ test('行の最後の U / U\' は、すぐ前の D の向きに合わせる（D+
   }
 });
 
-test('新方式の encode / decode：12 文字（WCA は 13 文字）。長さで形式を見分けて戻せる', () => {
+test('Roudai 式の encode / decode：12 文字（WCA は 13 文字）。長さで形式を見分けて戻せる', () => {
   for (let k = 0; k < 200; k++) {
     const text = W.megaminx(undefined, 'new');
     const code = W.encode(text);
@@ -117,7 +117,7 @@ test('新方式の encode / decode：12 文字（WCA は 13 文字）。長さ�
   assert.equal(W.decode(W.encode(old)), old);
 });
 
-test('前の新方式（6 行 × 10 手＋U。11 文字）の記録も読める', () => {
+test('前の Roudai 式（6 行 × 10 手＋U。11 文字）の記録も読める', () => {
   const old = [
     "R+ D- R++ D-- R- D+ R++ D++ R-- D-- U'",
     'R+ D+ R++ D++ R+ D+ R++ D++ R++ D++ U',

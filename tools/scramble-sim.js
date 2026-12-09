@@ -1,4 +1,4 @@
-// メガミンクスのスクランブルの崩れ具合のシミュレーション（Pochmann 方式。新方式のスクランブルの検討。説明は scramble.html）
+// メガミンクスのスクランブルの崩れ具合のシミュレーション（Pochmann 方式。Roudai 式スクランブルの検討。説明は scramble.html）
 //
 //   node tools/scramble-sim.js table [回数]        主な案の比較（色のつながり・ペア・最大の塊・エッジの向きの偏りなど。既定 20000 回）
 //   node tools/scramble-sim.js search 8 8 [回数]   1 行「R・D を 8 手＋U」で、必ず 1/5 回転にする位置の全 256 通り（8 行。既定 5000 回）

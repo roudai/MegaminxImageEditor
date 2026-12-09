@@ -450,6 +450,45 @@
     return st;
   }
 
+  // 全体の回転 60 通り（置換）。U・F の軸のまわりの 1/5 回転から作る
+  let rotations = null;
+  function allRotations() {
+    if (rotations) return rotations;
+    const gens = [permOf(N.U, rad(72), () => true), permOf(N.F, rad(72), () => true)];
+    const seen = new Map();
+    const id = STICKERS.map((_, i) => i);
+    const queue = [id];
+    seen.set(id.join(','), id);
+    while (queue.length) {
+      const p = queue.shift();
+      gens.forEach((g) => {
+        const q = p.map((to) => g[to]); // p のあとに g
+        const k = q.join(',');
+        if (!seen.has(k)) {
+          seen.set(k, q);
+          queue.push(q);
+        }
+      });
+    }
+    rotations = [...seen.values()];
+    return rotations;
+  }
+
+  /**
+   * 全体を持ち替えて、U 面の色のセンターを上、F 面の色のセンターを正面にした状態を返す（スクランブルの形式のページの例の画像用。
+   * Pochmann の R・D はセンターも動かすので、回したままだと白が上とは限らない）
+   */
+  function orient(state) {
+    const u = LOOKUP['U|c'];
+    const f = LOOKUP['F|c'];
+    for (const p of allRotations()) {
+      const next = state.slice();
+      for (let i = 0; i < p.length; i++) next[p[i]] = state[i];
+      if (next[u] === 'U' && next[f] === 'F') return next;
+    }
+    return state.slice();
+  }
+
   // スクランブルの状態の色（WCA の持ち方：白が上・緑が正面。Twizzle と同じ並び）。
   // このファイルの面名 → 色（#rrggbb）。下段の名前は Twizzle と違う（このファイルの DR は Twizzle の FR、DBR は DR、DBL は DL、DL は FL）
   const WCA_SCHEME = {
@@ -491,6 +530,7 @@
     toImageColors: toImageColors,
     ollMask: ollMask,
     applyScramble: applyScramble,
+    orient: orient,
     WCA_SCHEME: WCA_SCHEME,
     stickers: stickers,
     normal: normal,

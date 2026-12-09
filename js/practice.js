@@ -73,7 +73,7 @@
     const f = (S.get('practice') || {}).full;
     return Object.assign({ inspection: true, scramble: 'wca', log: [] }, f && typeof f === 'object' ? f : {});
   };
-  // スクランブルの形式：WCA（既定）/ 新方式（Roudai 式）/ F/BL / ランダム（wca-scramble.js の STYLES。scrambles.html で説明）
+  // スクランブルの形式：WCA（既定）/ Roudai 式 / F/BL / ランダム（wca-scramble.js の STYLES。scrambles.html で説明）
   const scrambleStyle = () => (window.WcaScramble.STYLES.includes(fullPrefs().scramble) ? fullPrefs().scramble : 'wca');
   // スクランブルのあとの状態の画像を出すか（設定。既定は出さない）
   const showsPreview = () => fullPrefs().preview === true;
@@ -237,7 +237,7 @@
     document.body.classList.toggle('practice-ll', isLl());
     renderTip();
     if (isFull()) {
-      // 通し：スクランブルの形式（WCA / 新方式 / F/BL / ランダム）・状態の画像・インスペクションのオン・オフ。
+      // 通し：スクランブルの形式（WCA / Roudai 式 / F/BL / ランダム）・状態の画像・インスペクションのオン・オフ。
       // 形式を変えたら次のスクランブルをその形式で出し直す（今のスクランブルは捨てる）
       const styleField = field(
         'practice.scrambleStyle',
@@ -1426,7 +1426,7 @@
   const showAvg = (a) => (a === undefined ? '–' : a === null ? 'DNF' : format(a));
 
   function recordFull(sec, pen) {
-    // スクランブルは短い形（wca-scramble.js の encode。WCA は 13 文字、新方式は 12 文字）で記録する。形式が違うときだけ全文
+    // スクランブルは短い形（wca-scramble.js の encode。WCA は 13 文字、Roudai 式は 12 文字）で記録する。形式が違うときだけ全文
     const code = window.WcaScramble.encode(current.scramble);
     const rec = code
       ? { at: Date.now(), sec: sec, penalty: pen || '', s: code }
