@@ -101,7 +101,8 @@ function apply(state, move, n) {
 // ---- スクランブル ----
 const rnd = Math.random;
 // quarter：1 行のうち必ず 1/5 にする位置（1 始まり）。perLine：1 行の R・D の手数（WCA は 10）。
-// ending：各行の最後の U / U'。'wca' = すぐ前の D と同じ向き（WCA 公式）、'random' = 向きをランダム、'none' = U なし
+// ending：各行の最後の U / U'。'wca' = すぐ前の D と同じ向き（WCA 公式）、'random' = 向きをランダム、'none' = U なし、
+//         'fb' = U の代わりに F と BL をそれぞれランダムな向きに 1/5（F/BL 方式。WCA フォーラムの提案 #66136）
 // Roudai 式：1 行 = R・D を交互に 8 手＋U、3・4 手目が 1/5、8 行
 const ROUDAI = [3, 4];
 function scramble(quarter, lines, perLine = 10, ending = 'wca') {
@@ -116,6 +117,10 @@ function scramble(quarter, lines, perLine = 10, ending = 'wca') {
     }
     if (ending === 'wca') st = apply(st, 'U', lastD);
     else if (ending === 'random') st = apply(st, 'U', rnd() < 0.5 ? 1 : -1);
+    else if (ending === 'fb') {
+      st = apply(st, 'fF', rnd() < 0.5 ? 1 : -1);
+      st = apply(st, 'fBL', rnd() < 0.5 ? 1 : -1);
+    }
   }
   return st;
 }
@@ -382,6 +387,8 @@ if (require.main === module) {
       ['Roudai 式 7 行（63 手）', () => scramble(ROUDAI, 7, 8)],
       ['Roudai 式 8 行（72 手）', () => scramble(ROUDAI, 8, 8)],
       ['Roudai 式 9 行（81 手）', () => scramble(ROUDAI, 9, 8)],
+      ['F/BL 7 行（84 手）', () => scramble([], 7, 10, 'fb')],
+      ['F/BL 1 行 8 手 7 行（70 手）', () => scramble([], 7, 8, 'fb')],
     ];
     console.log('案\t色のつながり\tペア\tエッジとセンター\t最大の塊\t塊4以上\t塊5以上\tエッジの偏り\tエッジの位置\tエッジの向き\tコーナーの偏り');
     cases.forEach(([name, gen]) => {

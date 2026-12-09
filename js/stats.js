@@ -1369,8 +1369,20 @@
         // 包む要素の幅を 0（最小で行の幅）にして、スクランブルの長さが表の列の幅に影響しないようにする
         const wrap = el('div', 'stats-scramble-wrap');
         const scrambleText = el('div', 'stats-scramble-text');
-        window.WcaScramble.render(scrambleText, window.WcaScramble.textOf(r));
+        const text = window.WcaScramble.textOf(r);
+        window.WcaScramble.render(scrambleText, text);
         wrap.append(scrambleText);
+        // ソルブの練習で「状態の画像」をオンにしていれば、スクランブルのあとの状態の画像も出す（js/megaminx-net.js）
+        const full = practice().full;
+        if (full && full.preview === true && text) {
+          const preview = el('div', 'stats-scramble-preview');
+          try {
+            window.MegaminxNet.render(preview, window.MegaminxState.applyScramble(text), { label: I.t('practice.previewLabel') });
+            wrap.append(preview);
+          } catch (e) {
+            // 読めないスクランブル（古い形の記録など）は画像を出さない
+          }
+        }
         cell.append(wrap);
         detail.append(cell);
         return [tr, detail];

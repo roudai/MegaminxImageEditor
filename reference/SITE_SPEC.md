@@ -5,9 +5,10 @@
   - ドメインはリポジトリ直下の `CNAME`（中身は `megaminx.roudai.net` の 1 行）で決まる。消すと独自ドメインが外れるので消さない。DNS は roudai.net の `megaminx` の CNAME レコードを `roudai.github.io.` に向けている
   - 以前の URL `https://roudai.github.io/MegaminxImageEditor/…` は、GitHub が同じパスの `https://megaminx.roudai.net/…` へリダイレクトする
   - トップ（エディタ）：`./`（`index.html` とは書かない）。ケースを指定するときは `./?pll=<名前>`
-  - ほかのページ：`pll`・`oll`・`practice`・`stats`・`guide`・`scramble`（新方式のスクランブルの説明。ページでは「Roudai 式スクランブル」（英語 Roudai-style scramble）と呼ぶ。練習のソルブの設定・使い方からリンク。ナビバーには出さない）・`privacy`・`terms`（クエリ・`#` はそのまま。例：`practice?set=oll`、`privacy#delete`）
+  - ほかのページ：`pll`・`oll`・`practice`・`stats`・`guide`・`scramble`（新方式のスクランブルの説明。ページでは「Roudai 式スクランブル」（英語 Roudai-style scramble）と呼ぶ。Roudai 式の話だけを書く。使い方・`scrambles` からリンク。ナビバーには出さない）・`scrambles`（ソルブで選べるスクランブルの形式（WCA・新方式・F/BL・ランダム）と状態の画像の説明。練習のソルブの設定の ⓘ・使い方からリンク。ナビバーには出さない）・`privacy`・`terms`（クエリ・`#` はそのまま。例：`practice?set=oll`、`privacy#delete`）
   - ページはすべてルート直下に置く（相対パスの `css/`・`js/` がどの URL でもそのまま使えるように）
 - 古い URL（`pll.html`・`index.html` など）で開いても同じページが出る。そのときは `js/navbar.js` が読み込み直さずにアドレスバーを `.html` なしの URL に書き換える
+- ほかの人のプログラムは `vendor/` に置く（今はランダムステートのソルバー `vendor/megaminx-solver/`。出典・ライセンス・使い方はその README.md）。`data/` は Firebase Hosting で公開しない（`firebase.json` の ignore）ので、ページから読むものは置かない
 - ページと同じ名前のフォルダをルートに置かない（`/pll` が `pll/` フォルダの方を見てしまうため）。元データは `data/pll/`・`data/oll/` に置く（ページからは読まない。`tools/build-*-data.js` が `js/` のファイルを作るときに使う）
 
 ## ページを開いたときのちらつきを防ぐ
@@ -66,7 +67,7 @@
 
 ## アクセス解析
 - Google Analytics（GA4）を使う。測定 ID は `G-X2HPSP7N9N`（Megaminx Image Editor 用。VisualCube Editor は別の ID `G-2LP5F7RVYQ` なので混ぜない）
-- サイトの全 9 ページ（`index`・`pll`・`oll`・`practice`・`stats`・`guide`・`scramble`・`privacy`・`terms`）の `<head>` の、OGP の `twitter:card` のすぐ後に、gtag.js のタグ（VisualCube Editor と同じ書き方）を直接書く。共通の JS にはしていないので、ID を変えるときやページを足すときは全ページを直す
+- サイトの全 10 ページ（`index`・`pll`・`oll`・`practice`・`stats`・`guide`・`scramble`・`scrambles`・`privacy`・`terms`）の `<head>` の、OGP の `twitter:card` のすぐ後に、gtag.js のタグ（VisualCube Editor と同じ書き方）を直接書く。共通の JS にはしていないので、ID を変えるときやページを足すときは全ページを直す
 - `tools/` の下の道具のページ（`favicon.html`・`ogp.html` など）には入れない
 - 送るのは gtag の既定の内容（ページの表示など）だけ。ログインの情報（名前・メールアドレス・uid）やアカウントに保存した内容は送らない（`user_id` なども設定しない）
 - プライバシーポリシーの「6. アクセス解析」に書いている（`reference/CLOUD_SYNC_SPEC.md`）。送る内容を変えたら、そこも直す

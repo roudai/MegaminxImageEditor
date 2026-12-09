@@ -13,7 +13,7 @@
 - 保存先：Firestore の `users/{uid}/apps/megaminx-image-editor` の1文書 `{ json, savedAt }`。`json` は下の snapshot を JSON にした文字列
   - PLL・OLL の練習の記録（`practice.log`。各最大 10000 件、約 90 万文字ずつ）は 1 文書（50 万文字未満）に入らないので、種類ごとの文書 `users/{uid}/apps/megaminx-image-editor-log-pll`・`-log-oll`（同じ `{ json, savedAt }`）に分ける（`Store.toCloud`・`fromCloud`）
     - 種類ごとの文書の `json` は `{ rows: [[日時, ケース, タイム（null＝解けなかった）, 判定（0 未習得・1 練習中・2 習得済み）, 1（ヒントを見たときだけ）], …] }`（新しい順。1 件 約 30 文字で 10000 件 約 31 万文字。48 万文字を超えるときは古い記録を捨てる）
-    - ソルブの記録（`practice.full.log`。最大 5000 件）も、本体の余裕のために `-log-full` に分ける。`json` は `{ rows: [[日時, タイム, スクランブル（短い形。無ければ null）, ペナルティ（'+2'・'DNF'。無ければ付けない）], …] }`（1 件 約 40 文字で 5000 件 約 20 万文字）
+    - ソルブの記録（`practice.full.log`。最大 5000 件）も、本体の余裕のために `-log-full` に分ける。`json` は `{ rows: [[日時, タイム, スクランブル（短い形。無ければ null）, ペナルティ（'+2'・'DNF'。無ければ付けない）], …] }`（1 件 約 40 文字で 5000 件 約 20 万文字。ランダムのスクランブルの短い形は約 63 文字で、5000 件すべてがランダムでも約 44 万文字と 48 万文字に収まる）
     - LL の記録（`practice.ll.log`。最大 5000 件）も `-log-ll` に分ける。`json` は `{ rows: [[日時, タイム（DNF は null）, OLL の名前, PLL の名前], …] }`（1 件 約 35 文字で 5000 件 約 18 万文字）。本体に `llSplit: true` を付け、読むときは `llSplit` のときだけ `-log-ll` を読む（無ければ本体の記録）。Firestore のルールは変えなくてよい
     - 本体の `json` は記録を抜いた snapshot（ソルブはインスペクションなどの設定だけ残す）に `logsSplit: true`・`fullSplit: true` を付けたもの。読むときは `logsSplit` があれば PLL・OLL の文書の記録を戻し、`fullSplit` があれば `-log-full` からソルブの記録を戻す（`-log-full` は `fullSplit` のときだけ読む）。無ければ（以前の形・古いページが書いた本体）本体の記録をそのまま使う
     - 書くときは、中身が変わった種類ごとの文書を先に書いてから本体を書く（1 回の練習で書くのは本体とその種類の文書だけ）

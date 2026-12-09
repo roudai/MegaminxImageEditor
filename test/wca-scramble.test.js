@@ -81,7 +81,7 @@ test('新方式：8 行。各行は R・D を交互に 8 手（3・4 手目は R
   assert.equal(W.megaminx(() => 0.9, 'new').split('\n')[7], "R-- D-- R- D- R-- D-- R-- D-- U'");
   // 知らない形式は WCA
   assert.equal(W.megaminx(undefined, 'xxx').split('\n').length, 7);
-  assert.deepEqual(W.STYLES, ['wca', 'new']);
+  assert.deepEqual(W.STYLES, ['wca', 'new', 'fb', 'random']);
 });
 
 test('行の最後の U / U\' は、すぐ前の D の向きに合わせる（D++ なら U、D-- なら U\'。WCA 公式の決まり）', () => {

@@ -519,6 +519,17 @@
   color: var(--mx-text-700);
 }
 
+/* スクランブルのあとの状態の画像（練習の設定「状態の画像」がオンのとき） */
+.stats-scramble-preview {
+  width: 11rem;
+  margin: .5rem 0 .25rem;
+}
+.stats-scramble-preview svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
 /* ケースごとの表の並び（苦手順 / グループ順 / 覚える順） */
 /* 表の並べ替え（苦手順 / グループ順 / 覚える順）：見出しの行（.stats-panel-head）の右端。
    広い画面はボタン、スマホ（幅 576px 未満）はプルダウン（ボタンだと「ケースごと / 記録の一覧」と 1 行に入らないため） */
