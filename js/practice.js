@@ -237,7 +237,7 @@
     document.body.classList.toggle('practice-ll', isLl());
     renderTip();
     if (isFull()) {
-      // 通し：スクランブルの形式（WCA / Roudai 式 / F/BL / ランダム）・状態の画像・インスペクションのオン・オフ。
+      // 通し：スクランブルの形式（WCA / Roudai / F/BL / ランダム）・状態の画像・インスペクションのオン・オフ。
       // 形式を変えたら次のスクランブルをその形式で出し直す（今のスクランブルは捨てる）
       const styleField = field(
         'practice.scrambleStyle',
