@@ -17,6 +17,10 @@
  *   canonicalAlg(alg) で、記号を正しい表記（BR・DR・y など）に書き直した文字列にできる
  *   simplifyAlg(alg) で、続けて並んだ同じ面をまとめた手順にできる（R R' は消し、R R は R2 に。自分の手順を保存するとき）
  *
+ * スクランブル（ソルブの練習の状態の画像。js/megaminx-net.js）:
+ *   applyScramble(text) で、スクランブル（Pochmann 記法の R++ R-- R+ R- D++ D-- D+ D-、U F R L BL BR B D の 1 面回し、
+ *   全体の回転 flip / x2）を揃った状態から回した状態にできる。WCA_SCHEME はその色（白が上・緑が正面。Twizzle と同じ並び）
+ *
  * 面の配置（上から見て反時計回り）:
  *   上段: F, R, BR, BL, L    下段: DR, DBR, B, DBL, DL    底: D
  *
@@ -114,6 +118,19 @@
     MOVES[f] = makeMove(f, true);
   });
   MOVES.y = makeMove('U', false);
+
+  // ---- スクランブル用の手（Pochmann 記法の R・D と、全体の回転 x2）----
+  // 定義は tools/scramble-sim.js と同じ（WCA の定義）。どれも 1 手分（R+ / D+ / x2）の置換
+  //   R+ = L 層（左上の L 面の層）以外を、L の軸のまわりに右から見て時計回りに 1/5（R++ は 2 回）
+  //   D+ = U 層以外を、D から見て時計回りに 1/5（D++ は 2 回）
+  //   x2 = 全体を U と D、F と B が入れ替わるように 180°（左右の軸のまわり。ランダムステートの flip。2 回で元に戻る）
+  const inLayer = (f) => (s) => dot(s.pos, N[f]) > 0.7;
+  const permOf = (axis, ang, moves) => STICKERS.map((s, i) => (moves(s) ? indexOfPos(rotate(s.pos, axis, ang)) : i));
+  const SCRAMBLE_MOVES = {
+    R: permOf(N.L, rad(72), (s) => !inLayer('L')(s)),
+    D: permOf(N.D, -rad(72), (s) => !inLayer('U')(s)),
+    x2: permOf([1, 0, 0], Math.PI, () => true),
+  };
 
   // ---- 記号の解析 ----
   // 大文字・小文字は区別しない。長い記号から先に試す（DBR を D・B・R と読まないように）
@@ -391,6 +408,112 @@
     return { ucolor: ucolor, scolor: scolor };
   }
 
+  // ---- スクランブル ----
+  // スクランブルの手 → [置換, 回数]。読めない手は SyntaxError
+  //   Pochmann 記法：R++ R-- R+ R- D++ D-- D+ D-（WCA 公式・Roudai 式・F/BL 方式）
+  //   面の 1 面回し：U F R L BL BR B D に、なし・2・'・2'（F/BL 方式の F・BL、ランダムステートの 6 面）
+  //   全体の回転：flip または x2（ランダムステート）
+  // R・D は Pochmann の手として読む（ランダムステートの R は 1 面回しの R なので、どちらで読むかは形で分かる：R++ / R+ / R- / R-- だけが Pochmann）
+  const POCHMANN_RE = /^([RD])(\+\+|--|\+|-)$/;
+  const FACE_MOVE_RE = /^(U|F|R|L|BL|BR|B|D)(2)?('?)(2)?$/;
+  const POCHMANN_TURNS = { '+': 1, '++': 2, '-': 4, '--': 3 };
+  function scrambleMove(token) {
+    const p = POCHMANN_RE.exec(token);
+    if (p) return [SCRAMBLE_MOVES[p[1]], POCHMANN_TURNS[p[2]]];
+    if (token === 'flip' || token === 'x2' || token === "x2'") return [SCRAMBLE_MOVES.x2, 1];
+    const f = FACE_MOVE_RE.exec(token);
+    if (f && !(f[2] && f[4])) {
+      const n = (f[2] || f[4] ? 2 : 1) * (f[3] ? -1 : 1);
+      return [MOVES[f[1]], ((n % 5) + 5) % 5];
+    }
+    throw new SyntaxError('Invalid scramble move: ' + JSON.stringify(token));
+  }
+
+  /**
+   * スクランブルの文字列（行は改行・空白で区切る）を揃った状態から回した状態。
+   * 向きは WCA の持ち方（このファイルの U・F の位置。WCA_SCHEME の色で白が上・緑が正面）のまま。flip（x2）を回したら、そのぶん持ち方も変わる
+   */
+  function applyScramble(text) {
+    let st = solved();
+    String(text || '')
+      .trim()
+      .split(/\s+/)
+      .filter(Boolean)
+      .forEach((token) => {
+        const [perm, turns] = scrambleMove(token);
+        for (let t = 0; t < turns; t++) {
+          const next = st.slice();
+          for (let i = 0; i < perm.length; i++) next[perm[i]] = st[i];
+          st = next;
+        }
+      });
+    return st;
+  }
+
+  // 全体の回転 60 通り（置換）。U・F の軸のまわりの 1/5 回転から作る
+  let rotations = null;
+  function allRotations() {
+    if (rotations) return rotations;
+    const gens = [permOf(N.U, rad(72), () => true), permOf(N.F, rad(72), () => true)];
+    const seen = new Map();
+    const id = STICKERS.map((_, i) => i);
+    const queue = [id];
+    seen.set(id.join(','), id);
+    while (queue.length) {
+      const p = queue.shift();
+      gens.forEach((g) => {
+        const q = p.map((to) => g[to]); // p のあとに g
+        const k = q.join(',');
+        if (!seen.has(k)) {
+          seen.set(k, q);
+          queue.push(q);
+        }
+      });
+    }
+    rotations = [...seen.values()];
+    return rotations;
+  }
+
+  /**
+   * 全体を持ち替えて、U 面の色のセンターを上、F 面の色のセンターを正面にした状態を返す（スクランブルの形式のページの例の画像用。
+   * Pochmann の R・D はセンターも動かすので、回したままだと白が上とは限らない）
+   */
+  function orient(state) {
+    const u = LOOKUP['U|c'];
+    const f = LOOKUP['F|c'];
+    for (const p of allRotations()) {
+      const next = state.slice();
+      for (let i = 0; i < p.length; i++) next[p[i]] = state[i];
+      if (next[u] === 'U' && next[f] === 'F') return next;
+    }
+    return state.slice();
+  }
+
+  // スクランブルの状態の色（WCA の持ち方：白が上・緑が正面。Twizzle と同じ並び）。
+  // このファイルの面名 → 色（#rrggbb）。下段の名前は Twizzle と違う（このファイルの DR は Twizzle の FR、DBR は DR、DBL は DL、DL は FL）
+  const WCA_SCHEME = {
+    U: '#ffffff', // 白
+    F: '#00843d', // 緑
+    R: '#e4202a', // 赤
+    BR: '#1f4fd8', // 青
+    BL: '#ffd500', // 黄
+    L: '#7b35c9', // 紫
+    DR: '#ecd9a8', // クリーム（BL の反対）
+    DBR: '#ff6fb7', // ピンク（L の反対）
+    B: '#8fdc3c', // 黄緑（F の反対）
+    DBL: '#ff8a00', // オレンジ（R の反対）
+    DL: '#5cb7f2', // 水色（BR の反対）
+    D: '#9b9b9b', // 灰（U の反対）
+  };
+
+  /** ステッカーの一覧（state の添字の順）。face：ある面、key：ピース（'c' か面名をソートして ',' でつないだもの）、pos：位置（面の中心が単位ベクトル） */
+  function stickers() {
+    return STICKERS.map((s) => ({ face: s.face, key: s.key, pos: s.pos.slice() }));
+  }
+
+  /** 面の外向きの法線（単位ベクトル） */
+  const normal = (face) => N[face].slice();
+
   return {
     UPPER: UPPER,
     LOWER: LOWER,
@@ -406,5 +529,10 @@
     topView: topView,
     toImageColors: toImageColors,
     ollMask: ollMask,
+    applyScramble: applyScramble,
+    orient: orient,
+    WCA_SCHEME: WCA_SCHEME,
+    stickers: stickers,
+    normal: normal,
   };
 });

@@ -62,7 +62,7 @@ test('encode / decode：形式が違えば null。textOf は短い形も古い�
   assert.equal(W.textOf({}), '');
 });
 
-test('新方式：8 行。各行は R・D を交互に 8 手（3・4 手目は R±・D± の 1/5 回転、残りは ±2/5）＋ U か U\'', () => {
+test('Roudai 式：8 行。各行は R・D を交互に 8 手（3・4 手目は R±・D± の 1/5 回転、残りは ±2/5）＋ U か U\'', () => {
   for (let k = 0; k < 50; k++) {
     const lines = W.megaminx(undefined, 'new').split('\n');
     assert.equal(lines.length, 8);
@@ -81,7 +81,7 @@ test('新方式：8 行。各行は R・D を交互に 8 手（3・4 手目は R
   assert.equal(W.megaminx(() => 0.9, 'new').split('\n')[7], "R-- D-- R- D- R-- D-- R-- D-- U'");
   // 知らない形式は WCA
   assert.equal(W.megaminx(undefined, 'xxx').split('\n').length, 7);
-  assert.deepEqual(W.STYLES, ['wca', 'new']);
+  assert.deepEqual(W.STYLES, ['wca', 'new', 'fb', 'random']);
 });
 
 test('行の最後の U / U\' は、すぐ前の D の向きに合わせる（D++ なら U、D-- なら U\'。WCA 公式の決まり）', () => {
@@ -98,7 +98,7 @@ test('行の最後の U / U\' は、すぐ前の D の向きに合わせる（D+
   }
 });
 
-test('新方式の encode / decode：12 文字（WCA は 13 文字）。長さで形式を見分けて戻せる', () => {
+test('Roudai 式の encode / decode：12 文字（WCA は 13 文字）。長さで形式を見分けて戻せる', () => {
   for (let k = 0; k < 200; k++) {
     const text = W.megaminx(undefined, 'new');
     const code = W.encode(text);
@@ -117,7 +117,7 @@ test('新方式の encode / decode：12 文字（WCA は 13 文字）。長さ�
   assert.equal(W.decode(W.encode(old)), old);
 });
 
-test('前の新方式（6 行 × 10 手＋U。11 文字）の記録も読める', () => {
+test('前の Roudai 式（6 行 × 10 手＋U。11 文字）の記録も読める', () => {
   const old = [
     "R+ D- R++ D-- R- D+ R++ D++ R-- D-- U'",
     'R+ D+ R++ D++ R+ D+ R++ D++ R++ D++ U',
@@ -149,7 +149,7 @@ function fakeDoc() {
 }
 const textOfNode = (n) => (typeof n === 'string' ? n : n.children.length ? n.children.map(textOfNode).join('') : n.textContent);
 
-test('render は 1/5 回転の手（R+ R- D+ D-）だけを span.scramble-q で囲み、文字は元の行と同じ', () => {
+test('render は 1/5 回転の手（R+ R- D+ D-）を span.scramble-q、flip を span.scramble-flip で囲み、文字は元の行と同じ', () => {
   const text = W.megaminx(undefined, 'new');
   const el = fakeDoc();
   W.render(el, text);
@@ -167,4 +167,15 @@ test('render は 1/5 回転の手（R+ R- D+ D-）だけを span.scramble-q で�
   const wca = fakeDoc();
   W.render(wca, W.megaminx());
   wca.children.forEach((line) => assert.ok(line.children.every((c) => typeof c === 'string')));
+  // ランダムステートの flip だけ span.scramble-flip（1 面回しの R・D は 1/5 の印を付けない）
+  const random = "R U' flip D2 BL\nF flip";
+  const r = fakeDoc();
+  W.render(r, random);
+  r.children.forEach((line, i) => {
+    assert.equal(textOfNode(line), random.split('\n')[i]);
+    const marks = line.children.filter((c) => typeof c !== 'string');
+    assert.equal(marks.length, 1);
+    assert.equal(marks[0].className, 'scramble-flip');
+    assert.equal(marks[0].textContent, 'flip');
+  });
 });

@@ -104,6 +104,8 @@
       <div class="practice-stage-top">
         <div class="practice-label" data-i18n="practice.scramble">Scramble</div>
         <div id="scramble" class="practice-scramble"></div>
+        <!-- ソルブ：スクランブルのあとの状態の画像（設定でオンのときだけ。js/megaminx-net.js） -->
+        <div id="scramblePreview" class="practice-scramble-preview" hidden></div>
         <!-- PLL・OLL：解き終わったケース（次の計測が始まるまで、タイムと一緒に出す） -->
         <div id="timerCase" class="practice-timer-case" aria-live="polite"></div>
       </div>
@@ -157,6 +159,8 @@
   <script type="text/javascript" src="js/custom-algs.js"></script>
   <script type="text/javascript" src="js/progress.js"></script>
   <script type="text/javascript" src="js/wca-scramble.js"></script>
+  <script type="text/javascript" src="js/megaminx-net.js"></script>
+  <script type="text/javascript" src="js/random-state.js"></script>
   <script type="text/javascript" src="js/titles.js"></script>
   <script type="text/javascript" src="js/practice.js"></script>
   <script type="text/javascript" src="js/firebase-config.js"></script>

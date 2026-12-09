@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="ja" data-i18n-title-page="title.scrambles">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="img/favicon-192.png">
+  <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
+  <title>Scramble Formats - Megaminx Image Editor 2.0</title>
+  <!-- リンクを貼ったときのカード（note・X・Facebook など。JS を実行しないので日本語で書く。画像は tools/ogp.html で作る） -->
+  <meta name="description" content="ソルブの練習で選べるメガミンクスのスクランブルの形式（WCA 公式・Roudai 式・F/BL 方式・ランダムステート）と、スクランブルのあとの状態の画像の説明です。">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Megaminx Image Editor 2.0">
+  <meta property="og:title" content="スクランブルの形式 - Megaminx Image Editor 2.0">
+  <meta property="og:description" content="ソルブの練習で選べるメガミンクスのスクランブルの形式（WCA 公式・Roudai 式・F/BL 方式・ランダムステート）と、スクランブルのあとの状態の画像の説明です。">
+  <meta property="og:url" content="https://megaminx.roudai.net/scrambles">
+  <meta property="og:image" content="https://megaminx.roudai.net/img/ogp.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:locale" content="ja_JP">
+  <meta name="twitter:card" content="summary_large_image">
+  <!-- Global site tag (gtag.js) - Google Analytics -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-X2HPSP7N9N"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag() {
+      dataLayer.push(arguments);
+    }
+    gtag('js', new Date());
+    gtag('config', 'G-X2HPSP7N9N');
+  </script>
+  <script>
+    // JS で中身を作り終えるまで見せない（英語の仮の文字・空の一覧が一瞬出てちらつくのを防ぐ。css/common.css の html.booting）。
+    // body の最後のスクリプトを全部実行したあと（DOMContentLoaded）に見せる。極端に遅いときも 3 秒で見せる
+    document.documentElement.classList.add('booting');
+    (function () {
+      var show = function () { document.documentElement.classList.remove('booting'); };
+      document.addEventListener('DOMContentLoaded', show);
+      setTimeout(show, 3000);
+    })();
+  </script>
+  <meta name="color-scheme" content="light dark">
+  <!-- 画面の明るさ（ライト・ダーク。既定は端末の設定に合わせる）を描く前に決める（js/theme.js） -->
+  <script src="js/theme.js"></script>
+  <link rel="stylesheet" href="css/common.css">
+  <style>
+    /* 章の見出し・本文（scramble.html と同じ） */
+    .policy h2 {
+      font-size: 1.3rem;
+      margin-top: 2.5rem;
+      margin-bottom: .75rem;
+    }
+    .policy p,
+    .policy li {
+      font-size: .925rem;
+      line-height: 1.75;
+    }
+    /* スクランブルの 1 行の例（練習画面と同じ等幅の文字） */
+    .scr-example {
+      font-family: var(--bs-font-monospace);
+      font-size: .95rem;
+      padding: .6rem .9rem;
+      border-radius: .5rem;
+      background: var(--mx-bg-100);
+      border: 1px solid var(--mx-line-300);
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+    /* 冒頭の囲み（scramble.html の要約と同じ） */
+    .scr-summary {
+      margin: 1rem 0 1.25rem;
+      padding: 1rem 1.25rem;
+      border: 1px solid var(--mx-info-line);
+      border-left: 4px solid var(--mx-primary-text);
+      border-radius: .5rem;
+      background: var(--mx-info-bg);
+    }
+    .scr-summary ul {
+      margin-bottom: 0;
+      padding-left: 1.2rem;
+    }
+    /* 比べる表：数字は右寄せ・等幅の数字。目標（ランダムな状態）の行は上に線 */
+    .scr-table {
+      font-size: .85rem;
+      width: auto;
+    }
+    .scr-table th,
+    .scr-table td {
+      white-space: nowrap;
+      padding-left: .9rem;
+    }
+    .scr-table th:first-child,
+    .scr-table td:first-child {
+      padding-left: .25rem;
+    }
+    .scr-table .n {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+    .scr-table tr.scr-ref td {
+      border-top: 2px solid var(--mx-line-300);
+      color: var(--mx-text-600);
+    }
+    /* 状態の画像の例（js/scrambles-page.js が描く。js/megaminx-net.js） */
+    .scr-net {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem 2rem;
+      align-items: center;
+      margin: 1rem 0 1.25rem;
+    }
+    .scr-net-image {
+      width: min(16rem, 70vw);
+      aspect-ratio: 1 / 1;
+    }
+    .scr-net-image svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    .scr-net figcaption {
+      flex: 1 1 14rem;
+      font-size: .85rem;
+      color: var(--mx-text-600);
+    }
+  </style>
+</head>
+<body>
+  <div class="container pb-5">
+    <nav class="navbar bg-body-tertiary site-nav">
+      <div class="container-fluid">
+        <a class="navbar-brand" href="./">Megaminx Image Editor 2.0</a>
+        <!-- 右側：広い画面では 言語・アカウント・ページへのリンク・GitHub を1行に並べる。
+             スマホではアカウントとメニューのボタンだけを出し、言語とリンクはメニューの中に入れる（js/navbar.js） -->
+        <div class="nav-right">
+          <span id="accountBox"></span>
+          <button type="button" class="nav-toggle" id="navToggle" aria-controls="navMenu" aria-expanded="false" data-i18n-aria-label="nav.menu" aria-label="Menu">
+            <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M3 5.5h14M3 10h14M3 14.5h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          </button>
+          <div class="nav-menu" id="navMenu">
+            <span class="nav-switches"><span id="langSwitch"></span><span id="themeSwitch"></span></span>
+            <a href="./" class="nav-link-item" data-i18n="nav.editor">Editor</a>
+            <a href="pll" class="nav-link-item" data-i18n="nav.pllList">PLL</a>
+            <a href="oll" class="nav-link-item" data-i18n="nav.ollList">OLL</a>
+            <a href="practice" class="nav-link-item" data-i18n="nav.practice">Practice</a>
+            <a href="stats" class="nav-link-item" data-i18n="nav.stats">Stats</a>
+            <a href="https://github.com/roudai/MegaminxImageEditor" class="nav-link-item nav-github" aria-label="GitHub">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-github" viewBox="0 0 16 16" aria-hidden="true">
+                <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.012 8.012 0 0 0 16 8c0-4.42-3.58-8-8-8z"/>
+              </svg>
+            </a>
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <main class="policy mx-auto" style="max-width: 46rem">
+      <!-- 日本語 -->
+      <article lang="ja" data-lang-block="ja">
+        <h1 class="h4 mt-4">スクランブルの形式</h1>
+        <p><a href="practice?set=full">練習（ソルブ）</a>では、設定の「スクランブル」で次の 4 つの形式を選べます。WCA 以外は WCA の形式ではないので、大会の練習には WCA のスクランブルを使ってください。</p>
+        <section class="scr-summary">
+          <ul>
+            <li><strong>WCA</strong>：WCA 公式と同じ形式（77 手）。既定です。</li>
+            <li><strong>Roudai 式</strong>（Roudai 式スクランブル）：1/5 回転を混ぜ、WCA 公式より少ない 72 手でよく崩れるようにしたもの。</li>
+            <li><strong>F/BL</strong>（F/BL 方式）：WCA 公式の各行の最後の U を、F と BL の 1/5 回転に置き換えたもの（84 手）。WCA のフォーラムで提案されている改善案です。</li>
+            <li><strong>ランダム</strong>（ランダムステート）：すべての状態から同じ確率で選んだ状態を、ソルバーで解いた手順（約 73 手）。</li>
+          </ul>
+        </section>
+        <p>設定の「状態の画像」を「あり」にすると、スクランブルのあとの状態の画像も出ます（<a href="#image">下の説明</a>）。</p>
+
+        <h2>崩れ具合の比べ方</h2>
+        <p><a href="scramble">Roudai 式スクランブルの説明</a>と同じシミュレーション（2 万回）で比べました。どの数値も、ランダムな状態（完全に崩れた状態）に近いほどよく崩れています。</p>
+        <ul>
+          <li><strong>色のつながり</strong>：隣り合うピース（コーナーとエッジ、エッジとセンター）が、そろった状態と同じ組み合わせ・向きのまま残り、色がつながっている所の数。</li>
+          <li><strong>ペア</strong>：色のつながりのうち、コーナーとエッジのもの。F2L の作りやすさに関わります。</li>
+          <li><strong>塊 4 以上</strong>：色のつながりでつながった 4 ピース以上の塊（センターも 1 ピースと数える）があるスクランブルの割合。</li>
+          <li><strong>エッジの向き</strong>：同じ位置に入るときの 2 通りの向きのうち、多いほうの割合（50% が半々）。</li>
+        </ul>
+        <div class="table-responsive">
+          <table class="table table-sm scr-table">
+            <thead>
+              <tr><th scope="col">形式</th><th class="n" scope="col">手数</th><th class="n" scope="col">色のつながり</th><th class="n" scope="col">ペア</th><th class="n" scope="col">塊 4 以上</th><th class="n" scope="col">エッジの向き</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>WCA</td><td class="n">77</td><td class="n">7.50</td><td class="n">1.32</td><td class="n">33.3%</td><td class="n">58.1%</td></tr>
+              <tr><td>Roudai 式</td><td class="n">72</td><td class="n">6.75</td><td class="n">1.28</td><td class="n">27.1%</td><td class="n">53.2%</td></tr>
+              <tr><td>F/BL</td><td class="n">84</td><td class="n">6.18</td><td class="n">1.03</td><td class="n">23.3%</td><td class="n">51.9%</td></tr>
+              <tr><td>ランダム</td><td class="n">約 73</td><td class="n">6.01</td><td class="n">1.00</td><td class="n">22.3%</td><td class="n">51.5%</td></tr>
+              <tr class="scr-ref"><td>ランダムな状態（目標）</td><td class="n">–</td><td class="n">6.01</td><td class="n">1.00</td><td class="n">22.3%</td><td class="n">51.5%</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>ランダムステートは、ランダムな状態そのものを作るので、目標と同じ値です。F/BL は WCA 公式を 154 手（14 行）回したのとほぼ同じくらい崩れます。Roudai 式は色のつながり全体ではよく崩れますが、ペアは WCA とあまり変わりません。計算は <a href="https://github.com/roudai/MegaminxImageEditor/blob/main/tools/scramble-sim.js"><code>tools/scramble-sim.js</code></a> の <code>table</code> です。</p>
+        <p>よく崩れる形式ほど、回すのに手間がかかります。1 つのスクランブルの手の内訳です（崩れ具合ではありません）。</p>
+        <div class="table-responsive">
+          <table class="table table-sm scr-table">
+            <thead>
+              <tr><th scope="col">形式</th><th class="n" scope="col">R・D の 2/5</th><th class="n" scope="col">R・D の 1/5</th><th class="n" scope="col">1 面回し</th><th class="n" scope="col">持ち替え（flip）</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>WCA</td><td class="n">70</td><td class="n">0</td><td class="n">7（U）</td><td class="n">0</td></tr>
+              <tr><td>Roudai 式</td><td class="n">48</td><td class="n">16</td><td class="n">8（U）</td><td class="n">0</td></tr>
+              <tr><td>F/BL</td><td class="n">70</td><td class="n">0</td><td class="n">14（F・BL）</td><td class="n">0</td></tr>
+              <tr><td>ランダム</td><td class="n">0</td><td class="n">0</td><td class="n">約 73（6 面）</td><td class="n">2</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>R・D の 1/5 回転は、2/5 回転の途中で止める位置を合わせる必要があります。ランダムは決まった並びが無いので、1 手ずつ読んで回します。</p>
+
+        <h2>WCA</h2>
+        <p>WCA 公式と同じ形式です。1 行は R と D を交互に 10 手（すべて 2/5 回転）と、最後に U か U'（すぐ前の D と同じ向き）で、これを 7 行回します。</p>
+        <p class="scr-example">R++ D-- R++ D++ R-- D-- R++ D++ R-- D-- U'</p>
+        <ul>
+          <li><code>R++</code>：左上の L 面の層を残して、それより右をまとめて 2/5 回転（<code>R--</code> は逆向き）。</li>
+          <li><code>D++</code>：上の 1 層（U 層）を残して、下をまとめて 2/5 回転（<code>D--</code> は逆向き）。</li>
+          <li><code>U</code>・<code>U'</code>：U 面だけを 1/5 回転。</li>
+        </ul>
+        <p>人が回しやすい代わりに、エッジの向きが偏り、色のつながりが多めに残ります（<a href="scramble">Roudai 式スクランブルの説明</a>の「WCA 公式のスクランブルの弱点」）。</p>
+
+        <h2>Roudai 式</h2>
+        <p>1 行は R と D を交互に 8 手と U で、8 行（72 手）。各行の 3・4 手目の R と D だけを 1/5 回転にし、ほかは WCA と同じです。2/5 回転だけでは混ざりにくいエッジの向きを、1/5 回転で混ぜます。</p>
+        <p class="scr-example">R++ D-- <span class="scramble-q">R+ D-</span> R++ D++ R-- D++ U</p>
+        <p>決まりと、シミュレーションで調べた結果は <a href="scramble">Roudai 式スクランブル</a>のページにあります。</p>
+
+        <h2>F/BL</h2>
+        <p>WCA 公式の各行の最後の <code>U</code> / <code>U'</code> の代わりに、<code>F</code> か <code>F'</code> と、<code>BL</code> か <code>BL'</code> を回します。どちらも 1/5 回転で、向きはそれぞれランダムに決めます。R と D の 10 手は WCA と同じで、7 行（84 手）回します。</p>
+        <p class="scr-example">R-- D-- R-- D++ R++ D++ R++ D-- R++ D++ F' BL</p>
+        <ul>
+          <li><code>F</code>：正面の F 面だけを 1/5 回転。<code>BL</code>：左後ろ上の BL 面だけを 1/5 回転（<code>'</code> は逆向き）。</li>
+          <li>R と D では、U と L の間のエッジとその両端のコーナー（3 個）が動きません（WCA では行の最後の U だけが動かします）。F と BL はこの両端のコーナーを毎行動かし、1/5 回転なので、2/5 回転だけでは混ざりにくいエッジの向きも混ぜます。</li>
+          <li>U と L の間のエッジ（白と紫）は一度も動かないので、途中で落としても、このエッジで持ち方を戻して続けられます。</li>
+          <li>出典：WCA のフォーラムの提案「Proposal to improve megaminx scrambles」（<a href="https://forum.worldcubeassociation.org/t/proposal-to-improve-megaminx-scrambles/66136">WCA Forum</a>。読むにはログインが要ります）と、その元の投稿（<a href="https://www.speedsolving.com/threads/proposal-to-improve-megaminx-scrambles.95596/">Speedsolving.com</a> の「Pochmann + FB」）。</li>
+          <li>提案の例は 1 行の R と D が 8 手（70 手）ですが、提案の数値は 84 手のもので、このサイトはそちらに合わせて WCA と同じ 10 手にしています（8 手でも、色のつながりは 6.31 と Roudai 式より崩れます）。</li>
+        </ul>
+
+        <h2>ランダム（ランダムステート）</h2>
+        <p>すべての状態から同じ確率で 1 つ選び、その状態をソルバーで解いた手順の逆を、スクランブルにします。崩れ具合の偏りがありません。</p>
+        <p class="scr-example">L' R' U2 BL2' <span class="scramble-flip">flip</span> L2' U' BL' U2 BL</p>
+        <ul>
+          <li>使う手は、上の 6 面（<code>U</code>・<code>R</code>・<code>F</code>・<code>L</code>・<code>BL</code>・<code>BR</code>）の 1 面回し（<code>2</code> は 2/5 回転、<code>'</code> は逆向き）と、<code>flip</code> です。10 手ずつの行に分けて出します。</li>
+          <li><code>flip</code>：パズル全体を、左右の軸のまわりに 180° 回して持ち替えます（白が下、緑が後ろになる）。1 つのスクランブルに必ず 2 回あり、回し終わると元の持ち方（白が上・緑が正面）に戻ります。見落とさないよう、オレンジの太字で出します。</li>
+          <li>回しにくい F2・BL2・BR2（F・BL・BR の 2/5 回転）をなるべく使わない設定にしています。平均は約 73 手です。</li>
+          <li>ソルバーは trangium さんの Megaminx solver（<a href="https://github.com/trangium/trangium.github.io/tree/master/MegaminxBlogRepro/cpp/web">GitHub</a>。MIT ライセンス）を、このサイトに置いて使っています。ニューラルネットワークで探す試作のソルバーです。</li>
+          <li>ブラウザの中で作ります。最初に約 2.5 MB を読み込み、1 つ作るのにパソコンで 0.5 秒ほどかかります。次のスクランブルは解いている間に作っておくので、2 つ目からは待ちません。作っている間はメモリを 200 MB ほど使うので、ほかの形式に変えると止めます。</li>
+          <li>作れなかったとき（古いブラウザなど）は、WCA に戻して知らせます。</li>
+        </ul>
+
+        <h2 id="image">状態の画像</h2>
+        <p>スクランブルのあとの状態を、正面から見た図です。正面の面と、そのまわりの 5 面が見えています。下の例は、白のセンターが上・緑のセンターが正面になるように持ち替えて描いています。</p>
+        <figure class="scr-net">
+          <div class="scr-net-image" data-scramble="R++ D-- R++ D++ R-- D-- R++ D++ R-- D-- U'"></div>
+          <figcaption>WCA の 1 行（<code>R++ D-- R++ D++ R-- D-- R++ D++ R-- D-- U'</code>）を回したあと。</figcaption>
+        </figure>
+        <ul>
+          <li>まわりに浮かせて描いたステッカーは、見えない裏側の面のものです。見えている面のふちのピース（エッジ・コーナー）の、裏側のステッカーだけを、その面の方向にずらして描いています。</li>
+          <li>色は標準の配色（白の反対が灰、緑の反対が黄緑、赤の反対がオレンジ、紫の反対がピンク、黄の反対がクリーム、青の反対が水色）です。</li>
+          <li>練習の設定の「状態の画像」を「あり」にしたときだけ出ます。計測中は隠します。記録のページでスクランブルを開いたときにも出ます。</li>
+          <li>練習・記録の画像は、白が上・緑が正面に持ってスクランブルを回したままの向きです。WCA・Roudai 式・F/BL の R・D はセンターも動かすので、白が上になるとは限りません（ランダムは元の向きに戻ります）。</li>
+        </ul>
+      </article>
+
+      <!-- English -->
+      <article lang="en" data-lang-block="en" hidden>
+        <h1 class="h4 mt-4">Scramble Formats</h1>
+        <p>For <a href="practice?set=full">full-solve practice</a>, you can choose one of four formats in the "Scramble" setting. Only WCA is the official format, so use WCA scrambles to practice for competitions.</p>
+        <section class="scr-summary">
+          <ul>
+            <li><strong>WCA</strong>: the official WCA format (77 moves). The default.</li>
+            <li><strong>Roudai</strong> (the Roudai-style scramble): mixes in 1/5 turns to scramble better than the official format in fewer moves (72).</li>
+            <li><strong>F/BL</strong>: the official format with F and BL 1/5 turns instead of the U at the end of each line (84 moves). A proposal on the WCA forum.</li>
+            <li><strong>Random</strong> (random state): a state picked uniformly from all states, solved by a solver (about 73 moves).</li>
+          </ul>
+        </section>
+        <p>Set "State image" to "On" to also see an image of the puzzle after the scramble (<a href="#image-en">see below</a>).</p>
+
+        <h2>How they compare</h2>
+        <p>Measured with the same simulation (20,000 scrambles each) as the <a href="scramble">Roudai-style scramble</a> page. For every measure, the closer to a random state (a fully scrambled puzzle), the better.</p>
+        <ul>
+          <li><strong>Joins</strong>: adjacent pieces (corner-edge and edge-center) still matching as in the solved puzzle.</li>
+          <li><strong>Pairs</strong>: the corner-edge joins. They affect how easy F2L is.</li>
+          <li><strong>Blocks of 4+</strong>: the share of scrambles with a block of 4 or more joined pieces (a center counts as a piece).</li>
+          <li><strong>Edge flip</strong>: of the two orientations of an edge in a given position, the share of the more common one (50% is even).</li>
+        </ul>
+        <div class="table-responsive">
+          <table class="table table-sm scr-table">
+            <thead>
+              <tr><th scope="col">Format</th><th class="n" scope="col">Moves</th><th class="n" scope="col">Joins</th><th class="n" scope="col">Pairs</th><th class="n" scope="col">Blocks of 4+</th><th class="n" scope="col">Edge flip</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>WCA</td><td class="n">77</td><td class="n">7.50</td><td class="n">1.32</td><td class="n">33.3%</td><td class="n">58.1%</td></tr>
+              <tr><td>Roudai</td><td class="n">72</td><td class="n">6.75</td><td class="n">1.28</td><td class="n">27.1%</td><td class="n">53.2%</td></tr>
+              <tr><td>F/BL</td><td class="n">84</td><td class="n">6.18</td><td class="n">1.03</td><td class="n">23.3%</td><td class="n">51.9%</td></tr>
+              <tr><td>Random</td><td class="n">about 73</td><td class="n">6.01</td><td class="n">1.00</td><td class="n">22.3%</td><td class="n">51.5%</td></tr>
+              <tr class="scr-ref"><td>Random state (target)</td><td class="n">–</td><td class="n">6.01</td><td class="n">1.00</td><td class="n">22.3%</td><td class="n">51.5%</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>A random-state scramble produces a truly random state, so it matches the target. F/BL scrambles about as well as 154 official moves (14 lines). The Roudai-style scramble does well on joins overall, but its pairs are close to WCA. The code is <code>table</code> in <a href="https://github.com/roudai/MegaminxImageEditor/blob/main/tools/scramble-sim.js"><code>tools/scramble-sim.js</code></a>.</p>
+        <p>The better a format scrambles, the more work it takes to apply. Here are the moves in one scramble (this is not about how well it scrambles).</p>
+        <div class="table-responsive">
+          <table class="table table-sm scr-table">
+            <thead>
+              <tr><th scope="col">Format</th><th class="n" scope="col">R/D 2/5 turns</th><th class="n" scope="col">R/D 1/5 turns</th><th class="n" scope="col">Single-face turns</th><th class="n" scope="col">Rotations (flip)</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>WCA</td><td class="n">70</td><td class="n">0</td><td class="n">7 (U)</td><td class="n">0</td></tr>
+              <tr><td>Roudai</td><td class="n">48</td><td class="n">16</td><td class="n">8 (U)</td><td class="n">0</td></tr>
+              <tr><td>F/BL</td><td class="n">70</td><td class="n">0</td><td class="n">14 (F, BL)</td><td class="n">0</td></tr>
+              <tr><td>Random</td><td class="n">0</td><td class="n">0</td><td class="n">about 73 (6 faces)</td><td class="n">2</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>An R/D 1/5 turn has to be stopped halfway through a 2/5 turn. Random-state scrambles have no fixed pattern, so you read and turn them one move at a time.</p>
+
+        <h2>WCA</h2>
+        <p>The official WCA format. Each line is 10 alternating R and D moves (all 2/5 turns) then U or U' (in the direction of the D before it), and there are 7 lines.</p>
+        <p class="scr-example">R++ D-- R++ D++ R-- D-- R++ D++ R-- D-- U'</p>
+        <ul>
+          <li><code>R++</code>: turn everything to the right of the upper-left L face layer by 2/5 (<code>R--</code> the other way).</li>
+          <li><code>D++</code>: turn everything below the top (U) layer by 2/5 (<code>D--</code> the other way).</li>
+          <li><code>U</code> / <code>U'</code>: turn only the U face by 1/5.</li>
+        </ul>
+        <p>It is easy to apply by hand, but edge orientation is biased and more joins remain (see "The weakness of the official WCA scramble" on the <a href="scramble">Roudai-style scramble</a> page).</p>
+
+        <h2>Roudai</h2>
+        <p>Each line is 8 alternating R and D moves then U, and there are 8 lines (72 moves). Only moves 3 and 4 of each line, an R and a D, are 1/5 turns; everything else is the same as WCA. The 1/5 turns mix edge orientation, which 2/5 turns alone mix slowly.</p>
+        <p class="scr-example">R++ D-- <span class="scramble-q">R+ D-</span> R++ D++ R-- D++ U</p>
+        <p>The rules and the simulation results are on the <a href="scramble">Roudai-style scramble</a> page.</p>
+
+        <h2>F/BL</h2>
+        <p>Instead of the <code>U</code> / <code>U'</code> at the end of each official line, turn <code>F</code> or <code>F'</code>, then <code>BL</code> or <code>BL'</code>. Both are 1/5 turns, each in a random direction. The 10 R and D moves are the same as WCA, and there are 7 lines (84 moves).</p>
+        <p class="scr-example">R-- D-- R-- D++ R++ D++ R++ D-- R++ D++ F' BL</p>
+        <ul>
+          <li><code>F</code>: turn only the front F face by 1/5. <code>BL</code>: turn only the back-left upper BL face by 1/5 (<code>'</code> is the other way).</li>
+          <li>R and D never move the U-L edge and its two corners (in WCA, only the U at the end of each line moves them). F and BL move those two corners every line, and as 1/5 turns they also mix edge orientation, which 2/5 turns alone mix slowly.</li>
+          <li>The U-L edge (white-purple) never moves, so if you drop the puzzle midway, you can use it to pick the puzzle up in the right orientation and continue.</li>
+          <li>Source: "Proposal to improve megaminx scrambles" on the <a href="https://forum.worldcubeassociation.org/t/proposal-to-improve-megaminx-scrambles/66136">WCA Forum</a> (login required), and the original post on <a href="https://www.speedsolving.com/threads/proposal-to-improve-megaminx-scrambles.95596/">Speedsolving.com</a> ("Pochmann + FB").</li>
+          <li>The proposal's example has 8 R and D moves per line (70 moves), but its numbers are for 84 moves, so this site uses 10 moves like WCA (with 8, joins are 6.31, still better than the Roudai style).</li>
+        </ul>
+
+        <h2>Random (random state)</h2>
+        <p>A state is picked uniformly from all states, solved by a solver, and the inverse of the solution is the scramble. It has no bias in how scrambled the puzzle is.</p>
+        <p class="scr-example">L' R' U2 BL2' <span class="scramble-flip">flip</span> L2' U' BL' U2 BL</p>
+        <ul>
+          <li>It uses single-face turns of the six upper faces (<code>U</code>, <code>R</code>, <code>F</code>, <code>L</code>, <code>BL</code>, <code>BR</code>; <code>2</code> is a 2/5 turn, <code>'</code> the other way) and <code>flip</code>, shown 10 moves per line.</li>
+          <li><code>flip</code>: rotate the whole puzzle 180° around the left-right axis (white goes to the bottom and green to the back). Every scramble has exactly two, so you end up in the starting orientation (white on top, green in front). It is shown in bold orange so you don't miss it.</li>
+          <li>It avoids the awkward F2, BL2 and BR2 (2/5 turns of F, BL and BR) where it can. About 73 moves on average.</li>
+          <li>The solver is trangium's Megaminx solver (<a href="https://github.com/trangium/trangium.github.io/tree/master/MegaminxBlogRepro/cpp/web">GitHub</a>, MIT license), hosted on this site. It is a prototype that searches with neural networks.</li>
+          <li>Scrambles are made in your browser. The first one loads about 2.5 MB and takes about 0.5 s on a computer. The next scramble is made while you solve, so after the first there is no wait. It uses about 200 MB of memory while running, so it stops when you switch to another format.</li>
+          <li>If it can't run (in an old browser, for example), the scramble switches back to WCA with a notice.</li>
+        </ul>
+
+        <h2 id="image-en">State image</h2>
+        <p>The puzzle after the scramble, seen from the front. You see the front face and the five faces around it. The example below is turned so the white center is on top and the green center is in front.</p>
+        <figure class="scr-net">
+          <div class="scr-net-image" data-scramble="R++ D-- R++ D++ R-- D-- R++ D++ R-- D-- U'"></div>
+          <figcaption>After one WCA line (<code>R++ D-- R++ D++ R-- D-- R++ D++ R-- D-- U'</code>).</figcaption>
+        </figure>
+        <ul>
+          <li>The stickers floating around the outline are on the hidden back faces. Only the back stickers of pieces along the outline of the visible faces (edges and corners) are drawn, moved out in the direction of their face.</li>
+          <li>The colors are the standard scheme (white opposite gray, green opposite lime, red opposite orange, purple opposite pink, yellow opposite cream, blue opposite light blue).</li>
+          <li>It appears only when "State image" is "On" in the practice settings, and is hidden while timing. It also appears when you open a scramble on the Stats page.</li>
+          <li>In Practice and Stats, the image shows the puzzle as it is after applying the scramble from white on top, green in front. The R and D moves of WCA, Roudai and F/BL also move the centers, so white may not end up on top (random-state scrambles return to the starting orientation).</li>
+        </ul>
+      </article>
+    </main>
+  </div>
+  <script type="text/javascript" src="js/store.js"></script>
+  <script type="text/javascript" src="js/i18n.js"></script>
+  <script type="text/javascript" src="js/navbar.js"></script>
+  <script type="text/javascript" src="js/legal.js"></script>
+  <script type="text/javascript" src="js/megaminx-state.js"></script>
+  <script type="text/javascript" src="js/megaminx-net.js"></script>
+  <script type="text/javascript" src="js/scrambles-page.js"></script>
+  <script type="text/javascript" src="js/titles.js"></script>
+  <script type="text/javascript" src="js/firebase-config.js"></script>
+  <script type="module" src="js/cloud-sync.js"></script>
+</body>
+</html>

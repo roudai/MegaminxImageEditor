@@ -52,6 +52,7 @@
   --mx-danger-text: #dc3545;
   --mx-danger-text-2: #b02a37;
   --mx-warn-text: #7a5600;
+  --mx-flip-text: #c2410c; /* ランダムのスクランブルの flip（.scramble-flip） */
   --mx-warn-text-2: #7a5a00;
   --mx-warn-text-3: #a07a1c;
   --mx-warn-text-4: #7a5a1c;
@@ -107,6 +108,7 @@
   --mx-danger-text: #ea868f;
   --mx-danger-text-2: #ea868f;
   --mx-warn-text: #ffda6a;
+  --mx-flip-text: #ff9a52;
   --mx-warn-text-2: #ffcf4d;
   --mx-warn-text-3: #d9b25a;
   --mx-warn-text-4: #e8c983;
@@ -795,10 +797,16 @@ html {
 [data-bs-theme="dark"] .scramble-line:nth-child(odd) {
   background-color: var(--mx-bg-300);
 }
-/* Roudai 式（新方式）の 1/5 回転の手（R+ / R- / D+ / D-）：青の太字にして見つけやすく（説明のページの例と同じ見た目）。
+/* Roudai 式の 1/5 回転の手（R+ / R- / D+ / D-）：青の太字にして見つけやすく（説明のページの例と同じ見た目）。
    青は 1 行おきの縞の上でも読める濃さ（ライト #0d6efd・ダーク #6ea8fe） */
 .scramble-q {
   color: var(--mx-primary-text);
+  font-weight: 700;
+}
+/* ランダムのスクランブルの flip（全体の持ち替え）：オレンジの太字。1/5 回転（青）とは意味が違うので別の色にする。
+   見落とすとあとの手が全部ずれるため。オレンジも縞の上で読める濃さ（ライト #c2410c・ダーク #ff9a52） */
+.scramble-flip {
+  color: var(--mx-flip-text);
   font-weight: 700;
 }
 

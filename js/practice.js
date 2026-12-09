@@ -73,8 +73,10 @@
     const f = (S.get('practice') || {}).full;
     return Object.assign({ inspection: true, scramble: 'wca', log: [] }, f && typeof f === 'object' ? f : {});
   };
-  // スクランブルの形式：WCA（既定）/ 新方式（wca-scramble.js。scramble.html で説明）
-  const scrambleStyle = () => (fullPrefs().scramble === 'new' ? 'new' : 'wca');
+  // スクランブルの形式：WCA（既定）/ Roudai 式 / F/BL / ランダム（wca-scramble.js の STYLES。scrambles.html で説明）
+  const scrambleStyle = () => (window.WcaScramble.STYLES.includes(fullPrefs().scramble) ? fullPrefs().scramble : 'wca');
+  // スクランブルのあとの状態の画像を出すか（設定。既定は出さない）
+  const showsPreview = () => fullPrefs().preview === true;
   const saveFull = (change) => savePrefs({ full: Object.assign(fullPrefs(), change) });
   const isLl = () => prefs.set === 'll';
   // LL の記録
@@ -235,7 +237,7 @@
     document.body.classList.toggle('practice-ll', isLl());
     renderTip();
     if (isFull()) {
-      // 通し：スクランブルの形式（WCA / 新方式）とインスペクションのオン・オフ。
+      // 通し：スクランブルの形式（WCA / Roudai 式 / F/BL / ランダム）・状態の画像・インスペクションのオン・オフ。
       // 形式を変えたら次のスクランブルをその形式で出し直す（今のスクランブルは捨てる）
       const styleField = field(
         'practice.scrambleStyle',
@@ -243,6 +245,8 @@
           [
             { value: 'wca', text: 'WCA', title: 'practice.scrambleWcaTitle' },
             { value: 'new', key: 'practice.scrambleNew', title: 'practice.scrambleNewTitle' },
+            { value: 'fb', text: 'F/BL', title: 'practice.scrambleFbTitle' },
+            { value: 'random', key: 'practice.scrambleRandom', title: 'practice.scrambleRandomTitle' },
           ],
           scrambleStyle(),
           (v) => {
@@ -252,9 +256,9 @@
           }
         )
       );
-      // 新方式の説明（scramble.html）へのリンク：目立たないよう ⓘ のアイコンだけ（説明は title・読み上げ）
+      // スクランブルの形式の説明（scrambles.html）へのリンク：目立たないよう ⓘ のアイコンだけ（説明は title・読み上げ）
       const about = el('a', 'practice-field-info');
-      about.href = 'scramble';
+      about.href = 'scrambles';
       about.innerHTML =
         '<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" stroke-width="1.3"/>' +
         '<circle cx="8" cy="5" r=".9" fill="currentColor"/><path d="M8 7.3v4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>';
@@ -262,6 +266,23 @@
       I.set(about, 'practice.scrambleAbout', null, 'aria-label');
       styleField.append(about);
       box.append(styleField);
+      box.append(
+        field(
+          'practice.preview',
+          segment(
+            [
+              { value: true, key: 'practice.on' },
+              { value: false, key: 'practice.off' },
+            ],
+            showsPreview(),
+            (v) => {
+              saveFull({ preview: v });
+              renderSettings();
+              renderPreview();
+            }
+          )
+        )
+      );
       box.append(
         field(
           'practice.inspection',
@@ -352,7 +373,10 @@
     button.setAttribute('aria-controls', 'practiceSettings');
     const parts = [];
     if (isFull()) {
-      if (scrambleStyle() === 'new') parts.push(I.t('practice.scrambleNew'));
+      const style = scrambleStyle();
+      if (style === 'new') parts.push(I.t('practice.scrambleNew'));
+      else if (style === 'fb') parts.push('F/BL');
+      else if (style === 'random') parts.push(I.t('practice.scrambleRandom'));
       parts.push(I.t('practice.inspection') + ' ' + I.t(fullPrefs().inspection ? 'practice.on' : 'practice.off'));
     } else {
       // OLL の範囲（スマホでは見出しの横に出さないので、要約の先頭に出す）。すべてのときは出さない（対象の「すべて」と紛らわしく、1 行に収めるため）
@@ -607,8 +631,70 @@
     return P.floorShare(list, base, (c) => P.statusOf(set, c.name) === 'learning', LEARNING_MIN_SHARE);
   }
 
+  // ---- 通しのスクランブルの表示 ----
+  function showFullScramble(text) {
+    current = { set: 'full', scramble: text };
+    window.WcaScramble.render($('scramble'), text); // 1行ずつ（1行おきのストライプ）
+    $('scramble').classList.add('full');
+    // F/BL は 1 行が長い（12 手）ので、スマホの幅に収まるよう少し小さくする（css/practice.css）
+    $('scramble').classList.toggle('wide', window.WcaScramble.styleOf(text) === 'fb');
+    renderPreview();
+  }
+
+  // スクランブルのあとの状態の画像（設定でオンのときだけ。js/megaminx-net.js）。ソルブでスクランブルを出しているときだけ出す
+  function renderPreview() {
+    const box = $('scramblePreview');
+    const text = isFull() && showsPreview() && current && current.set === 'full' ? current.scramble : '';
+    box.hidden = !isFull() || !showsPreview();
+    if (!text) {
+      box.replaceChildren();
+      return;
+    }
+    try {
+      window.MegaminxNet.render(box, window.MegaminxState.applyScramble(text), { label: I.t('practice.previewLabel') });
+    } catch (e) {
+      box.replaceChildren(); // 読めないスクランブル（古い記録など）は出さない
+    }
+  }
+
+  // ランダムステート：Worker のソルバーで作る（js/random-state.js。1 つ 1 秒くらい。次の分は裏で先に作っておく）。
+  // 作っている間は「作っています…」を出し、タイマーを押せなくする（current = null）。
+  // 作れなかったら（WebAssembly が無い・読み込めない・メモリ不足など）WCA に戻して知らせる
+  let randomRequest = 0;
+  function requestRandom() {
+    const id = randomRequest;
+    current = null;
+    const box = $('scramble');
+    box.classList.add('full');
+    box.classList.remove('wide');
+    const wait = el('div', 'practice-scramble-wait');
+    I.set(wait, 'practice.scrambleMaking');
+    box.replaceChildren(wait);
+    renderPreview();
+    const giveUp = () => {
+      if (id !== randomRequest) return;
+      window.RandomState && window.RandomState.stop();
+      saveFull({ scramble: 'wca' });
+      renderSettings();
+      next();
+      toast([{ plain: true, text: () => I.t('practice.scrambleRandomFailed') }]);
+    };
+    if (!window.RandomState || !window.RandomState.supported()) {
+      giveUp();
+      return;
+    }
+    window.RandomState.next().then(
+      (text) => {
+        if (id !== randomRequest || !isFull() || scrambleStyle() !== 'random') return;
+        showFullScramble(text);
+      },
+      giveUp
+    );
+  }
+
   // keepTime: 解き終わったとき（PLL・OLL・通し）。タイムを 0.00 に戻さず、次のインスペクション・計測が始まるまで出したままにする
   function next(keepTime) {
+    randomRequest++; // 作っている途中のランダムのスクランブルは、届いても出さない
     if (keepTime) {
       cancelAnimationFrame(frame);
       clearHold();
@@ -622,12 +708,18 @@
       });
       hintUsed = false;
       showHint(false);
-      current = { set: 'full', scramble: window.WcaScramble.megaminx(undefined, scrambleStyle()) };
-      window.WcaScramble.render($('scramble'), current.scramble); // 1行ずつ（1行おきのストライプ）
-      $('scramble').classList.add('full');
+      const style = scrambleStyle();
+      if (style === 'random') {
+        requestRandom();
+        return;
+      }
+      if (window.RandomState) window.RandomState.stop(); // ランダムのソルバーのメモリを空ける
+      showFullScramble(window.WcaScramble.megaminx(undefined, style));
       return;
     }
-    $('scramble').classList.remove('full');
+    $('scramble').classList.remove('full', 'wide');
+    renderPreview();
+    if (window.RandomState) window.RandomState.stop(); // ソルブ以外ではランダムのソルバーを止めてメモリを空ける
     $('scramble').classList.toggle('ll', isLl());
     I.set($('practiceEmpty'), 'practice.empty');
     if (isLl()) {
@@ -1334,7 +1426,7 @@
   const showAvg = (a) => (a === undefined ? '–' : a === null ? 'DNF' : format(a));
 
   function recordFull(sec, pen) {
-    // スクランブルは短い形（wca-scramble.js の encode。WCA は 13 文字、新方式は 12 文字）で記録する。形式が違うときだけ全文
+    // スクランブルは短い形（wca-scramble.js の encode。WCA は 13 文字、Roudai 式は 12 文字）で記録する。形式が違うときだけ全文
     const code = window.WcaScramble.encode(current.scramble);
     const rec = code
       ? { at: Date.now(), sec: sec, penalty: pen || '', s: code }
@@ -1961,11 +2053,12 @@
     } catch (e) {
       q = null;
     }
-    if (!q || !current || q.set !== prefs.set || !q.scramble) return;
+    // ソルブのランダムは、作っている途中（current が null）でも前の問題を出す（作り終えたスクランブルでは上書きしない）
+    if (!q || (!current && !isFull()) || q.set !== prefs.set || !q.scramble) return;
     if (isFull()) {
       if (!Array.isArray(q.scramble) && typeof q.scramble !== 'string') return;
-      current = { set: 'full', scramble: q.scramble };
-      window.WcaScramble.render($('scramble'), current.scramble);
+      randomRequest++; // 作っている途中のランダムのスクランブルで上書きしない
+      showFullScramble(q.scramble);
       return;
     }
     if (isLl()) {

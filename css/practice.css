@@ -641,6 +641,35 @@ body.practice-focus .practice-stage:is(.running, .inspecting) #hintButton {
   white-space: pre-line;
   word-spacing: .1em;
 }
+/* F/BL（1 行 12 手で約 47 文字）：WCA（約 41 文字）より長いので、スマホの幅に収まるよう少し小さくする */
+.practice-scramble.full.wide {
+  font-size: clamp(.5rem, 2.55vw, 1.05rem);
+}
+/* ランダムのスクランブルを作っている間（1 秒くらい）。7 行分の高さを取り、出たときにタイマーが動かないように */
+.practice-scramble-wait {
+  min-height: calc(1.7em * 7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--mx-text-500);
+  font-family: var(--bs-body-font-family);
+}
+/* スクランブルのあとの状態の画像（設定でオンのとき。js/megaminx-net.js）。高さを決めておき、出し直してもタイマーが動かないように */
+.practice-scramble-preview {
+  width: min(15rem, 62vw);
+  aspect-ratio: 1 / 1;
+  margin: .5rem auto 0;
+}
+.practice-scramble-preview svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+/* 計測中は隠す（場所は残す）。全画面ではインスペクション中も隠す（スクランブルと同じ） */
+.practice-stage.running .practice-scramble-preview,
+body.practice-focus .practice-stage.inspecting .practice-scramble-preview {
+  visibility: hidden;
+}
 /* 全画面のソルブ：スクランブルを大きく（最大 1.6rem）し、タイマーより上の余白の真ん中に置く（タイマーに寄せると窮屈なため。
    高さのある画面ほど上に上がる）。大きさは画面の高さにも合わせ（低い画面で 7 行が上にはみ出さないように）、
    通常の大きさ（1.05rem）より小さくはしない。横は今までどおり画面の幅で止める（1 行約 41 文字が収まるように） */
@@ -1274,12 +1303,12 @@ body.practice-focus.practice-full .practice-stage-top {
   }
 }
 
-/* ソルブの設定「スクランブル」の横の ⓘ（新方式の説明 scramble.html へのリンク）。控えめな灰色（欄の見出しと同じ）のアイコンだけ */
+/* ソルブの設定「スクランブル」の横の ⓘ（Roudai 式の説明 scramble.html へのリンク）。控えめな灰色（欄の見出しと同じ）のアイコンだけ */
 .practice-field-info {
   display: inline-flex;
   align-items: center;
   color: var(--mx-text-600);
-  margin-left: -.4rem; /* 欄の隙間（.5rem）を詰めて、WCA / 新方式のボタンに寄せる */
+  margin-left: -.4rem; /* 欄の隙間（.5rem）を詰めて、WCA / Roudai 式のボタンに寄せる */
   padding: .15rem;
   border-radius: 50%;
 }
