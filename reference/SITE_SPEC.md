@@ -5,7 +5,7 @@
   - ドメインはリポジトリ直下の `CNAME`（中身は `megaminx.roudai.net` の 1 行）で決まる。消すと独自ドメインが外れるので消さない。DNS は roudai.net の `megaminx` の CNAME レコードを `roudai.github.io.` に向けている
   - 以前の URL `https://roudai.github.io/MegaminxImageEditor/…` は、GitHub が同じパスの `https://megaminx.roudai.net/…` へリダイレクトする
   - トップ（エディタ）：`./`（`index.html` とは書かない）。ケースを指定するときは `./?pll=<名前>`
-  - ほかのページ：`pll`・`oll`・`practice`・`stats`・`guide`・`scramble`（新方式のスクランブルの説明。ページでは「Roudai 式スクランブル」（英語 Roudai-style scramble）と呼ぶ。Roudai 式の話だけを書く。使い方・`scrambles` からリンク。ナビバーには出さない）・`scrambles`（ソルブで選べるスクランブルの形式（WCA・新方式・F/BL・ランダム）と状態の画像の説明。練習のソルブの設定の ⓘ・使い方からリンク。ナビバーには出さない）・`privacy`・`terms`（クエリ・`#` はそのまま。例：`practice?set=oll`、`privacy#delete`）
+  - ほかのページ：`pll`・`oll`・`practice`・`stats`・`guide`・`scramble`（新方式のスクランブルの説明。ページでは「Roudai 式スクランブル」（英語 Roudai-style scramble）と呼ぶ。Roudai 式の話だけを書く。使い方・`scrambles` からリンク。ナビバーには出さない）・`scrambles`（ソルブで選べるスクランブルの形式（WCA・新方式・F/BL・ランダム）と状態の画像の説明。崩れ具合の表は色のつながり・ペア・塊 4 以上・エッジの向き（`tools/scramble-sim.js table` の 2 万回）、もう 1 つの表は手の内訳（R・D の 2/5・1/5、1 面回し、flip。崩れ具合ではなく回す手間）。練習のソルブの設定の ⓘ・使い方からリンク。ナビバーには出さない）・`privacy`・`terms`（クエリ・`#` はそのまま。例：`practice?set=oll`、`privacy#delete`）
   - ページはすべてルート直下に置く（相対パスの `css/`・`js/` がどの URL でもそのまま使えるように）
 - 古い URL（`pll.html`・`index.html` など）で開いても同じページが出る。そのときは `js/navbar.js` が読み込み直さずにアドレスバーを `.html` なしの URL に書き換える
 - ほかの人のプログラムは `vendor/` に置く（今はランダムステートのソルバー `vendor/megaminx-solver/`。出典・ライセンス・使い方はその README.md）。`data/` は Firebase Hosting で公開しない（`firebase.json` の ignore）ので、ページから読むものは置かない

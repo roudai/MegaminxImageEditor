@@ -171,26 +171,43 @@
         <p>設定の「状態の画像」を「あり」にすると、スクランブルのあとの状態の画像も出ます（<a href="#image">下の説明</a>）。</p>
 
         <h2>崩れ具合の比べ方</h2>
-        <p><a href="scramble">Roudai 式スクランブルの説明</a>と同じシミュレーション（2 万回）で比べました。どちらの数値も、ランダムな状態（完全に崩れた状態）に近いほどよく崩れています。</p>
+        <p><a href="scramble">Roudai 式スクランブルの説明</a>と同じシミュレーション（2 万回）で比べました。どの数値も、ランダムな状態（完全に崩れた状態）に近いほどよく崩れています。</p>
         <ul>
           <li><strong>色のつながり</strong>：隣り合うピース（コーナーとエッジ、エッジとセンター）が、そろった状態と同じ組み合わせ・向きのまま残り、色がつながっている所の数。</li>
+          <li><strong>ペア</strong>：色のつながりのうち、コーナーとエッジのもの。F2L の作りやすさに関わります。</li>
+          <li><strong>塊 4 以上</strong>：色のつながりでつながった 4 ピース以上の塊（センターも 1 ピースと数える）があるスクランブルの割合。</li>
           <li><strong>エッジの向き</strong>：同じ位置に入るときの 2 通りの向きのうち、多いほうの割合（50% が半々）。</li>
         </ul>
         <div class="table-responsive">
           <table class="table table-sm scr-table">
             <thead>
-              <tr><th scope="col">形式</th><th class="n" scope="col">手数</th><th class="n" scope="col">色のつながり</th><th class="n" scope="col">エッジの向き</th></tr>
+              <tr><th scope="col">形式</th><th class="n" scope="col">手数</th><th class="n" scope="col">色のつながり</th><th class="n" scope="col">ペア</th><th class="n" scope="col">塊 4 以上</th><th class="n" scope="col">エッジの向き</th></tr>
             </thead>
             <tbody>
-              <tr><td>WCA</td><td class="n">77</td><td class="n">7.50</td><td class="n">58.1%</td></tr>
-              <tr><td>新方式（Roudai 式）</td><td class="n">72</td><td class="n">6.75</td><td class="n">53.2%</td></tr>
-              <tr><td>F/BL</td><td class="n">84</td><td class="n">6.18</td><td class="n">51.9%</td></tr>
-              <tr><td>ランダム</td><td class="n">約 73</td><td class="n">6.01</td><td class="n">51.5%</td></tr>
-              <tr class="scr-ref"><td>ランダムな状態（目標）</td><td class="n">–</td><td class="n">6.01</td><td class="n">51.5%</td></tr>
+              <tr><td>WCA</td><td class="n">77</td><td class="n">7.50</td><td class="n">1.32</td><td class="n">33.3%</td><td class="n">58.1%</td></tr>
+              <tr><td>新方式（Roudai 式）</td><td class="n">72</td><td class="n">6.75</td><td class="n">1.28</td><td class="n">27.1%</td><td class="n">53.2%</td></tr>
+              <tr><td>F/BL</td><td class="n">84</td><td class="n">6.18</td><td class="n">1.03</td><td class="n">23.3%</td><td class="n">51.9%</td></tr>
+              <tr><td>ランダム</td><td class="n">約 73</td><td class="n">6.01</td><td class="n">1.00</td><td class="n">22.3%</td><td class="n">51.5%</td></tr>
+              <tr class="scr-ref"><td>ランダムな状態（目標）</td><td class="n">–</td><td class="n">6.01</td><td class="n">1.00</td><td class="n">22.3%</td><td class="n">51.5%</td></tr>
             </tbody>
           </table>
         </div>
-        <p>ランダムステートは、ランダムな状態そのものを作るので、目標と同じ値です。F/BL は WCA 公式を 154 手（14 行）回したのとほぼ同じくらい崩れます。計算は <a href="https://github.com/roudai/MegaminxImageEditor/blob/main/tools/scramble-sim.js"><code>tools/scramble-sim.js</code></a> の <code>table</code> です。</p>
+        <p>ランダムステートは、ランダムな状態そのものを作るので、目標と同じ値です。F/BL は WCA 公式を 154 手（14 行）回したのとほぼ同じくらい崩れます。新方式は色のつながり全体ではよく崩れますが、ペアは WCA とあまり変わりません。計算は <a href="https://github.com/roudai/MegaminxImageEditor/blob/main/tools/scramble-sim.js"><code>tools/scramble-sim.js</code></a> の <code>table</code> です。</p>
+        <p>よく崩れる形式ほど、回すのに手間がかかります。1 つのスクランブルの手の内訳です（崩れ具合ではありません）。</p>
+        <div class="table-responsive">
+          <table class="table table-sm scr-table">
+            <thead>
+              <tr><th scope="col">形式</th><th class="n" scope="col">R・D の 2/5</th><th class="n" scope="col">R・D の 1/5</th><th class="n" scope="col">1 面回し</th><th class="n" scope="col">持ち替え（flip）</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>WCA</td><td class="n">70</td><td class="n">0</td><td class="n">7（U）</td><td class="n">0</td></tr>
+              <tr><td>新方式（Roudai 式）</td><td class="n">48</td><td class="n">16</td><td class="n">8（U）</td><td class="n">0</td></tr>
+              <tr><td>F/BL</td><td class="n">70</td><td class="n">0</td><td class="n">14（F・BL）</td><td class="n">0</td></tr>
+              <tr><td>ランダム</td><td class="n">0</td><td class="n">0</td><td class="n">約 73（6 面）</td><td class="n">2</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>R・D の 1/5 回転は、2/5 回転の途中で止める位置を合わせる必要があります。ランダムは決まった並びが無いので、1 手ずつ読んで回します。</p>
 
         <h2>WCA</h2>
         <p>WCA 公式と同じ形式です。1 行は R と D を交互に 10 手（すべて 2/5 回転）と、最後に U か U'（すぐ前の D と同じ向き）で、これを 7 行回します。</p>
@@ -258,26 +275,43 @@
         <p>Set "State image" to "On" to also see an image of the puzzle after the scramble (<a href="#image-en">see below</a>).</p>
 
         <h2>How they compare</h2>
-        <p>Measured with the same simulation (20,000 scrambles each) as the <a href="scramble">Roudai-style scramble</a> page. For both measures, the closer to a random state (a fully scrambled puzzle), the better.</p>
+        <p>Measured with the same simulation (20,000 scrambles each) as the <a href="scramble">Roudai-style scramble</a> page. For every measure, the closer to a random state (a fully scrambled puzzle), the better.</p>
         <ul>
           <li><strong>Joins</strong>: adjacent pieces (corner-edge and edge-center) still matching as in the solved puzzle.</li>
+          <li><strong>Pairs</strong>: the corner-edge joins. They affect how easy F2L is.</li>
+          <li><strong>Blocks of 4+</strong>: the share of scrambles with a block of 4 or more joined pieces (a center counts as a piece).</li>
           <li><strong>Edge flip</strong>: of the two orientations of an edge in a given position, the share of the more common one (50% is even).</li>
         </ul>
         <div class="table-responsive">
           <table class="table table-sm scr-table">
             <thead>
-              <tr><th scope="col">Format</th><th class="n" scope="col">Moves</th><th class="n" scope="col">Joins</th><th class="n" scope="col">Edge flip</th></tr>
+              <tr><th scope="col">Format</th><th class="n" scope="col">Moves</th><th class="n" scope="col">Joins</th><th class="n" scope="col">Pairs</th><th class="n" scope="col">Blocks of 4+</th><th class="n" scope="col">Edge flip</th></tr>
             </thead>
             <tbody>
-              <tr><td>WCA</td><td class="n">77</td><td class="n">7.50</td><td class="n">58.1%</td></tr>
-              <tr><td>New style (Roudai)</td><td class="n">72</td><td class="n">6.75</td><td class="n">53.2%</td></tr>
-              <tr><td>F/BL</td><td class="n">84</td><td class="n">6.18</td><td class="n">51.9%</td></tr>
-              <tr><td>Random</td><td class="n">about 73</td><td class="n">6.01</td><td class="n">51.5%</td></tr>
-              <tr class="scr-ref"><td>Random state (target)</td><td class="n">–</td><td class="n">6.01</td><td class="n">51.5%</td></tr>
+              <tr><td>WCA</td><td class="n">77</td><td class="n">7.50</td><td class="n">1.32</td><td class="n">33.3%</td><td class="n">58.1%</td></tr>
+              <tr><td>New style (Roudai)</td><td class="n">72</td><td class="n">6.75</td><td class="n">1.28</td><td class="n">27.1%</td><td class="n">53.2%</td></tr>
+              <tr><td>F/BL</td><td class="n">84</td><td class="n">6.18</td><td class="n">1.03</td><td class="n">23.3%</td><td class="n">51.9%</td></tr>
+              <tr><td>Random</td><td class="n">about 73</td><td class="n">6.01</td><td class="n">1.00</td><td class="n">22.3%</td><td class="n">51.5%</td></tr>
+              <tr class="scr-ref"><td>Random state (target)</td><td class="n">–</td><td class="n">6.01</td><td class="n">1.00</td><td class="n">22.3%</td><td class="n">51.5%</td></tr>
             </tbody>
           </table>
         </div>
-        <p>A random-state scramble produces a truly random state, so it matches the target. F/BL scrambles about as well as 154 official moves (14 lines). The code is <code>table</code> in <a href="https://github.com/roudai/MegaminxImageEditor/blob/main/tools/scramble-sim.js"><code>tools/scramble-sim.js</code></a>.</p>
+        <p>A random-state scramble produces a truly random state, so it matches the target. F/BL scrambles about as well as 154 official moves (14 lines). The new style does well on joins overall, but its pairs are close to WCA. The code is <code>table</code> in <a href="https://github.com/roudai/MegaminxImageEditor/blob/main/tools/scramble-sim.js"><code>tools/scramble-sim.js</code></a>.</p>
+        <p>The better a format scrambles, the more work it takes to apply. Here are the moves in one scramble (this is not about how well it scrambles).</p>
+        <div class="table-responsive">
+          <table class="table table-sm scr-table">
+            <thead>
+              <tr><th scope="col">Format</th><th class="n" scope="col">R/D 2/5 turns</th><th class="n" scope="col">R/D 1/5 turns</th><th class="n" scope="col">Single-face turns</th><th class="n" scope="col">Rotations (flip)</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>WCA</td><td class="n">70</td><td class="n">0</td><td class="n">7 (U)</td><td class="n">0</td></tr>
+              <tr><td>New style (Roudai)</td><td class="n">48</td><td class="n">16</td><td class="n">8 (U)</td><td class="n">0</td></tr>
+              <tr><td>F/BL</td><td class="n">70</td><td class="n">0</td><td class="n">14 (F, BL)</td><td class="n">0</td></tr>
+              <tr><td>Random</td><td class="n">0</td><td class="n">0</td><td class="n">about 73 (6 faces)</td><td class="n">2</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>An R/D 1/5 turn has to be stopped halfway through a 2/5 turn. Random-state scrambles have no fixed pattern, so you read and turn them one move at a time.</p>
 
         <h2>WCA</h2>
         <p>The official WCA format. Each line is 10 alternating R and D moves (all 2/5 turns) then U or U' (in the direction of the D before it), and there are 7 lines.</p>
