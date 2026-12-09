@@ -149,7 +149,7 @@ function fakeDoc() {
 }
 const textOfNode = (n) => (typeof n === 'string' ? n : n.children.length ? n.children.map(textOfNode).join('') : n.textContent);
 
-test('render は 1/5 回転の手（R+ R- D+ D-）だけを span.scramble-q で囲み、文字は元の行と同じ', () => {
+test('render は 1/5 回転の手（R+ R- D+ D-）を span.scramble-q、flip を span.scramble-flip で囲み、文字は元の行と同じ', () => {
   const text = W.megaminx(undefined, 'new');
   const el = fakeDoc();
   W.render(el, text);
@@ -167,4 +167,15 @@ test('render は 1/5 回転の手（R+ R- D+ D-）だけを span.scramble-q で�
   const wca = fakeDoc();
   W.render(wca, W.megaminx());
   wca.children.forEach((line) => assert.ok(line.children.every((c) => typeof c === 'string')));
+  // ランダムステートの flip だけ span.scramble-flip（1 面回しの R・D は 1/5 の印を付けない）
+  const random = "R U' flip D2 BL\nF flip";
+  const r = fakeDoc();
+  W.render(r, random);
+  r.children.forEach((line, i) => {
+    assert.equal(textOfNode(line), random.split('\n')[i]);
+    const marks = line.children.filter((c) => typeof c !== 'string');
+    assert.equal(marks.length, 1);
+    assert.equal(marks[0].className, 'scramble-flip');
+    assert.equal(marks[0].textContent, 'flip');
+  });
 });

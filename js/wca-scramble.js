@@ -25,7 +25,8 @@
  *   WcaScramble.randomText(moves) ランダムステートの手（空白区切りの文字列か配列。x2 は flip にする）を 10 手ずつの行にした文字列
  *   WcaScramble.textOf(rec)       通しの記録のスクランブル（rec.s を戻したもの。古い記録の rec.scramble もそのまま）
  *   WcaScramble.render(el, text)  （ブラウザ）el の中にスクランブルを1行ずつ div.scramble-line で入れる（1行おきのストライプ用）。
- *     1/5 回転の手（R+ / R- / D+ / D-）は span.scramble-q で囲む（青の太字にして、回すときに見つけやすく）。文字はそのまま
+ *     1/5 回転の手（R+ / R- / D+ / D-）は span.scramble-q で囲む（青の太字にして、回すときに見つけやすく）。
+ *     ランダムステートの flip（全体の持ち替え）は span.scramble-flip で囲む（オレンジの太字。見落とすとあとが全部ずれるので）。文字はそのまま
  *
  * ブラウザでは window.WcaScramble、node では module.exports として公開する。
  */
@@ -232,11 +233,12 @@
           const doc = el.ownerDocument;
           const d = doc.createElement('div');
           d.className = 'scramble-line';
-          // 空白で区切り、1/5 回転の手だけ span で囲む（空白も残すので、文字は元の行と同じ）
+          // 空白で区切り、1/5 回転の手と flip だけ span で囲む（空白も残すので、文字は元の行と同じ）
           line.split(/(\s+)/).forEach((tok) => {
-            if (/^[RD][+-]$/.test(tok)) {
+            const mark = /^[RD][+-]$/.test(tok) ? 'scramble-q' : tok === 'flip' ? 'scramble-flip' : '';
+            if (mark) {
               const q = doc.createElement('span');
-              q.className = 'scramble-q';
+              q.className = mark;
               q.textContent = tok;
               d.append(q);
             } else if (tok) {

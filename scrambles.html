@@ -220,10 +220,10 @@
 
         <h2>ランダム（ランダムステート）</h2>
         <p>すべての状態から同じ確率で 1 つ選び、その状態をソルバーで解いた手順の逆を、スクランブルにします。崩れ具合の偏りがありません。</p>
-        <p class="scr-example">L' R' U2 BL2' flip L2' U' BL' U2 BL</p>
+        <p class="scr-example">L' R' U2 BL2' <span class="scramble-flip">flip</span> L2' U' BL' U2 BL</p>
         <ul>
           <li>使う手は、上の 6 面（<code>U</code>・<code>R</code>・<code>F</code>・<code>L</code>・<code>BL</code>・<code>BR</code>）の 1 面回し（<code>2</code> は 2/5 回転、<code>'</code> は逆向き）と、<code>flip</code> です。10 手ずつの行に分けて出します。</li>
-          <li><code>flip</code>：パズル全体を、左右の軸のまわりに 180° 回して持ち替えます（白が下、緑が後ろになる）。1 つのスクランブルに必ず 2 回あり、回し終わると元の持ち方（白が上・緑が正面）に戻ります。</li>
+          <li><code>flip</code>：パズル全体を、左右の軸のまわりに 180° 回して持ち替えます（白が下、緑が後ろになる）。1 つのスクランブルに必ず 2 回あり、回し終わると元の持ち方（白が上・緑が正面）に戻ります。見落とさないよう、オレンジの太字で出します。</li>
           <li>回しにくい F2・BL2・BR2（F・BL・BR の 2/5 回転）をなるべく使わない設定にしています。平均は約 73 手です。</li>
           <li>ソルバーは trangium さんの Megaminx solver（<a href="https://github.com/trangium/trangium.github.io/tree/master/MegaminxBlogRepro/cpp/web">GitHub</a>。MIT ライセンス）を、このサイトに置いて使っています。ニューラルネットワークで探す試作のソルバーです。</li>
           <li>ブラウザの中で作ります。最初に約 2.5 MB を読み込み、1 つ作るのにパソコンで 0.5 秒ほどかかります。次のスクランブルは解いている間に作っておくので、2 つ目からは待ちません。作っている間はメモリを 200 MB ほど使うので、ほかの形式に変えると止めます。</li>
@@ -307,10 +307,10 @@
 
         <h2>Random (random state)</h2>
         <p>A state is picked uniformly from all states, solved by a solver, and the inverse of the solution is the scramble. It has no bias in how scrambled the puzzle is.</p>
-        <p class="scr-example">L' R' U2 BL2' flip L2' U' BL' U2 BL</p>
+        <p class="scr-example">L' R' U2 BL2' <span class="scramble-flip">flip</span> L2' U' BL' U2 BL</p>
         <ul>
           <li>It uses single-face turns of the six upper faces (<code>U</code>, <code>R</code>, <code>F</code>, <code>L</code>, <code>BL</code>, <code>BR</code>; <code>2</code> is a 2/5 turn, <code>'</code> the other way) and <code>flip</code>, shown 10 moves per line.</li>
-          <li><code>flip</code>: rotate the whole puzzle 180° around the left-right axis (white goes to the bottom and green to the back). Every scramble has exactly two, so you end up in the starting orientation (white on top, green in front).</li>
+          <li><code>flip</code>: rotate the whole puzzle 180° around the left-right axis (white goes to the bottom and green to the back). Every scramble has exactly two, so you end up in the starting orientation (white on top, green in front). It is shown in bold orange so you don't miss it.</li>
           <li>It avoids the awkward F2, BL2 and BR2 (2/5 turns of F, BL and BR) where it can. About 73 moves on average.</li>
           <li>The solver is trangium's Megaminx solver (<a href="https://github.com/trangium/trangium.github.io/tree/master/MegaminxBlogRepro/cpp/web">GitHub</a>, MIT license), hosted on this site. It is a prototype that searches with neural networks.</li>
           <li>Scrambles are made in your browser. The first one loads about 2.5 MB and takes about 0.5 s on a computer. The next scramble is made while you solve, so after the first there is no wait. It uses about 200 MB of memory while running, so it stops when you switch to another format.</li>
