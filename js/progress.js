@@ -144,6 +144,24 @@
     return Object.assign(common, { scheme: scheme });
   }
 
+  /**
+   * ソルブのスクランブルのあとの状態の画像（js/megaminx-net.js）の配色。エディタの配色が「カスタム」のときだけその色
+   * （「OLL」のときは OLL を選ぶ前の配色がカスタムならそれ）。「Standard」などは WCA の配色（MegaminxState.WCA_SCHEME。白が上・緑が正面）。
+   * 面名 → #rrggbb。カスタムでも色が無い・読めない面は WCA の色
+   */
+  function netScheme() {
+    const saved = S.get('settings');
+    const settings = isObject(saved) ? saved : null;
+    let colors = null;
+    if (settings && settings.preset === 'custom') colors = settings.faceColors;
+    else if (settings && settings.preset === 'oll' && isObject(settings.beforeOll) && settings.beforeOll.preset === 'custom') colors = settings.beforeOll.scheme;
+    const scheme = {};
+    M.FACES.forEach((face) => {
+      scheme[face] = isObject(colors) && HEX.test(colors[face]) ? colors[face] : M.WCA_SCHEME[face];
+    });
+    return scheme;
+  }
+
   function caseColors(c, scheme) {
     const state = M.applyAlg(c.alg, { inverse: true, cancelRotation: true });
     return M.toImageColors(state, scheme);
@@ -498,6 +516,7 @@
     judge: judge,
     addTime: addTime,
     displaySettings: displaySettings,
+    netScheme: netScheme,
     caseColors: caseColors,
   };
 });

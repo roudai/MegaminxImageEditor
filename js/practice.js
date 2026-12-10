@@ -652,7 +652,7 @@
       return;
     }
     try {
-      window.MegaminxNet.render(box, window.MegaminxState.applyScramble(text), { label: I.t('practice.previewLabel') });
+      window.MegaminxNet.render(box, window.MegaminxState.applyScramble(text), { scheme: P.netScheme(), label: I.t('practice.previewLabel') });
     } catch (e) {
       box.replaceChildren(); // 読めないスクランブル（古い記録など）は出さない
     }

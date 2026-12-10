@@ -1377,7 +1377,7 @@
         if (full && full.preview === true && text) {
           const preview = el('div', 'stats-scramble-preview');
           try {
-            window.MegaminxNet.render(preview, window.MegaminxState.applyScramble(text), { label: I.t('practice.previewLabel') });
+            window.MegaminxNet.render(preview, window.MegaminxState.applyScramble(text), { scheme: P.netScheme(), label: I.t('practice.previewLabel') });
             wrap.append(preview);
           } catch (e) {
             // 読めないスクランブル（古い形の記録など）は画像を出さない

@@ -83,6 +83,25 @@ test('displaySettings：PLL は OLL 配色のとき OLL を選ぶ前の配色、
   withStorage({}, () => assert.equal(P.displaySettings('pll').scheme.F, M.DEFAULT_SCHEME.F));
 });
 
+test('netScheme：エディタの配色がカスタム（OLL のときは OLL の前がカスタム）のときだけその色、ほかは WCA の配色', () => {
+  const custom = Object.assign({}, ...M.FACES.map((f) => ({ [f]: '#123456' })), { U: 'bad' });
+  withStorage({ 'megaminx-image-editor:settings': JSON.stringify({ preset: 'custom', faceColors: custom }) }, () => {
+    const s = P.netScheme();
+    assert.equal(s.F, '#123456');
+    assert.equal(s.U, M.WCA_SCHEME.U); // 読めない色は WCA
+  });
+  withStorage({ 'megaminx-image-editor:settings': JSON.stringify({ preset: 'oll', faceColors: {}, beforeOll: { preset: 'custom', scheme: custom } }) }, () =>
+    assert.equal(P.netScheme().F, '#123456')
+  );
+  withStorage({ 'megaminx-image-editor:settings': JSON.stringify({ preset: 'oll', beforeOll: { preset: 'standard', scheme: custom } }) }, () =>
+    assert.deepEqual(P.netScheme(), M.WCA_SCHEME)
+  );
+  withStorage({ 'megaminx-image-editor:settings': JSON.stringify({ preset: 'standard', faceColors: custom }) }, () =>
+    assert.deepEqual(P.netScheme(), M.WCA_SCHEME)
+  );
+  withStorage({}, () => assert.deepEqual(P.netScheme(), M.WCA_SCHEME));
+});
+
 test('isInverseOf：手順をそのまま逆にしたスクランブルか（前後の U・括弧・書き方の違いを除く）', () => {
   const alg = "R2 U2 R2' U R2 U2 R2'"; // F1+
   assert.equal(P.isInverseOf("R2 U2' R2' U' R2 U2' R2'", alg), true);
