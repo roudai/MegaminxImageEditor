@@ -104,8 +104,6 @@
       <div class="practice-stage-top">
         <div class="practice-label" data-i18n="practice.scramble">Scramble</div>
         <div id="scramble" class="practice-scramble"></div>
-        <!-- ソルブ：スクランブルのあとの状態の画像（設定でオンのときだけ。js/megaminx-net.js） -->
-        <div id="scramblePreview" class="practice-scramble-preview" hidden></div>
         <!-- PLL・OLL：解き終わったケース（次の計測が始まるまで、タイムと一緒に出す） -->
         <div id="timerCase" class="practice-timer-case" aria-live="polite"></div>
       </div>
@@ -116,6 +114,9 @@
         <div id="timerWarn" class="practice-timer-warn" role="status" hidden></div>
         <!-- 全画面のときだけ：止めたあとの判定の 1 行（PLL・OLL。js/practice.js の showResult） -->
         <div id="focusVerdict" class="practice-focus-verdict" aria-live="polite"></div>
+        <!-- ソルブ：スクランブルのあとの状態の画像（設定でオンのときだけ。js/megaminx-net.js）。タイマーより下に置く
+             （スクランブルとタイマーの間だと、画像の高さだけタイマーが下がり、スマホで計測中のタイマーが画面の下の端に行くため） -->
+        <div id="scramblePreview" class="practice-scramble-preview" hidden></div>
         <!-- 操作の説明（Tips）。その種類で一度スタートするまでだけ出す（js/practice.js の renderTip） -->
         <div id="timerHint" class="practice-hint" hidden></div>
         <!-- ボタンは状態で出し分ける（css/practice.css）：スタート前＝スキップ・ヒント、計測中＝解けなかった・ヒント・中止、インスペクション中＝中止 -->

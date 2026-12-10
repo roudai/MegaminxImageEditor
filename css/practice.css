@@ -654,11 +654,12 @@ body.practice-focus .practice-stage:is(.running, .inspecting) #hintButton {
   color: var(--mx-text-500);
   font-family: var(--bs-body-font-family);
 }
-/* スクランブルのあとの状態の画像（設定でオンのとき。js/megaminx-net.js）。高さを決めておき、出し直してもタイマーが動かないように */
+/* スクランブルのあとの状態の画像（設定でオンのとき。js/megaminx-net.js）。タイマーの下に置く（タイマーの位置は画像なしと同じ）。
+   高さを決めておき、出し直しても下のボタンが動かないように */
 .practice-scramble-preview {
   width: min(15rem, 62vw);
   aspect-ratio: 1 / 1;
-  margin: .5rem auto 0;
+  margin: .25rem auto 0;
 }
 .practice-scramble-preview svg {
   display: block;
