@@ -264,6 +264,7 @@
         '<circle cx="8" cy="5" r=".9" fill="currentColor"/><path d="M8 7.3v4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>';
       I.set(about, 'practice.scrambleAbout', null, 'title');
       I.set(about, 'practice.scrambleAbout', null, 'aria-label');
+      styleField.classList.add('practice-style-field'); // スマホでは見出しを上の行にする（css/practice.css）
       styleField.append(about);
       box.append(styleField);
       box.append(

@@ -1312,6 +1312,16 @@ body.practice-focus.practice-full .practice-stage-top {
   padding: .15rem;
   border-radius: 50%;
 }
+/* スマホでは、スクランブルの欄だけ見出しを上の行にし、ボタンの列と ⓘ に幅いっぱいを使う。
+   見出しと同じ行では、文字の幅が広い端末（Pixel など）で ⓘ だけが 2 行目に落ちたため */
+@media (max-width: 575.98px) {
+  .practice-style-field {
+    row-gap: .3rem;
+  }
+  .practice-style-field > .practice-field-label {
+    flex-basis: 100%;
+  }
+}
 .practice-field-info:hover,
 .practice-field-info:focus-visible {
   color: var(--mx-text);
