@@ -237,7 +237,7 @@
     document.body.classList.toggle('practice-ll', isLl());
     renderTip();
     if (isFull()) {
-      // 通し：スクランブルの形式（WCA / Roudai 式 / F/BL / ランダム）・状態の画像・インスペクションのオン・オフ。
+      // 通し：スクランブルの形式（WCA / Roudai / F/BL / ランダム）・状態の画像・インスペクションのオン・オフ。
       // 形式を変えたら次のスクランブルをその形式で出し直す（今のスクランブルは捨てる）
       const styleField = field(
         'practice.scrambleStyle',
@@ -264,6 +264,7 @@
         '<circle cx="8" cy="5" r=".9" fill="currentColor"/><path d="M8 7.3v4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>';
       I.set(about, 'practice.scrambleAbout', null, 'title');
       I.set(about, 'practice.scrambleAbout', null, 'aria-label');
+      styleField.classList.add('practice-style-field'); // スマホでは見出しを上の行にする（css/practice.css）
       styleField.append(about);
       box.append(styleField);
       box.append(

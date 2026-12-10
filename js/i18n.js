@@ -707,7 +707,7 @@
       'practice.full': 'ソルブ',
       'practice.inspection': 'インスペクション（15秒）',
       'practice.scrambleStyle': 'スクランブル',
-      'practice.scrambleNew': 'Roudai 式',
+      'practice.scrambleNew': 'Roudai',
       'practice.scrambleWcaTitle': 'WCA 公式と同じ形式：7 行（77 手）',
       'practice.scrambleNewTitle': 'WCA の形式ではありません：1/5 回転を混ぜた 72 手で、WCA 公式の約 95 手並みに崩れます',
       'practice.scrambleFbTitle': 'WCA の形式ではありません：各行の最後の U の代わりに F と BL を 1/5 回転する（84 手）。WCA のスクランブルの改善案',
